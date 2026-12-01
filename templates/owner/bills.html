@@ -75,6 +75,8 @@
   </div>
 </div>
 
+{% include 'partials/owner_bank_card.html' %}
+
 <!-- SECTION 1: PERINGATAN PENAGIHAN KE WALI SISWA (FEE MENTOR TELAH DIBAGIKAN) -->
 {% if billing_alerts %}
 <div class="billing-alert-banner">
@@ -445,8 +447,8 @@
         <div>
           <label class="form-label" style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">Metode Pembayaran</label>
           <select name="payment_method" class="form-select" style="font-size: 12.5px;">
+            <option value="Transfer Bank BRI">Transfer {{ owner_bank.channel }} ({{ owner_bank.account_number }} - {{ owner_bank.account_name }})</option>
             <option value="Transfer Bank BCA">Transfer Bank BCA</option>
-            <option value="Transfer Bank BRI">Transfer Bank BRI</option>
             <option value="Transfer Bank Mandiri">Transfer Bank Mandiri</option>
             <option value="Transfer Bank BNI">Transfer Bank BNI</option>
             <option value="Tunai / Cash">Tunai / Cash</option>

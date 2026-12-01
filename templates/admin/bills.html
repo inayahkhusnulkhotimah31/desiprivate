@@ -95,6 +95,8 @@
 </div>
 {% endif %}
 
+{% include 'partials/owner_bank_card.html' %}
+
 <div class="card">
   <div class="card-header">
     <div class="card-title"><span>{{ icon('clipboard') }}</span> Daftar Tagihan Periode Belajar Siswa</div>
@@ -319,7 +321,8 @@
           <div class="form-group">
             <label class="form-label">Metode</label>
             <select class="form-select" name="payment_method">
-              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="Transfer Bank BRI">Transfer {{ owner_bank.channel }} ({{ owner_bank.account_number }} - {{ owner_bank.account_name }})</option>
+              <option value="Transfer Bank">Transfer Bank Lainnya</option>
               <option value="Tunai">Tunai / Cash</option>
               <option value="QRIS">QRIS</option>
             </select>

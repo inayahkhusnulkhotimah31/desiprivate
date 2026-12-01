@@ -77,6 +77,12 @@ class Config:
     WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
     WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
 
+    # Rekening Pembayaran Resmi Pemilik (Owner)
+    OWNER_BANK_NAME = os.getenv("OWNER_BANK_NAME", "BRI")
+    OWNER_BANK_CHANNEL = os.getenv("OWNER_BANK_CHANNEL", "ATM BRI")
+    OWNER_BANK_ACCOUNT_NUMBER = os.getenv("OWNER_BANK_ACCOUNT_NUMBER", "380801019574536")
+    OWNER_BANK_ACCOUNT_NAME = os.getenv("OWNER_BANK_ACCOUNT_NAME", "Desi Hadi Sandi")
+
     # Database Configuration (PostgreSQL Supabase atau SQLite fallback)
     DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or os.getenv("SUPABASE_DB_URL")
     if DATABASE_URL and DATABASE_URL.startswith("postgres://"):

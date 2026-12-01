@@ -132,6 +132,10 @@ def create_app(config_class=None):
             "Assalamu'alaikum, selamat malam Bapak/Ibu.\n\n"
             f"Kami dari Admin DESI PRIVAT ingin menginformasikan bahwa periode pembelajaran Ananda *{student_name}* telah memasuki periode selanjutnya.\n\n"
             f"Sehubungan dengan hal tersebut, kami ingin mengingatkan Bapak/Ibu terkait pembayaran biaya les untuk periode berikutnya sebesar *Rp{nominal_str}*.\n\n"
+            "Pembayaran dapat dilakukan melalui transfer ke rekening resmi berikut:\n"
+            f"• Bank: *{Config.OWNER_BANK_CHANNEL} ({Config.OWNER_BANK_NAME})*\n"
+            f"• No. Rekening: *{Config.OWNER_BANK_ACCOUNT_NUMBER}*\n"
+            f"• Atas Nama: *{Config.OWNER_BANK_ACCOUNT_NAME}*\n\n"
             "Mohon kesediaannya untuk melakukan pembayaran agar kegiatan pembelajaran Ananda pada periode selanjutnya dapat terus berjalan dengan lancar.\n\n"
             "Jika sudah melakukan pembayaran, Bapak/Ibu dapat mengabaikan pesan ini dan mengirimkan bukti pembayaran kepada admin.\n\n"
             "Terima kasih atas perhatian dan kerja samanya.\n\n"
@@ -166,7 +170,13 @@ def create_app(config_class=None):
             "app_name": "DESI PRIVAT",
             "current_year": datetime.now().year,
             "icon": render_icon,
-            "svg_icon": render_icon
+            "svg_icon": render_icon,
+            "owner_bank": {
+                "bank_name": Config.OWNER_BANK_NAME,
+                "channel": Config.OWNER_BANK_CHANNEL,
+                "account_number": Config.OWNER_BANK_ACCOUNT_NUMBER,
+                "account_name": Config.OWNER_BANK_ACCOUNT_NAME
+            }
         }
 
     # Filter Jinja kustom dalam Bahasa Indonesia
