@@ -23,6 +23,7 @@ def get_student_bills(student_id=None, program_id=None, status=None, search=None
     query = """
         SELECT b.*,
                st.full_name as student_name, st.grade as student_grade,
+               st.payment_status as student_payment_status, st.payment_validated_by,
                pr.name as program_name, pr.code as program_code,
                p.full_name as parent_name, p.phone as parent_phone
         FROM student_bills b
@@ -507,6 +508,70 @@ def delete_mentor_student_program_fee(mentor_id, student_id, program_id, db_path
         """, (rate, rate, mentor_id, student_id, program_id), db_path=db_path)
 
 
+def trigger_period_completion_billing_wa(student_id, program_id, completed_period_number, db_path=None):
+    """
+    Mengirim (atau mencatat simulasi) pesan penagihan WhatsApp secara otomatis
+    ketika suatu periode pembelajaran telah selesai (idempoten per siswa, program, dan periode).
+    """
+    if db_path is not None:
+        return None
+    try:
+        from services.whatsapp_service import format_billing_wa_message, send_whatsapp_message
+        tpl_key = f"tagihan_periode_{int(student_id)}_{int(program_id)}_{int(completed_period_number)}"
+        already = query_db(
+            "SELECT id FROM notification_delivery_logs WHERE template_name = ?",
+            (tpl_key,),
+            one=True,
+        )
+        if already:
+            return None
+
+        info = query_db("""
+            SELECT st.full_name as student_name,
+                   pr.name as program_name,
+                   pr.default_fee_8, pr.default_fee_4,
+                   p.full_name as parent_name, p.phone as parent_phone
+            FROM students st
+            JOIN programs pr ON pr.id = ?
+            LEFT JOIN parents p ON st.parent_id = p.id
+            WHERE st.id = ?
+        """, (program_id, student_id), one=True)
+        if not info or not info["parent_phone"]:
+            return None
+
+        next_period = int(completed_period_number) + 1
+        bill_row = query_db("""
+            SELECT COALESCE(remaining_amount, total_amount) as amt
+            FROM student_bills
+            WHERE student_id = ? AND program_id = ? AND period_number = ?
+            ORDER BY id DESC LIMIT 1
+        """, (student_id, program_id, next_period), one=True)
+        if bill_row and bill_row["amt"]:
+            amount = float(bill_row["amt"])
+        else:
+            prev_row = query_db("""
+                SELECT total_amount FROM student_bills
+                WHERE student_id = ? AND program_id = ?
+                ORDER BY period_number DESC, id DESC LIMIT 1
+            """, (student_id, program_id), one=True)
+            if prev_row and prev_row["total_amount"]:
+                amount = float(prev_row["total_amount"])
+            else:
+                amount = float(info["default_fee_8"] or 800000.0)
+
+        msg = format_billing_wa_message(
+            student_name=info["student_name"],
+            amount=amount,
+            bill_type="periode_berikutnya",
+            period_number=next_period,
+            program_name=info["program_name"],
+            parent_name=info["parent_name"],
+        )
+        return send_whatsapp_message(info["parent_phone"], msg, template_name=tpl_key)
+    except Exception:
+        return None
+
+
 def sync_and_get_mentor_period_honors(db_path=None):
     """
     Menyelaraskan data absensi (per 8 pertemuan terlaksana) ke dalam pencatatan fee honor mentor:
@@ -615,6 +680,7 @@ def sync_and_get_mentor_period_honors(db_path=None):
                             completed_meetings, fee_per_session, total_fee, status
                         ) VALUES (?, ?, ?, ?, ?, ?, ?, 'siap_ditransfer')
                     """, (m_id, st_id, pr_id, period_num, sessions_count, rate, total_fee), db_path=db_path)
+                    trigger_period_completion_billing_wa(st_id, pr_id, period_num, db_path=db_path)
                 elif existing["status"] == "siap_ditransfer":
                     execute_db("""
                         UPDATE mentor_period_honor
@@ -703,6 +769,10 @@ def mark_mentor_honor_as_transferred(honor_id, transferred_by_user_id, notes=Non
             notes=f"Tagihan otomatis setelah penyelesaian {honor['completed_meetings']} pertemuan Periode {honor['period_number']} dan pencairan fee mentor.",
             db_path=db_path
         )
+
+    trigger_period_completion_billing_wa(
+        honor["student_id"], honor["program_id"], honor["period_number"], db_path=db_path
+    )
 
     return honor
 

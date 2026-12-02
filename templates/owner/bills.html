@@ -135,13 +135,20 @@
             {% endif %}
           </td>
           <td style="text-align: right;">
-            {% if b.next_bill_id %}
-              <button type="button" class="btn btn-primary btn-sm" onclick="openPaymentModal({{ b.next_bill_id }}, '{{ b.bill_code or 'INV-BARU' }}', '{{ b.student_name|escape }}', '{{ b.program_name|escape }}', {{ b.total_amount or 800000 }}, {{ b.paid_amount or 0 }}, {{ b.remaining_amount or (b.total_amount or 800000) }})" style="font-size: 11.5px; padding: 5px 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                {{ icon('credit-card') }} Input Pembayaran
-              </button>
-            {% else %}
-              <span class="badge badge-warning" style="font-size: 11px;">Tagihan Sedang Disiapkan</span>
-            {% endif %}
+            <div style="display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap;">
+              {% if b.parent_phone %}
+                <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount or 800000, bill_type='periode_berikutnya', period_number=b.period_number + 1, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" style="background: #22c55e; border-color: #22c55e; color: #fff; font-size: 11.5px; padding: 5px 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; text-decoration: none;" title="Kirim Pesan WA Lanjut Periode ke Wali Murid">
+                  {{ icon('phone') }} Tagih via WA
+                </a>
+              {% endif %}
+              {% if b.next_bill_id %}
+                <button type="button" class="btn btn-primary btn-sm" onclick="openPaymentModal({{ b.next_bill_id }}, '{{ b.bill_code or 'INV-BARU' }}', '{{ b.student_name|escape }}', '{{ b.program_name|escape }}', {{ b.total_amount or 800000 }}, {{ b.paid_amount or 0 }}, {{ b.remaining_amount or (b.total_amount or 800000) }})" style="font-size: 11.5px; padding: 5px 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                  {{ icon('credit-card') }} Input Pembayaran
+                </button>
+              {% else %}
+                <span class="badge badge-warning" style="font-size: 11px;">Tagihan Sedang Disiapkan</span>
+              {% endif %}
+            </div>
           </td>
         </tr>
         {% endif %}
@@ -219,7 +226,12 @@
             {% endif %}
           </td>
           <td style="text-align: right;">
-            <div style="display: inline-flex; gap: 6px; align-items: center;">
+            <div style="display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;">
+              {% if st.parent_phone %}
+                <a href="{{ wa_billing_url(st.parent_phone, st.full_name, st.initial_remaining or st.initial_bill_amount or 0, bill_type='siswa_baru', program_name=st.enrolled_programs, parent_name=st.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" style="background: #22c55e; border-color: #22c55e; color: #fff; font-size: 11.5px; padding: 5px 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; text-decoration: none;" title="Kirim Pesan WA Validasi Pendaftaran Siswa Baru">
+                  {{ icon('phone') }} Tagih Validasi WA
+                </a>
+              {% endif %}
               {% if st.initial_bill_id %}
                 <button type="button" class="btn btn-outline-primary btn-sm" onclick="openPaymentModal({{ st.initial_bill_id }}, 'INV-AWAL', '{{ st.full_name|escape }}', '{{ st.enrolled_programs|escape }}', {{ st.initial_bill_amount or 800000 }}, {{ st.initial_paid_amount or 0 }}, {{ st.initial_remaining or (st.initial_bill_amount or 800000) }})" style="font-size: 11.5px; padding: 5px 10px;">
                   {{ icon('credit-card') }} Input Pembayaran
@@ -337,10 +349,17 @@
               {% endif %}
             </td>
             <td style="text-align: right;">
-              <div style="display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end;">
+              <div style="display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; flex-wrap: wrap;">
                 <a href="{{ url_for('owner.payments', bill_id=b.id) }}" class="btn btn-secondary btn-sm" title="Lihat Kuitansi & Koreksi Nominal" style="font-size: 11px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 3px;">
                   {{ icon('receipt') }} Kuitansi
                 </a>
+                {% if b.status != 'lunas' and b.parent_phone %}
+                  {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
+                  {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
+                  <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" style="background: #22c55e; border-color: #22c55e; font-size: 11px; padding: 4px 8px; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; font-weight: 600; white-space: nowrap;" title="{{ 'Kirim Pesan Validasi Siswa Baru via WA' if is_new_val else 'Kirim Pesan Tagihan Periode Lanjutan via WA' }}">
+                    {{ icon('phone') }} {{ 'Tagih Validasi WA' if is_new_val else 'Tagih WA' }}
+                  </a>
+                {% endif %}
                 <button type="button" class="btn btn-outline-primary btn-sm" onclick="openPaymentModal({{ b.id }}, '{{ b.bill_code }}', '{{ b.student_name|escape }}', '{{ b.program_name|escape }}', {{ b.total_amount }}, {{ b.paid_amount or 0 }}, {{ b.remaining_amount or 0 }})" style="font-size: 11.5px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
                   {{ icon('credit-card') }} Input Bayar
                 </button>

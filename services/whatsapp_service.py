@@ -95,6 +95,79 @@ def format_operational_announcement(title, body):
         f"_DESI PRIVAT - Do The Best Be The Best_"
     )
 
+
+def format_billing_wa_message(
+    student_name,
+    amount,
+    bill_type="periode_berikutnya",
+    period_number=None,
+    program_name=None,
+    parent_name=None,
+):
+    """
+    Menghasilkan teks pesan WhatsApp tagihan resmi dengan membedakan dua konteks:
+    1. 'siswa_baru': Siswa baru yang sedang menunggu validasi pembayaran awal oleh Pemilik.
+    2. 'periode_berikutnya': Siswa aktif yang telah menyelesaikan periode sebelumnya dan melanjutkan periode pembelajaran.
+    """
+    try:
+        amt = float(amount or 0)
+    except (ValueError, TypeError):
+        amt = 0.0
+    nominal_str = f"{amt:,.0f}".replace(",", ".")
+
+    if parent_name:
+        p_clean = str(parent_name).strip()
+        p_lower = p_clean.lower()
+        if p_lower.startswith(("bapak ", "ibu ", "bpk ", "bpk. ", "pak ", "bu ")):
+            wali_sapaan = f"*{p_clean}*"
+        else:
+            wali_sapaan = f"Bapak/Ibu *{p_clean}*"
+    else:
+        wali_sapaan = "Bapak/Ibu"
+    prog_info = f" untuk program *{program_name}*" if program_name else ""
+    rekening_block = (
+        "Pembayaran dapat dilakukan melalui transfer ke rekening resmi berikut:\n"
+        f"• Bank: *{Config.OWNER_BANK_CHANNEL} ({Config.OWNER_BANK_NAME})*\n"
+        f"• No. Rekening: *{Config.OWNER_BANK_ACCOUNT_NUMBER}*\n"
+        f"• Atas Nama: *{Config.OWNER_BANK_ACCOUNT_NAME}*"
+    )
+
+    if bill_type == "siswa_baru":
+        return (
+            f"Assalamu'alaikum, {wali_sapaan}.\n\n"
+            f"Terima kasih telah mendaftarkan Ananda *{student_name}*{prog_info} di *DESI PRIVAT*.\n\n"
+            f"Saat ini pendaftaran Ananda sedang dalam tahap *validasi pembayaran awal* sebesar *Rp{nominal_str}*. "
+            "Mohon kesediaannya untuk menyelesaikan pembayaran tersebut agar jadwal bimbingan belajar Ananda dapat segera divalidasi oleh Pemilik dan pembelajaran dapat dimulai.\n\n"
+            f"{rekening_block}\n\n"
+            "Setelah melakukan pembayaran, mohon kirimkan bukti transfer kepada Admin atau Pemilik.\n\n"
+            "Terima kasih atas kepercayaan Bapak/Ibu kepada *DESI PRIVAT*.\n\n"
+            "Salam,\n"
+            "*Pengelola DESI PRIVAT*"
+        )
+
+    # Default: melanjutkan periode pembelajaran berikutnya
+    try:
+        next_p = int(period_number) if period_number else None
+    except (ValueError, TypeError):
+        next_p = None
+
+    if next_p and next_p > 1:
+        periode_text = f"telah *menyelesaikan Periode {next_p - 1}* dan kini memasuki *Periode {next_p}*"
+    else:
+        periode_text = "telah *menyelesaikan periode pembelajaran sebelumnya* dan kini memasuki *periode selanjutnya*"
+
+    return (
+        f"Assalamu'alaikum, {wali_sapaan}.\n\n"
+        f"Kami dari *DESI PRIVAT* ingin menginformasikan bahwa pembelajaran Ananda *{student_name}*{prog_info} {periode_text}.\n\n"
+        f"Sehubungan dengan hal tersebut, kami mengingatkan terkait pembayaran biaya les untuk melanjutkan periode pembelajaran berikutnya sebesar *Rp{nominal_str}*.\n\n"
+        f"{rekening_block}\n\n"
+        "Mohon kesediaannya untuk melakukan pembayaran agar kegiatan pembelajaran Ananda pada periode selanjutnya dapat terus berjalan dengan lancar.\n\n"
+        "Jika sudah melakukan pembayaran, Bapak/Ibu dapat mengabaikan pesan ini dan mengirimkan bukti pembayaran kepada Admin atau Pemilik.\n\n"
+        "Terima kasih atas perhatian dan kerja samanya.\n\n"
+        "Salam,\n"
+        "*Pengelola DESI PRIVAT*"
+    )
+
 def send_whatsapp_message(recipient_phone, message_text, template_name="notifikasi_umum", notification_id=None):
     """
     Mengirim pesan WhatsApp resmi atau melakukan simulasi (jika WHATSAPP_TEST_MODE=True).

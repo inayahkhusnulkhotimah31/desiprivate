@@ -9,7 +9,7 @@ from markupsafe import escape
 from config import Config, config_by_name
 from services.database_service import close_db, init_db, seed_initial_data, query_db
 from services.notification_service import get_unread_count
-from services.whatsapp_service import create_whatsapp_link
+from services.whatsapp_service import create_whatsapp_link, format_billing_wa_message
 from routes.auth import auth_bp, generate_csrf_token
 from routes.admin import admin_bp
 from routes.owner import owner_bp
@@ -121,26 +121,14 @@ def create_app(config_class=None):
     app.jinja_env.globals["svg_icon"] = render_icon
     app.template_filter("svg_icon")(render_icon)
 
-    def format_wa_billing_url(phone, student_name, amount):
-        try:
-            amt = float(amount or 0)
-        except (ValueError, TypeError):
-            amt = 0.0
-        nominal_str = f"{amt:,.0f}".replace(",", ".")
-
-        message = (
-            "Assalamu'alaikum, selamat malam Bapak/Ibu.\n\n"
-            f"Kami dari Admin DESI PRIVAT ingin menginformasikan bahwa periode pembelajaran Ananda *{student_name}* telah memasuki periode selanjutnya.\n\n"
-            f"Sehubungan dengan hal tersebut, kami ingin mengingatkan Bapak/Ibu terkait pembayaran biaya les untuk periode berikutnya sebesar *Rp{nominal_str}*.\n\n"
-            "Pembayaran dapat dilakukan melalui transfer ke rekening resmi berikut:\n"
-            f"• Bank: *{Config.OWNER_BANK_CHANNEL} ({Config.OWNER_BANK_NAME})*\n"
-            f"• No. Rekening: *{Config.OWNER_BANK_ACCOUNT_NUMBER}*\n"
-            f"• Atas Nama: *{Config.OWNER_BANK_ACCOUNT_NAME}*\n\n"
-            "Mohon kesediaannya untuk melakukan pembayaran agar kegiatan pembelajaran Ananda pada periode selanjutnya dapat terus berjalan dengan lancar.\n\n"
-            "Jika sudah melakukan pembayaran, Bapak/Ibu dapat mengabaikan pesan ini dan mengirimkan bukti pembayaran kepada admin.\n\n"
-            "Terima kasih atas perhatian dan kerja samanya.\n\n"
-            "Salam,\n"
-            "*Admin DESI PRIVAT*"
+    def format_wa_billing_url(phone, student_name, amount, bill_type="periode_berikutnya", period_number=None, program_name=None, parent_name=None):
+        message = format_billing_wa_message(
+            student_name=student_name,
+            amount=amount,
+            bill_type=bill_type,
+            period_number=period_number,
+            program_name=program_name,
+            parent_name=parent_name,
         )
         return create_whatsapp_link(phone, message) or ""
 
