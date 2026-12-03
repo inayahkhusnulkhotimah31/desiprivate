@@ -5,10 +5,12 @@ sehingga data tersinkronisasi 100% antara HP, Laptop, dan semua perangkat
 secara instan tanpa perlu konfigurasi password manual dari pengguna.
 """
 import os
+import sqlite3
 import sys
 import time
 from pathlib import Path
 import requests
+from flask import g, has_app_context
 from config import Config
 
 SUPABASE_URL = Config.SUPABASE_URL
@@ -20,16 +22,50 @@ _last_synced_etag = None
 _last_check_time = 0
 _db_dirty = False
 
+
 def get_headers():
     return {
         "apikey": SUPABASE_KEY,
         "Authorization": f"Bearer {SUPABASE_KEY}",
     }
 
+
 def mark_db_dirty():
     """Menandai bahwa ada perubahan data baru (INSERT/UPDATE/DELETE) yang perlu diunggah ke cloud."""
     global _db_dirty
     _db_dirty = True
+
+
+def _cleanup_wal_files(target_path):
+    """Menghapus file sidecar WAL/SHM lama saat file database diganti penuh dari cloud."""
+    for suffix in ("-wal", "-shm"):
+        sidecar = Path(f"{target_path}{suffix}")
+        if sidecar.exists():
+            try:
+                sidecar.unlink()
+            except OSError:
+                pass
+
+
+def _checkpoint_sqlite_wal(target_path):
+    """Memastikan seluruh transaksi di SQLite WAL sudah tertulis ke file .db utama sebelum diunggah."""
+    try:
+        if has_app_context():
+            active_db = g.get("db")
+            if active_db is not None and not g.get("is_pg"):
+                active_db.commit()
+                active_db.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+                return
+    except Exception as e:
+        print(f"[CLOUD SYNC] Peringatan checkpoint koneksi aktif: {e}", file=sys.stderr)
+
+    try:
+        conn = sqlite3.connect(str(target_path), timeout=5)
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+        conn.close()
+    except Exception as e:
+        print(f"[CLOUD SYNC] Peringatan checkpoint file DB: {e}", file=sys.stderr)
+
 
 def sync_from_cloud(force=False):
     """
@@ -37,6 +73,10 @@ def sync_from_cloud(force=False):
     """
     global _last_synced_etag, _last_check_time
     if getattr(Config, "TESTING", False) or not SUPABASE_URL or not SUPABASE_KEY:
+        return False
+
+    # Jangan menimpa database lokal jika masih ada perubahan yang belum diunggah ke cloud
+    if _db_dirty and not force:
         return False
 
     now = time.time()
@@ -64,6 +104,7 @@ def sync_from_cloud(force=False):
                         os.chmod(tmp_path, 0o666)
                     except Exception:
                         pass
+                    _cleanup_wal_files(target_path)
                     os.replace(tmp_path, target_path)
                     _last_synced_etag = remote_etag
                     return True
@@ -71,6 +112,7 @@ def sync_from_cloud(force=False):
     except Exception as e:
         print(f"[CLOUD SYNC] Catatan sinkronisasi masuk: {e}", file=sys.stderr)
         return False
+
 
 def sync_to_cloud():
     """
@@ -88,6 +130,8 @@ def sync_to_cloud():
         return False
 
     try:
+        _checkpoint_sqlite_wal(target_path)
+
         upload_url = f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/{BUCKET_NAME}/{FILE_NAME}"
         headers = {
             **get_headers(),
@@ -97,8 +141,8 @@ def sync_to_cloud():
         with open(target_path, "rb") as f:
             content = f.read()
 
-        res = requests.post(upload_url, headers=headers, data=content, timeout=5)
-        if res.status_code == 200:
+        res = requests.post(upload_url, headers=headers, data=content, timeout=10)
+        if res.status_code in (200, 201):
             _db_dirty = False
             info_url = f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/info/{BUCKET_NAME}/{FILE_NAME}"
             info_r = requests.get(info_url, headers=get_headers(), timeout=3)

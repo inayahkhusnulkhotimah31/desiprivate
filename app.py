@@ -7,7 +7,7 @@ from datetime import datetime
 from flask import Flask, render_template, session, g, request
 from markupsafe import escape
 from config import Config, config_by_name
-from services.database_service import close_db, init_db, seed_initial_data, query_db
+from services.database_service import close_db, init_db, seed_initial_data, query_db, is_postgres
 from services.notification_service import get_unread_count
 from services.whatsapp_service import create_whatsapp_link, format_billing_wa_message
 from routes.auth import auth_bp, generate_csrf_token
@@ -49,7 +49,7 @@ def create_app(config_class=None):
     def before_request_cloud_sync():
         if request.endpoint == "static":
             return
-        if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False):
+        if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
             try:
                 from services.cloud_sync_service import sync_from_cloud
                 sync_from_cloud()
@@ -60,7 +60,7 @@ def create_app(config_class=None):
     def after_request_cloud_sync(response):
         if request.endpoint == "static":
             return response
-        if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False):
+        if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
             try:
                 from services.cloud_sync_service import sync_to_cloud
                 sync_to_cloud()

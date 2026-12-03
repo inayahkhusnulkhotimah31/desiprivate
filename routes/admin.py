@@ -22,7 +22,7 @@ from flask import (
 )
 from werkzeug.security import generate_password_hash
 from routes.auth import login_required, role_required, validate_csrf
-from services.database_service import query_db, execute_db
+from services.database_service import query_db, execute_db, get_db
 from services.audit_service import log_audit, get_audit_logs
 from services.notification_service import (
     create_notification, get_user_notifications, mark_as_read, mark_all_as_read
@@ -538,6 +538,56 @@ def archive_student(student_id):
     flash(f"Status siswa berhasil diubah menjadi '{action}'. Riwayat data tetap aman tersimpan.", "info")
     return redirect(url_for("admin.students"))
 
+def _purge_student_records(student_id, commit=True):
+    """Menghapus satu siswa beserta seluruh data relasinya dalam satu transaksi aman."""
+    execute_db(
+        "DELETE FROM attendance WHERE student_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)",
+        (student_id, student_id), commit=False
+    )
+    execute_db(
+        "DELETE FROM student_progress WHERE student_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)",
+        (student_id, student_id), commit=False
+    )
+    execute_db(
+        "DELETE FROM mentor_replacements WHERE schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)",
+        (student_id,), commit=False
+    )
+    execute_db(
+        "DELETE FROM mentor_attendance WHERE schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)",
+        (student_id,), commit=False
+    )
+    execute_db("DELETE FROM schedules WHERE student_id = ?", (student_id,), commit=False)
+    execute_db("DELETE FROM routine_schedules WHERE student_id = ?", (student_id,), commit=False)
+    execute_db("DELETE FROM recurring_schedule_rules WHERE student_id = ?", (student_id,), commit=False)
+    execute_db("DELETE FROM mentor_period_honor WHERE student_id = ?", (student_id,), commit=False)
+    execute_db("DELETE FROM mentor_student_program_fees WHERE student_id = ?", (student_id,), commit=False)
+    execute_db("DELETE FROM bill_payments WHERE student_id = ?", (student_id,), commit=False)
+    execute_db("DELETE FROM student_bills WHERE student_id = ?", (student_id,), commit=False)
+    execute_db("DELETE FROM student_programs WHERE student_id = ?", (student_id,), commit=False)
+    execute_db("DELETE FROM student_availability WHERE student_id = ?", (student_id,), commit=False)
+    execute_db("DELETE FROM students WHERE id = ?", (student_id,), commit=commit)
+
+
+def _safe_delete_user(user_id, commit=True):
+    """Membersihkan relasi akun pengguna dan menghapusnya secara aman tanpa melanggar foreign key."""
+    if not user_id:
+        return
+    execute_db("DELETE FROM notifications WHERE user_id = ?", (user_id,), commit=False)
+    execute_db("UPDATE students SET initial_offset_set_by = NULL WHERE initial_offset_set_by = ?", (user_id,), commit=False)
+    execute_db("UPDATE students SET payment_validated_by = NULL WHERE payment_validated_by = ?", (user_id,), commit=False)
+    execute_db("UPDATE bill_payments SET recorded_by = NULL WHERE recorded_by = ?", (user_id,), commit=False)
+    execute_db("UPDATE mentor_period_honor SET transferred_by = NULL WHERE transferred_by = ?", (user_id,), commit=False)
+    execute_db("UPDATE operational_cash_transactions SET recorded_by = NULL WHERE recorded_by = ?", (user_id,), commit=False)
+
+    has_replacement_ref = query_db(
+        "SELECT 1 FROM mentor_replacements WHERE changed_by = ? LIMIT 1", (user_id,), one=True
+    )
+    if has_replacement_ref:
+        execute_db("UPDATE users SET is_active = 0 WHERE id = ?", (user_id,), commit=commit)
+    else:
+        execute_db("DELETE FROM users WHERE id = ?", (user_id,), commit=commit)
+
+
 @admin_bp.route("/students/<int:student_id>/delete", methods=["POST"])
 def delete_student(student_id):
     validate_csrf()
@@ -556,21 +606,16 @@ def delete_student(student_id):
         flash(f"Siswa {student['full_name']} berhasil diarsipkan. Seluruh data dan riwayat belajar tetap tersimpan aman.", "info")
         return redirect(url_for("admin.students"))
 
-    # Pilihan 2: Hapus Otomatis (Membersihkan seluruh relasi terkait secara tuntas)
-    # 1. Hapus absensi dan perkembangan terkait jadwal siswa ini
-    execute_db("DELETE FROM attendance WHERE student_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)", (student_id, student_id))
-    execute_db("DELETE FROM student_progress WHERE student_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)", (student_id, student_id))
-    # 2. Hapus log penggantian mentor terkait jadwal siswa ini
-    execute_db("DELETE FROM mentor_replacements WHERE schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)", (student_id,))
-    # 3. Hapus seluruh jadwal les
-    execute_db("DELETE FROM schedules WHERE student_id = ?", (student_id,))
-    # 4. Hapus aturan jadwal berulang
-    execute_db("DELETE FROM recurring_schedule_rules WHERE student_id = ?", (student_id,))
-    # 5. Hapus pendaftaran program dan ketersediaan waktu
-    execute_db("DELETE FROM student_programs WHERE student_id = ?", (student_id,))
-    execute_db("DELETE FROM student_availability WHERE student_id = ?", (student_id,))
-    # 6. Hapus data siswa
-    execute_db("DELETE FROM students WHERE id = ?", (student_id,))
+    # Pilihan 2: Hapus Otomatis (Membersihkan seluruh relasi terkait secara tuntas dalam 1 transaksi)
+    try:
+        _purge_student_records(student_id, commit=True)
+    except Exception as e:
+        try:
+            get_db().rollback()
+        except Exception:
+            pass
+        flash(f"Gagal menghapus siswa {student['full_name']}: {e}", "danger")
+        return redirect(url_for("admin.students"))
 
     log_audit(session["user_id"], session["username"], "HAPUS_SISWA_OTOMATIS", "students", student_id,
               f"Menghapus data siswa ID {student_id} ({student['full_name']}) beserta seluruh riwayat terkait secara otomatis.")
@@ -1133,25 +1178,25 @@ def delete_parent(parent_id):
         flash(f"Data orang tua/wali {parent['full_name']} berhasil dinonaktifkan/diarsipkan. Seluruh data tetap aman tersimpan.", "info")
         return redirect(url_for("admin.parents"))
 
-    # Pilihan 2: Hapus Otomatis (Membersihkan seluruh relasi terkait anak, jadwal, dan akun secara otomatis)
-    children = query_db("SELECT id, full_name FROM students WHERE parent_id = ?", (parent_id,))
-    for ch in children:
-        ch_id = ch["id"]
-        execute_db("DELETE FROM attendance WHERE student_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)", (ch_id, ch_id))
-        execute_db("DELETE FROM student_progress WHERE student_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)", (ch_id, ch_id))
-        execute_db("DELETE FROM mentor_replacements WHERE schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)", (ch_id,))
-        execute_db("DELETE FROM schedules WHERE student_id = ?", (ch_id,))
-        execute_db("DELETE FROM recurring_schedule_rules WHERE student_id = ?", (ch_id,))
-        execute_db("DELETE FROM student_programs WHERE student_id = ?", (ch_id,))
-        execute_db("DELETE FROM student_availability WHERE student_id = ?", (ch_id,))
-        execute_db("DELETE FROM students WHERE id = ?", (ch_id,))
+    # Pilihan 2: Hapus Otomatis (Membersihkan seluruh relasi terkait anak, jadwal, dan akun dalam 1 transaksi)
+    try:
+        children = query_db("SELECT id, full_name FROM students WHERE parent_id = ?", (parent_id,))
+        for ch in children:
+            _purge_student_records(ch["id"], commit=False)
 
-    parent_user_id = parent["user_id"]
-    execute_db("DELETE FROM parents WHERE id = ?", (parent_id,))
-
-    if parent_user_id:
-        execute_db("DELETE FROM notifications WHERE user_id = ?", (parent_user_id,))
-        execute_db("DELETE FROM users WHERE id = ?", (parent_user_id,))
+        parent_user_id = parent["user_id"]
+        if parent_user_id:
+            execute_db("DELETE FROM parents WHERE id = ?", (parent_id,), commit=False)
+            _safe_delete_user(parent_user_id, commit=True)
+        else:
+            execute_db("DELETE FROM parents WHERE id = ?", (parent_id,), commit=True)
+    except Exception as e:
+        try:
+            get_db().rollback()
+        except Exception:
+            pass
+        flash(f"Gagal menghapus orang tua/wali {parent['full_name']}: {e}", "danger")
+        return redirect(url_for("admin.parents"))
 
     log_audit(session["user_id"], session["username"], "HAPUS_WALI_OTOMATIS", "parents", parent_id,
               f"Menghapus wali ID {parent_id} ({parent['full_name']}) beserta data siswa dan riwayat terkait secara otomatis.")
@@ -1359,27 +1404,33 @@ def delete_mentor(mentor_id):
         flash(f"Mentor {mentor['full_name']} berhasil dinonaktifkan/diarsipkan. Riwayat mengajar tetap aman tersimpan.", "info")
         return redirect(url_for("admin.mentors"))
 
-    # Pilihan 2: Hapus Otomatis (Membersihkan seluruh relasi terkait secara tuntas)
-    # 1. Hapus ketersediaan waktu mentor
-    execute_db("DELETE FROM mentor_availability WHERE mentor_id = ?", (mentor_id,))
-    # 2. Hapus aturan jadwal berulang mentor
-    execute_db("DELETE FROM recurring_schedule_rules WHERE mentor_id = ?", (mentor_id,))
-    # 3. Hapus catatan riwayat pergantian mentor
-    execute_db("DELETE FROM mentor_replacements WHERE original_mentor_id = ? OR replacement_mentor_id = ?", (mentor_id, mentor_id))
-    # 4. Hapus absensi dan progress terkait sesi mengajar mentor ini
-    execute_db("DELETE FROM attendance WHERE mentor_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE mentor_id = ?)", (mentor_id, mentor_id))
-    execute_db("DELETE FROM student_progress WHERE mentor_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE mentor_id = ?)", (mentor_id, mentor_id))
-    # 5. Hapus jadwal les yang dipegang mentor ini
-    execute_db("DELETE FROM schedules WHERE mentor_id = ?", (mentor_id,))
-    # 6. Lepaskan penugasan mentor pada program siswa (set mentor_id = NULL)
-    execute_db("UPDATE student_programs SET mentor_id = NULL WHERE mentor_id = ?", (mentor_id,))
-    # 7. Hapus profil mentor
-    mentor_user_id = mentor["user_id"]
-    execute_db("DELETE FROM mentors WHERE id = ?", (mentor_id,))
-    # 8. Hapus notifikasi & akun pengguna jika ada
-    if mentor_user_id:
-        execute_db("DELETE FROM notifications WHERE user_id = ?", (mentor_user_id,))
-        execute_db("DELETE FROM users WHERE id = ?", (mentor_user_id,))
+    # Pilihan 2: Hapus Otomatis (Membersihkan seluruh relasi terkait secara tuntas dalam 1 transaksi)
+    try:
+        execute_db("DELETE FROM mentor_availability WHERE mentor_id = ?", (mentor_id,), commit=False)
+        execute_db("DELETE FROM routine_schedules WHERE mentor_id = ?", (mentor_id,), commit=False)
+        execute_db("DELETE FROM recurring_schedule_rules WHERE mentor_id = ?", (mentor_id,), commit=False)
+        execute_db("DELETE FROM mentor_replacements WHERE original_mentor_id = ? OR replacement_mentor_id = ?", (mentor_id, mentor_id), commit=False)
+        execute_db("DELETE FROM mentor_attendance WHERE mentor_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE mentor_id = ?)", (mentor_id, mentor_id), commit=False)
+        execute_db("DELETE FROM attendance WHERE mentor_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE mentor_id = ?)", (mentor_id, mentor_id), commit=False)
+        execute_db("DELETE FROM student_progress WHERE mentor_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE mentor_id = ?)", (mentor_id, mentor_id), commit=False)
+        execute_db("DELETE FROM schedules WHERE mentor_id = ?", (mentor_id,), commit=False)
+        execute_db("DELETE FROM mentor_period_honor WHERE mentor_id = ?", (mentor_id,), commit=False)
+        execute_db("DELETE FROM mentor_student_program_fees WHERE mentor_id = ?", (mentor_id,), commit=False)
+        execute_db("UPDATE student_programs SET mentor_id = NULL WHERE mentor_id = ?", (mentor_id,), commit=False)
+
+        mentor_user_id = mentor["user_id"]
+        if mentor_user_id:
+            execute_db("DELETE FROM mentors WHERE id = ?", (mentor_id,), commit=False)
+            _safe_delete_user(mentor_user_id, commit=True)
+        else:
+            execute_db("DELETE FROM mentors WHERE id = ?", (mentor_id,), commit=True)
+    except Exception as e:
+        try:
+            get_db().rollback()
+        except Exception:
+            pass
+        flash(f"Gagal menghapus mentor {mentor['full_name']}: {e}", "danger")
+        return redirect(url_for("admin.mentors"))
 
     log_audit(session["user_id"], session["username"], "HAPUS_MENTOR_OTOMATIS", "mentors", mentor_id,
               f"Menghapus mentor ID {mentor_id} ({mentor['full_name']}) beserta akun dan seluruh riwayat terkait secara otomatis.")

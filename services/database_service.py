@@ -8,7 +8,7 @@ import os
 import re
 from pathlib import Path
 from config import Config
-from flask import g, current_app
+from flask import g, current_app, has_request_context
 from werkzeug.security import generate_password_hash
 
 class RowDict(dict):
@@ -266,32 +266,9 @@ def execute_db(query, args=(), commit=True, db_path=None):
             try:
                 from services.cloud_sync_service import mark_db_dirty, sync_to_cloud
                 mark_db_dirty()
-                sync_to_cloud()
-            except Exception:
-                pass
-    cur.close()
-    if is_direct:
-        db.close()
-    return last_id if last_id else row_count
-
-    # Fallback SQLite
-    is_direct = False
-    try:
-        db = get_db(db_path)
-    except RuntimeError:
-        db = get_direct_connection(db_path)
-        is_direct = True
-
-    cur = db.execute(query, args)
-    last_id = cur.lastrowid
-    row_count = cur.rowcount
-    if commit:
-        db.commit()
-        if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False):
-            try:
-                from services.cloud_sync_service import mark_db_dirty, sync_to_cloud
-                mark_db_dirty()
-                sync_to_cloud()
+                # Di dalam request HTTP, unggah ke cloud cukup 1x saat after_request agar tidak lambat/timeout
+                if not has_request_context():
+                    sync_to_cloud()
             except Exception:
                 pass
     cur.close()
