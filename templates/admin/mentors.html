@@ -85,16 +85,6 @@
             </td>
             <td>
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                {% if not m.user_id %}
-                <button
-                  type="button"
-                  class="btn btn-primary btn-sm"
-                  onclick="openCreateMentorAccountModal({{ m.id }}, '{{ m.full_name }}')"
-                  title="Buat Akun Login untuk Mentor Ini"
-                >
-                  {{ icon('plus') }} Buat Akun
-                </button>
-                {% endif %}
                 <button
                   type="button"
                   class="btn btn-secondary btn-sm"
@@ -251,53 +241,35 @@
             <option value="nonaktif">Nonaktif</option>
           </select>
         </div>
-      </div>
-      <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-        <button type="button" class="btn btn-primary" id="editMentorCreateAccountBtn" style="display: none;" onclick="openCreateMentorAccountFromEdit()">
-          {{ icon('key') }} Buat Akun Login
-        </button>
-        <div style="display: flex; gap: 8px; margin-left: auto;">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('editMentorModal')">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-        </div>
-      </div>
-    </form>
-  </div>
-</div>
 
-<!-- MODAL BUAT AKUN LOGIN MENTOR -->
-<div class="modal-overlay" id="createMentorAccountModal">
-  <div class="modal-content" style="max-width: 460px;">
-    <div class="modal-header">
-      <div class="modal-title">{{ icon('key') }} Buat Akun Login Mentor</div>
-      <button type="button" class="modal-close-btn" onclick="closeModal('createMentorAccountModal')">&times;</button>
-    </div>
-    <form method="POST" id="createMentorAccountForm" action="">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="modal-body">
-        <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 16px;">
-          Buat akun login agar <strong id="createMentorName" style="color: var(--navy-dark);"></strong> dapat masuk ke Portal Mentor DESI PRIVAT.
-        </p>
-        <div class="form-group">
-          <label class="form-label">ID Pengguna (Username)</label>
-          <input type="text" class="form-control" name="username" placeholder="Contoh: mentor_budi" required>
-        </div>
-        <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label">Kata Sandi (Password)</label>
-          <div style="position: relative; display: flex; align-items: center;">
-            <input type="password" class="form-control" name="password" autocomplete="new-password" placeholder="Minimal 6 karakter" required minlength="6" style="padding-right: 42px;">
-            <button type="button" onclick="togglePasswordField(this)" aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi" style="position: absolute; right: 8px; background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-            </button>
+        <div id="editMentorCreateAccountSection" style="display: none; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <input type="checkbox" id="editMentorCreateAccountCheck" name="create_account" value="1" onchange="toggleEditMentorAccountInputs(this.checked)">
+            <label for="editMentorCreateAccountCheck" style="cursor: pointer; font-weight: 600;"> Buat Akun Login Mentor</label>
+          </div>
+          <div id="editMentorAccountFields" class="grid-form-2" style="display: none; margin-top: 10px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">ID Pengguna (Username)</label>
+              <input type="text" class="form-control" id="editMentorUsername" name="username" placeholder="Contoh: mentor_budi">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Kata Sandi (Password)</label>
+              <div style="position: relative; display: flex; align-items: center;">
+                <input type="password" class="form-control" id="editMentorPassword" name="password" autocomplete="new-password" placeholder="Minimal 6 karakter" minlength="6" style="padding-right: 42px;">
+                <button type="button" onclick="togglePasswordField(this)" aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi" style="position: absolute; right: 8px; background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('createMentorAccountModal')">Batal</button>
-        <button type="submit" class="btn btn-primary">Buat &amp; Aktifkan Akun</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editMentorModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
       </div>
     </form>
   </div>
@@ -314,20 +286,10 @@
     btn.setAttribute("aria-label", isPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi");
   }
 
-  let currentEditMentorId = null;
-  let currentEditMentorName = "";
-
-  function openCreateMentorAccountModal(mentorId, mentorName) {
-    document.getElementById("createMentorAccountForm").action = "/admin/mentors/" + mentorId + "/create-account";
-    document.getElementById("createMentorName").innerText = mentorName;
-    openModal("createMentorAccountModal");
-  }
-
-  function openCreateMentorAccountFromEdit() {
-    closeModal("editMentorModal");
-    if (currentEditMentorId) {
-      openCreateMentorAccountModal(currentEditMentorId, currentEditMentorName);
-    }
+  function toggleEditMentorAccountInputs(checked) {
+    document.getElementById("editMentorAccountFields").style.display = checked ? "grid" : "none";
+    document.getElementById("editMentorUsername").required = checked;
+    document.getElementById("editMentorPassword").required = checked;
   }
 
   function toggleMentorAccountInputs(checked) {
@@ -335,11 +297,14 @@
   }
 
   function openEditMentorModal(id, name, phone, email, expertise, bio, status, address, hasAccount) {
-    currentEditMentorId = id;
-    currentEditMentorName = name;
-    const createBtn = document.getElementById("editMentorCreateAccountBtn");
-    if (createBtn) {
-      createBtn.style.display = hasAccount ? "none" : "inline-flex";
+    const accountSection = document.getElementById("editMentorCreateAccountSection");
+    const accountCheck = document.getElementById("editMentorCreateAccountCheck");
+    if (accountSection && accountCheck) {
+      accountSection.style.display = hasAccount ? "none" : "block";
+      accountCheck.checked = false;
+      toggleEditMentorAccountInputs(false);
+      document.getElementById("editMentorUsername").value = "";
+      document.getElementById("editMentorPassword").value = "";
     }
     document.getElementById("editMentorForm").action = "/admin/mentors/" + id + "/edit";
     document.getElementById("editMentorName").value = name;
