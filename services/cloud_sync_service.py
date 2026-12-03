@@ -109,3 +109,34 @@ def sync_to_cloud():
     except Exception as e:
         print(f"[CLOUD SYNC] Catatan sinkronisasi keluar: {e}", file=sys.stderr)
         return False
+
+
+def upload_session_photo(file_bytes, filename, content_type="image/jpeg"):
+    """Mengunggah foto dokumentasi sesi ke Supabase Storage agar persisten di Vercel."""
+    if getattr(Config, "TESTING", False) or not SUPABASE_URL or not SUPABASE_KEY:
+        return False
+    try:
+        upload_url = f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/{BUCKET_NAME}/session_photos/{filename}"
+        headers = get_headers()
+        headers["Content-Type"] = content_type or "application/octet-stream"
+        headers["x-upsert"] = "true"
+        res = requests.post(upload_url, headers=headers, data=file_bytes, timeout=10)
+        return res.status_code in (200, 201)
+    except Exception as e:
+        print(f"[CLOUD SYNC] Gagal upload foto sesi: {e}", file=sys.stderr)
+        return False
+
+
+def download_session_photo(filename):
+    """Mengunduh foto dokumentasi sesi dari Supabase Storage."""
+    if getattr(Config, "TESTING", False) or not SUPABASE_URL or not SUPABASE_KEY:
+        return None, None
+    try:
+        download_url = f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/{BUCKET_NAME}/session_photos/{filename}"
+        res = requests.get(download_url, headers=get_headers(), timeout=10)
+        if res.status_code == 200:
+            return res.content, res.headers.get("Content-Type", "image/jpeg")
+        return None, None
+    except Exception as e:
+        print(f"[CLOUD SYNC] Gagal unduh foto sesi: {e}", file=sys.stderr)
+        return None, None

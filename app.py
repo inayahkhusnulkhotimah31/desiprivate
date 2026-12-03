@@ -98,9 +98,20 @@ def create_app(config_class=None):
         base_upload_dir = "/tmp/uploads" if os.environ.get("VERCEL") else os.path.join(app.root_path, "uploads")
         folder = os.path.join(base_upload_dir, "session_photos")
 
+        def _serve_photo():
+            local_path = os.path.join(folder, safe_name)
+            if os.path.isfile(local_path):
+                return send_from_directory(folder, safe_name)
+            from services.cloud_sync_service import download_session_photo
+            from flask import Response
+            img_bytes, mime_type = download_session_photo(safe_name)
+            if img_bytes:
+                return Response(img_bytes, mimetype=mime_type or "image/jpeg")
+            abort(404)
+
         # Admin dan Owner memiliki hak penuh untuk verifikasi & audit
         if role in ("admin", "owner"):
-            return send_from_directory(folder, safe_name)
+            return _serve_photo()
 
         # Mentor hanya dapat melihat foto dari sesi siswa yang diajar oleh dirinya
         if role == "mentor":
@@ -112,7 +123,7 @@ def create_app(config_class=None):
                     one=True
                 )
                 if allowed:
-                    return send_from_directory(folder, safe_name)
+                    return _serve_photo()
 
         # Akun Orang Tua (Parent) dan pengguna umum diblokir demi privasi siswa
         abort(403)

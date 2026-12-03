@@ -548,6 +548,9 @@ def attendance():
         try:
             if saved_file_path and photo_file:
                 photo_file.save(saved_file_path)
+                from services.cloud_sync_service import upload_session_photo
+                with open(saved_file_path, "rb") as f_img:
+                    upload_session_photo(f_img.read(), saved_filename, photo_file.mimetype or "image/jpeg")
 
             # Simpan absensi dan hitung nomor periode & pertemuan otomatis
             res = record_or_update_attendance(
