@@ -1230,6 +1230,42 @@ def create_mentor():
     flash(f"Mentor {full_name} berhasil ditambahkan.", "success")
     return redirect(url_for("admin.mentors"))
 
+@admin_bp.route("/mentors/<int:mentor_id>/create-account", methods=["POST"])
+def create_mentor_account(mentor_id):
+    validate_csrf()
+    mentor = query_db("SELECT * FROM mentors WHERE id = ?", (mentor_id,), one=True)
+    if not mentor:
+        flash("Mentor tidak ditemukan.", "danger")
+        return redirect(url_for("admin.mentors"))
+
+    if mentor["user_id"]:
+        flash("Mentor ini sudah memiliki akun login.", "warning")
+        return redirect(url_for("admin.mentors"))
+
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "").strip()
+
+    if not username or not password or len(password) < 6:
+        flash("Username dan password (minimal 6 karakter) wajib diisi.", "danger")
+        return redirect(url_for("admin.mentors"))
+
+    existing = query_db("SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (username,), one=True)
+    if existing:
+        flash(f"ID Pengguna / Username '{username}' sudah digunakan. Silakan gunakan username lain.", "danger")
+        return redirect(url_for("admin.mentors"))
+
+    user_id = execute_db("""
+        INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
+        VALUES (?, ?, 'mentor', ?, ?, ?, 1)
+    """, (username, generate_password_hash(password), mentor["full_name"], mentor["email"], mentor["phone"]))
+
+    execute_db("UPDATE mentors SET user_id = ? WHERE id = ?", (user_id, mentor_id))
+
+    log_audit(session["user_id"], session["username"], "BUAT_AKUN_MENTOR", "mentors", mentor_id,
+              f"Membuat akun login mentor untuk {mentor['full_name']} (Username: {username})")
+    flash(f"Akun login untuk mentor {mentor['full_name']} berhasil dibuat dengan username '{username}'.", "success")
+    return redirect(url_for("admin.mentors"))
+
 @admin_bp.route("/mentors/<int:mentor_id>/edit", methods=["POST"])
 def edit_mentor(mentor_id):
     validate_csrf()
