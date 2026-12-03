@@ -47,9 +47,16 @@ function unlockPageScroll() {
   document.documentElement.style.scrollBehavior = prevBehavior;
 }
 
+function portalOverlayToBody(el) {
+  if (el && document.body && el.parentElement !== document.body) {
+    document.body.appendChild(el);
+  }
+}
+
 window.openModal = function(modalId) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
+  portalOverlayToBody(modal);
   modal.classList.add("active");
   lockPageScroll();
   const bodyEl = modal.querySelector(".modal-body");
@@ -645,14 +652,19 @@ function initMain() {
     });
   }
 
+  document.querySelectorAll(".lightbox-backdrop, #paymentModal").forEach((overlay) => {
+    portalOverlayToBody(overlay);
+  });
+
   document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+    portalOverlayToBody(overlay);
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) window.closeModal(overlay.id);
     });
     overlay.addEventListener("touchmove", (e) => {
       if (e.target === overlay) e.preventDefault();
     }, { passive: false });
-    const dialog = overlay.querySelector(".modal-dialog");
+    const dialog = overlay.querySelector(".modal-dialog, .modal-content");
     if (dialog) {
       attachSwipeDismiss(dialog, ".modal-body", () => window.closeModal(overlay.id));
     }

@@ -1034,7 +1034,8 @@ textarea.form-control {
   box-shadow: 0 24px 56px rgba(8, 58, 84, 0.18);
   width: 100%;
   max-width: 580px;
-  max-height: calc(100vh - 56px);
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
   margin: auto;
   display: flex;
   flex-direction: column;
@@ -2929,12 +2930,14 @@ h1, h2, h3, .page-title-box h1, .login-card-title, .dp-hero-title, .dp-h2, .dp-b
 }
 
 /* 20 Motion Rules: popovers/modals start at 0.95, 20% shorter exits, staggered table rows */
+.modal-overlay .modal-dialog,
 .modal-overlay .modal-content {
   transform: scale(0.95) translateY(8px);
   opacity: 0;
   transition: transform 0.22s var(--ease-enter), opacity 0.18s ease;
 }
 
+.modal-overlay.active .modal-dialog,
 .modal-overlay.active .modal-content {
   transform: scale(1) translateY(0);
   opacity: 1;
@@ -2993,10 +2996,10 @@ h1, h2, h3, .page-title-box h1, .login-card-title, .dp-hero-title, .dp-h2, .dp-b
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Route Entrance (Opacity-only so body/main NEVER trap position:fixed modals/overlays) */
+/* Route Entrance (Opacity-only without persistent fill-mode so body/main NEVER trap position:fixed modals) */
 .dp-page-enter,
 .dp-fade-in {
-  animation: dpPageEnterV2 0.24s var(--ease-enter) both;
+  animation: dpPageEnterV2 0.24s var(--ease-enter);
 }
 
 @keyframes dpPageEnterV2 {
@@ -8188,15 +8191,17 @@ img,
     padding: 16px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px !important;
   }
 
-  .modal-dialog {
+  .modal-dialog,
+  .modal-content {
     width: 100% !important;
-    max-width: 480px !important;
+    max-width: min(620px, 100%) !important;
     max-height: 86dvh !important;
     border-radius: 22px !important;
     margin: 0 auto !important;
   }
 
-  .modal-dialog::before {
+  .modal-dialog::before,
+  .modal-content::before {
     content: "";
     display: block;
     width: 36px;
