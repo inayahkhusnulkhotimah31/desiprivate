@@ -95,9 +95,11 @@ def create_app(config_class=None):
         user_id = session.get("user_id")
 
         # 2. Otorisasi Role:
+        base_upload_dir = "/tmp/uploads" if os.environ.get("VERCEL") else os.path.join(app.root_path, "uploads")
+        folder = os.path.join(base_upload_dir, "session_photos")
+
         # Admin dan Owner memiliki hak penuh untuk verifikasi & audit
         if role in ("admin", "owner"):
-            folder = os.path.join(app.root_path, "uploads", "session_photos")
             return send_from_directory(folder, safe_name)
 
         # Mentor hanya dapat melihat foto dari sesi siswa yang diajar oleh dirinya
@@ -110,7 +112,6 @@ def create_app(config_class=None):
                     one=True
                 )
                 if allowed:
-                    folder = os.path.join(app.root_path, "uploads", "session_photos")
                     return send_from_directory(folder, safe_name)
 
         # Akun Orang Tua (Parent) dan pengguna umum diblokir demi privasi siswa
