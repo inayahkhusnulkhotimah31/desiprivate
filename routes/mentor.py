@@ -535,7 +535,8 @@ def attendance():
                 return redirect(url_for("mentor.attendance"))
 
         # Penanganan penyimpanan file atomik (mencegah orphan file jika database gagal)
-        upload_folder = os.path.join(current_app.root_path, "uploads", "session_photos")
+        base_upload_dir = "/tmp/uploads" if os.environ.get("VERCEL") else os.path.join(current_app.root_path, "uploads")
+        upload_folder = os.path.join(base_upload_dir, "session_photos")
         os.makedirs(upload_folder, exist_ok=True)
         saved_file_path = None
 
