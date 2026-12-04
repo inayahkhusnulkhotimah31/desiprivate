@@ -10461,3 +10461,39 @@ html.dp-instant-hash body {
   background: #fef2f2;
   color: #b91c1c;
 }
+
+
+/* V67 Selection Action Icons & Centered Bottom "+ Jadwal" Row */
+.dp-sel-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dp-add-row td {
+  background: #fafafa !important;
+  border-top: 1px dashed rgba(15, 23, 42, 0.1) !important;
+}
+
+.dp-add-row:hover td {
+  background: #f0f9ff !important;
+}
+
+.dp-table-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 12px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0093D6;
+  cursor: pointer;
+}
+
+.dp-table-add-btn:hover {
+  color: #075B8E;
+}

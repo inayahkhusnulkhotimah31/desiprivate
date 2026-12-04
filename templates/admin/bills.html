@@ -80,9 +80,9 @@
     <div class="card-title">Daftar Tagihan Siswa</div>
     <div style="display: flex; align-items: center; gap: 10px;">
       <div class="dp-selection-bar" id="billSelectionBar" hidden>
-        <button type="button" class="dp-sel-action" onclick="runSelectedBillAction('receipt')">Kuitansi</button>
-        <button type="button" class="dp-sel-action" id="billSelPayBtn" onclick="runSelectedBillAction('pay')">Bayar</button>
-        <button type="button" class="dp-sel-action" id="billSelWaBtn" onclick="runSelectedBillAction('wa')">WA</button>
+        <button type="button" class="dp-sel-action" onclick="runSelectedBillAction('receipt')" title="Lihat kuitansi">{{ icon('receipt') }} Kuitansi</button>
+        <button type="button" class="dp-sel-action" id="billSelPayBtn" onclick="runSelectedBillAction('pay')" title="Catat bayar">{{ icon('plus') }} Bayar</button>
+        <button type="button" class="dp-sel-action" id="billSelWaBtn" onclick="runSelectedBillAction('wa')" title="Tagih via WA">{{ icon('phone') }} WA</button>
       </div>
       <a href="{{ url_for('admin.payments') }}" class="btn btn-secondary btn-sm">Riwayat Pembayaran</a>
       <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addBillModal')">

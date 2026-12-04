@@ -12,15 +12,10 @@
     <div class="card-title">
       <span class="card-icon">{{ icon('calendar-check') }}</span> Jadwal Les Rutin Mingguan
     </div>
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <div class="dp-selection-bar" id="routineSelectionBar" hidden>
-        <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('replace')">Ganti</button>
-        <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('edit')">Edit</button>
-        <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedRoutineAction('delete')">Hapus</button>
-      </div>
-      <button type="button" id="btnOpenAddRoutine" class="btn btn-primary btn-sm" onclick="openModal('addRoutineModal')">
-        {{ icon('plus') }} Tambah Jadwal
-      </button>
+    <div class="dp-selection-bar" id="routineSelectionBar" hidden>
+      <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('replace')" title="Ganti sementara">{{ icon('user-check') }} Ganti</button>
+      <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('edit')" title="Edit jadwal">{{ icon('edit') }} Edit</button>
+      <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedRoutineAction('delete')" title="Hapus slot">{{ icon('trash') }} Hapus</button>
     </div>
   </div>
   <div class="card-body">
@@ -116,6 +111,13 @@
             </td>
           </tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="6" style="text-align: center; padding: 6px !important;">
+              <button type="button" id="btnOpenAddRoutine" class="dp-table-add-btn" onclick="openModal('addRoutineModal')">
+                {{ icon('plus') }} Jadwal
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
