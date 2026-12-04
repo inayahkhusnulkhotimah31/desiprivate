@@ -9617,3 +9617,25 @@ html.dp-instant-hash body {
   background: #38BDF8 !important;
   background-image: none !important;
 }
+
+
+/* Cross-Document View Transitions: Keep Floating Pill Pinned Without Blinking */
+@view-transition {
+  navigation: auto;
+}
+
+.dp-nav-bar.dp-nav-hero,
+.dp-shell-floating-nav {
+  view-transition-name: dp-floating-pill;
+}
+
+::view-transition-group(dp-floating-pill) {
+  animation-duration: 0s;
+  z-index: 999;
+}
+
+::view-transition-old(dp-floating-pill),
+::view-transition-new(dp-floating-pill) {
+  animation: none;
+  mix-blend-mode: normal;
+}
