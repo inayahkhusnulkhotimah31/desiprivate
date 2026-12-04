@@ -4,12 +4,19 @@
 {% block page_subtitle %}Manajemen data kontak wali dan hubungan keluarga dengan siswa DESI PRIVAT{% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card" id="parentsCard">
   <div class="card-header">
     <div class="card-title">Orang Tua / Wali</div>
-    <button class="btn btn-primary btn-sm" onclick="openModal('addParentModal')">
-      {{ icon('plus') }} Tambah Wali
-    </button>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div class="dp-selection-bar" id="parentSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedParentAction('edit')" title="Ubah data">{{ icon('edit') }} Ubah</button>
+        <button type="button" class="dp-sel-action" onclick="runSelectedParentAction('toggle')" title="Ubah status">{{ icon('refresh') }} Status</button>
+        <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedParentAction('delete')" title="Hapus wali">{{ icon('trash') }} Hapus</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleParentEdit" onclick="toggleParentEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+    </div>
   </div>
   <div class="card-body">
     <form method="GET" action="{{ url_for('admin.parents') }}" class="filter-bar">
@@ -36,115 +43,81 @@
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>ID</th>
-            <th>Nama Lengkap Wali</th>
-            <th>Kontak &amp; WhatsApp</th>
-            <th>Anak yang Terhubung (Siswa)</th>
-            <th>Alamat Domisili</th>
-            <th>Akun Login</th>
+            <th>Nama Wali</th>
+            <th>Kontak</th>
+            <th>Siswa</th>
+            <th>Alamat</th>
+            <th>Akun</th>
             <th>Status</th>
-            <th>Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for p in parents %}
-          <tr>
+          <tr
+            class="dp-selectable-row"
+            onclick="selectParentRow(this, event)"
+            data-id="{{ p.id }}"
+            data-name="{{ p.full_name|escape }}"
+            data-phone="{{ p.phone|default('', true)|escape }}"
+            data-email="{{ p.email|default('', true)|escape }}"
+            data-address="{{ p.address|default('', true)|escape }}"
+            data-notes="{{ p.notes|default('', true)|escape }}"
+            data-status="{{ p.status or 'aktif' }}"
+            data-children="{{ p.children_count }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedParent" class="dp-row-radio" aria-label="Pilih {{ p.full_name }}" onclick="event.stopPropagation(); selectParentRow(this.closest('tr'));">
+            </td>
             <td>#{{ p.id }}</td>
             <td>
-              <strong style="color: var(--navy-dark); font-size: 13.5px;">{{ p.full_name }}</strong>
-              {% if p.notes %}
-                <div style="font-size: 11px; color: var(--gray-500);">Catatan: {{ p.notes }}</div>
-              {% endif %}
+              <strong style="color: var(--navy-dark); text-transform: capitalize;">{{ p.full_name }}</strong>
             </td>
             <td>
-              <div>
-                {{ icon('phone') }} <strong style="font-family: monospace;">{{ p.phone }}</strong>
-              </div>
-              {% if p.phone %}
-                <a
-                  href="https://wa.me/{{ p.phone|replace(' ', '')|replace('-', '') }}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style="font-size: 11px; color: #16A34A; text-decoration: none; font-weight: 600;"
-                >
-                  {{ icon('check-circle') }} Kirim WA &rarr;
-                </a>
-              {% endif %}
+              <div class="dp-tabular">{{ p.phone or '—' }}</div>
               {% if p.email %}
-                <div style="font-size: 11px; color: var(--gray-500); margin-top: 2px;">{{ icon('mail') }} {{ p.email }}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">{{ p.email }}</div>
               {% endif %}
             </td>
             <td>
               {% if p.children_names %}
-                <div style="font-weight: 600; color: var(--navy-primary);">
-                  {{ p.children_names }}
-                </div>
-                <div style="font-size: 11px; color: var(--gray-500);">({{ p.children_count }} anak terdaftar)</div>
+                <div style="font-weight: 500; color: var(--navy-dark); text-transform: capitalize;">{{ p.children_names }}</div>
               {% else %}
-                <span style="color: var(--gray-500); font-size: 12px;">Belum terhubung siswa</span>
+                <span style="color: var(--text-muted);">—</span>
               {% endif %}
             </td>
-            <td>
-              <div style="font-size: 12px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ p.address }}">
-                {{ p.address or '-' }}
-              </div>
-            </td>
+            <td style="color: var(--text-muted);">{{ p.address or '—' }}</td>
             <td>
               {% if p.parent_username %}
-                <span class="badge badge-success" title="Akun login orang tua aktif ({{ p.parent_username }})">
-                  {{ icon('key') }} {{ p.parent_username }}
-                </span>
+                <span class="badge badge-success">{{ p.parent_username }}</span>
               {% else %}
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  onclick="openCreateParentAccountModal({{ p.id }}, '{{ p.full_name }}')"
-                  title="Buat Akun Login untuk Wali Ini"
-                  style="font-size: 11px; padding: 4px 8px;"
-                >
-                  {{ icon('plus') }} Buat Akun
+                <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); openCreateParentAccountModal({{ p.id }}, '{{ p.full_name|escape }}')">
+                  + Akun
                 </button>
               {% endif %}
             </td>
             <td>
               {{ (p.status or 'aktif')|status_badge|safe }}
-            </td>
-            <td>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  onclick="openEditParentModal({{ p.id }}, '{{ p.full_name }}', '{{ p.phone }}', '{{ p.email or '' }}', '{{ p.address or '' }}', '{{ p.notes or '' }}', '{{ p.status or 'aktif' }}')"
-                  title="Ubah Data Profil Wali"
-                >
-                  {{ icon('edit') }} Ubah
-                </button>
-                <form method="POST" action="{{ url_for('admin.toggle_parent_status', parent_id=p.id) }}" onsubmit="return confirm('Ubah status keaktifan orang tua/wali ini?');" style="margin: 0;">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  {% if (p.status or 'aktif') == 'aktif' %}
-                    <button type="submit" class="btn btn-warning btn-sm" title="Nonaktifkan Status Wali">Nonaktifkan</button>
-                  {% else %}
-                    <button type="submit" class="btn btn-success btn-sm" title="Aktifkan Status Wali">Aktifkan</button>
-                  {% endif %}
-                </form>
-                <button
-                  type="button"
-                  class="btn btn-danger btn-sm"
-                  onclick="confirmDeleteParent({{ p.id }}, '{{ p.full_name }}', {{ p.children_count }})"
-                  title="Kelola / Hapus Data Wali"
-                >
-                  {{ icon('trash') }} Hapus
-                </button>
-              </div>
+              <form id="toggleParentForm-{{ p.id }}" method="POST" action="{{ url_for('admin.toggle_parent_status', parent_id=p.id) }}" style="display: none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              </form>
             </td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="8" style="text-align: center; color: var(--gray-500); padding: 32px;">
-              Belum ada data orang tua/wali murid terdaftar.
+            <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 28px;">
+              Belum ada data orang tua / wali.
             </td>
           </tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="8" style="text-align: center; padding: 6px !important;">
+              <button type="button" class="dp-table-add-btn" onclick="openModal('addParentModal')">
+                {{ icon('plus') }} Wali
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -400,6 +373,61 @@
       warningEl.style.display = "none";
     }
     openModal("deleteParentModal");
+  }
+
+  let selectedParentRow = null;
+  let parentEditMode = false;
+
+  function toggleParentEditMode() {
+    const card = document.getElementById("parentsCard");
+    const bar = document.getElementById("parentSelectionBar");
+    const btn = document.getElementById("btnToggleParentEdit");
+    parentEditMode = !parentEditMode;
+    if (card) card.classList.toggle("is-edit-mode", parentEditMode);
+    if (bar) bar.hidden = !parentEditMode;
+    if (btn) {
+      btn.innerHTML = parentEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", parentEditMode);
+      btn.classList.toggle("btn-secondary", !parentEditMode);
+    }
+    if (parentEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedParentRow) selectParentRow(first);
+    } else if (selectedParentRow) {
+      selectedParentRow.classList.remove("is-selected");
+      const r = selectedParentRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedParentRow = null;
+    }
+  }
+
+  function selectParentRow(row, e) {
+    if (e && e.target.closest("a, button")) return;
+    if (!parentEditMode) return;
+    if (selectedParentRow) {
+      selectedParentRow.classList.remove("is-selected");
+      const pr = selectedParentRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedParentRow = row;
+    row.classList.add("is-selected");
+    const r = row.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+  }
+
+  function runSelectedParentAction(action) {
+    if (!selectedParentRow) { alert("Pilih baris wali terlebih dahulu."); return; }
+    const d = selectedParentRow.dataset;
+    if (action === "edit") {
+      openEditParentModal(Number(d.id), d.name, d.phone, d.email, d.address, d.notes, d.status);
+    } else if (action === "toggle") {
+      if (confirm("Ubah status keaktifan " + d.name + "?")) {
+        const f = document.getElementById("toggleParentForm-" + d.id);
+        if (f) f.submit();
+      }
+    } else if (action === "delete") {
+      confirmDeleteParent(Number(d.id), d.name, Number(d.children || 0));
+    }
   }
 </script>
 {% endblock %}

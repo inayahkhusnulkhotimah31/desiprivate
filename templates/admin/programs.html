@@ -4,92 +4,79 @@
 {% block page_subtitle %}Mata pelajaran, jenjang pendidikan, dan kategori layanan bimbingan DESI PRIVAT{% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card" id="programsCard">
   <div class="card-header">
     <div class="card-title">Program Les</div>
-    <button class="btn btn-primary btn-sm" onclick="openModal('addProgramModal')">
-      {{ icon('plus') }} Tambah Program
-    </button>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div class="dp-selection-bar" id="programSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedProgramAction('edit')" title="Ubah program">{{ icon('edit') }} Ubah</button>
+        <button type="button" class="dp-sel-action" onclick="runSelectedProgramAction('archive')" title="Arsip atau aktifkan">{{ icon('refresh') }} Status</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleProgramEdit" onclick="toggleProgramEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+    </div>
   </div>
   <div class="card-body">
     <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar Program Les">
       <table class="table-desi">
         <thead>
           <tr>
-            <th style="width: 45px; text-align: center;">No</th>
-            <th>Nama Program / Mapel</th>
-            <th>Jenjang Pendidikan</th>
-            <th>Jenis Layanan</th>
+            <th class="dp-sel-col"></th>
+            <th style="width: 44px; text-align: center;">No</th>
+            <th>Program</th>
+            <th>Jenjang</th>
+            <th>Layanan</th>
             <th>Kode</th>
-            <th>Siswa Terdaftar</th>
+            <th>Siswa</th>
             <th>Deskripsi</th>
             <th>Status</th>
-            <th style="text-align: center; width: 140px;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for p in programs %}
-          <tr>
-            <td style="text-align: center; color: var(--text-muted); font-weight: 600;">{{ loop.index }}</td>
-            <td>
-              <strong style="color: var(--navy-dark); font-size: 14px;">{{ p.name }}</strong>
+          <tr
+            class="dp-selectable-row"
+            onclick="selectProgramRow(this, event)"
+            data-id="{{ p.id }}"
+            data-name="{{ p.name|escape }}"
+            data-code="{{ p.code|escape }}"
+            data-level="{{ p.level or '' }}"
+            data-service-type="{{ p.service_type or 'Private Tutoring' }}"
+            data-desc="{{ (p.description or '')|escape }}"
+            data-status="{{ p.status }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedProgram" class="dp-row-radio" aria-label="Pilih {{ p.name }}" onclick="event.stopPropagation(); selectProgramRow(this.closest('tr'));">
             </td>
-            <td>
-              <span class="badge" style="background: #f1f5f9; color: var(--navy-primary); font-weight: 600; font-size: 11.5px;">
-                {{ p.level or 'Semua Jenjang' }}
-              </span>
-            </td>
-            <td>
-              {% if p.service_type == 'Kelas Online' %}
-                <span class="badge" style="background: #e0f2fe; color: #0369a1; font-weight: 600; font-size: 11.5px;">Kelas Online</span>
-              {% elif p.service_type == 'Program Khusus' %}
-                <span class="badge" style="background: #fef3c7; color: #92400e; font-weight: 600; font-size: 11.5px;">Program Khusus</span>
-              {% else %}
-                <span class="badge" style="background: #dcfce7; color: #15803d; font-weight: 600; font-size: 11.5px;">Private Tutoring</span>
-              {% endif %}
-            </td>
-            <td>
-              <span class="badge badge-info" style="font-size: 11px;">{{ p.code }}</span>
-            </td>
-            <td>
-              <span class="badge badge-success" style="font-size: 11px;">{{ p.active_students_count }} Siswa Aktif</span>
-            </td>
-            <td>
-              <div style="font-size: 12px; color: var(--gray-700); max-width: 250px; line-height: 1.35;">
-                {{ p.description or '-' }}
-              </div>
-            </td>
+            <td style="text-align: center; color: var(--text-muted);">{{ loop.index }}</td>
+            <td><strong style="color: var(--navy-dark);">{{ p.name }}</strong></td>
+            <td><span class="badge badge-secondary">{{ p.level or 'Semua Jenjang' }}</span></td>
+            <td><span class="badge badge-info">{{ p.service_type or 'Private Tutoring' }}</span></td>
+            <td class="dp-tabular" style="color: var(--text-muted);">{{ p.code }}</td>
+            <td><span class="badge badge-success">{{ p.active_students_count }} siswa</span></td>
+            <td style="color: var(--text-muted);">{{ p.description or '—' }}</td>
             <td>
               {{ p.status|status_badge|safe }}
-            </td>
-            <td>
-              <div style="display: flex; gap: 6px; justify-content: center;">
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  onclick="openEditProgramModal({{ p.id }}, '{{ p.name|escape }}', '{{ p.code|escape }}', '{{ p.level or '' }}', '{{ p.service_type or 'Private Tutoring' }}', '{{ (p.description or '')|escape }}', '{{ p.status }}')"
-                  style="padding: 3px 8px; font-size: 11px;"
-                >
-                  {{ icon('edit') }} Ubah
-                </button>
-                <form method="POST" action="{{ url_for('admin.archive_program', program_id=p.id) }}" onsubmit="return confirm('Ubah status aktif/arsip program ini?');" style="margin: 0;">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  {% if p.status == 'diarsipkan' %}
-                    <button type="submit" class="btn btn-success btn-sm" style="padding: 3px 8px; font-size: 11px;" title="Aktifkan Kembali">Aktifkan</button>
-                  {% else %}
-                    <button type="submit" class="btn btn-warning btn-sm" style="padding: 3px 8px; font-size: 11px;" title="Arsipkan">Arsipkan</button>
-                  {% endif %}
-                </form>
-              </div>
+              <form id="archiveProgramForm-{{ p.id }}" method="POST" action="{{ url_for('admin.archive_program', program_id=p.id) }}" style="display: none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              </form>
             </td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="9" style="text-align: center; color: var(--gray-500); padding: 32px;">
-              Belum ada program les atau mata pelajaran yang terdaftar.
+            <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 28px;">
+              Belum ada program les terdaftar.
             </td>
           </tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="9" style="text-align: center; padding: 6px !important;">
+              <button type="button" class="dp-table-add-btn" onclick="openModal('addProgramModal')">
+                {{ icon('plus') }} Program
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -221,6 +208,59 @@
     document.getElementById("editProgramDesc").value = desc || "";
     document.getElementById("editProgramStatus").value = status || "aktif";
     openModal("editProgramModal");
+  }
+
+  let selectedProgramRow = null;
+  let programEditMode = false;
+
+  function toggleProgramEditMode() {
+    const card = document.getElementById("programsCard");
+    const bar = document.getElementById("programSelectionBar");
+    const btn = document.getElementById("btnToggleProgramEdit");
+    programEditMode = !programEditMode;
+    if (card) card.classList.toggle("is-edit-mode", programEditMode);
+    if (bar) bar.hidden = !programEditMode;
+    if (btn) {
+      btn.innerHTML = programEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", programEditMode);
+      btn.classList.toggle("btn-secondary", !programEditMode);
+    }
+    if (programEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedProgramRow) selectProgramRow(first);
+    } else if (selectedProgramRow) {
+      selectedProgramRow.classList.remove("is-selected");
+      const r = selectedProgramRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedProgramRow = null;
+    }
+  }
+
+  function selectProgramRow(row, e) {
+    if (e && e.target.closest("a, button")) return;
+    if (!programEditMode) return;
+    if (selectedProgramRow) {
+      selectedProgramRow.classList.remove("is-selected");
+      const pr = selectedProgramRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedProgramRow = row;
+    row.classList.add("is-selected");
+    const r = row.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+  }
+
+  function runSelectedProgramAction(action) {
+    if (!selectedProgramRow) { alert("Pilih baris program terlebih dahulu."); return; }
+    const d = selectedProgramRow.dataset;
+    if (action === "edit") {
+      openEditProgramModal(Number(d.id), d.name, d.code, d.level, d.serviceType, d.desc, d.status);
+    } else if (action === "archive") {
+      if (confirm("Ubah status aktif/arsip program " + d.name + "?")) {
+        const f = document.getElementById("archiveProgramForm-" + d.id);
+        if (f) f.submit();
+      }
+    }
   }
 </script>
 {% endblock %}

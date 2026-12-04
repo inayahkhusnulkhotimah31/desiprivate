@@ -4,12 +4,19 @@
 {% block page_subtitle %}Pendaftaran siswa baru, pengelolaan identitas, informasi wali murid, dan program les yang diikuti{% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card" id="studentsCard">
   <div class="card-header">
     <div class="card-title">Data Siswa</div>
-    <button class="btn btn-primary btn-sm" onclick="openModal('addStudentModal')">
-      {{ icon('plus') }} Tambah Siswa
-    </button>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div class="dp-selection-bar" id="studentSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedStudentAction('detail')" title="Lihat detail">{{ icon('search') }} Detail</button>
+        <button type="button" class="dp-sel-action" onclick="runSelectedStudentAction('archive')" title="Ubah status arsip">{{ icon('refresh') }} Status</button>
+        <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedStudentAction('delete')" title="Hapus siswa">{{ icon('trash') }} Hapus</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleStudentEdit" onclick="toggleStudentEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+    </div>
   </div>
   <div class="card-body">
     <!-- FILTER & PENCARIAN -->
@@ -45,74 +52,66 @@
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>ID</th>
             <th>Nama Siswa</th>
-            <th>Sekolah & Kelas</th>
+            <th>Sekolah &amp; Kelas</th>
             <th>Wali Murid</th>
-            <th>Program Les</th>
+            <th>Program</th>
             <th>Status</th>
-            <th>Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for st in students %}
-          <tr>
+          <tr
+            class="dp-selectable-row"
+            onclick="selectStudentRow(this, event)"
+            data-id="{{ st.id }}"
+            data-name="{{ st.full_name|escape }}"
+            data-detail-url="{{ url_for('admin.student_detail', student_id=st.id) }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedStudent" class="dp-row-radio" aria-label="Pilih {{ st.full_name }}" onclick="event.stopPropagation(); selectStudentRow(this.closest('tr'));">
+            </td>
             <td><strong>#{{ st.id }}</strong></td>
             <td>
-              <a href="{{ url_for('admin.student_detail', student_id=st.id) }}" style="font-weight: 700; color: var(--text-main); text-decoration: none;">
+              <a href="{{ url_for('admin.student_detail', student_id=st.id) }}" style="font-weight: 600; color: var(--navy-dark); text-decoration: none; text-transform: capitalize;">
                 {{ st.full_name }}
               </a>
-              {% if st.status == 'berhenti' %}
-                <span style="font-size: 10.5px; color: var(--text-muted); display: block;">(Data Diarsipkan)</span>
-              {% endif %}
             </td>
             <td>
-              <div>{{ st.school or '-' }}</div>
-              <div style="font-size: 11px; color: var(--text-muted);">{{ st.grade or '-' }}</div>
+              <div>{{ st.school or '—' }}</div>
+              <div style="font-size: 11.5px; color: var(--text-muted);">{{ st.grade or '—' }}</div>
             </td>
             <td>
-              <div>{{ st.parent_name }}</div>
-              <div style="font-size: 11px; color: var(--blue-brand);">{{ icon('phone') }} {{ st.parent_phone }}</div>
+              <div style="text-transform: capitalize;">{{ st.parent_name }}</div>
+              <div style="font-size: 11.5px; color: var(--text-muted);">{{ st.parent_phone }}</div>
             </td>
             <td>
-              <span style="font-size: 12px; font-weight: 600; color: var(--text-main);">{{ st.enrolled_programs or 'Belum ada program' }}</span>
+              <span style="font-size: 12.5px; color: var(--text-main);">{{ st.enrolled_programs or 'Belum ada' }}</span>
             </td>
             <td>
               {{ st.status|status_badge|safe }}
-            </td>
-            <td>
-              <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-                <a href="{{ url_for('admin.student_detail', student_id=st.id) }}" class="btn btn-secondary btn-sm" title="Lihat Profil Siswa">
-                  {{ icon('search') }} Detail
-                </a>
-                <form method="POST" action="{{ url_for('admin.archive_student', student_id=st.id) }}" onsubmit="return confirm('Apakah Anda yakin ingin mengubah status aktif/arsip siswa ini?');" style="display:inline;">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  {% if st.status == 'aktif' %}
-                    <input type="hidden" name="action" value="berhenti">
-                    <button type="submit" class="btn btn-warning btn-sm" title="Arsipkan / Set Berhenti">Arsip</button>
-                  {% else %}
-                    <input type="hidden" name="action" value="aktif">
-                    <button type="submit" class="btn btn-success btn-sm" title="Aktifkan Kembali">Aktifkan</button>
-                  {% endif %}
-                </form>
-                <button
-                  type="button"
-                  class="btn btn-danger btn-sm"
-                  onclick="confirmDeleteStudent({{ st.id }}, '{{ st.full_name }}')"
-                  title="Hapus Siswa"
-                >
-                  {{ icon('trash') }}
-                </button>
-              </div>
+              <form id="archiveStudentForm-{{ st.id }}" method="POST" action="{{ url_for('admin.archive_student', student_id=st.id) }}" style="display: none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="{{ 'berhenti' if st.status == 'aktif' else 'aktif' }}">
+              </form>
             </td>
           </tr>
           {% else %}
           <tr>
             <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 28px;">
-              Tidak ada data siswa yang cocok dengan filter pencarian.
+              Tidak ada data siswa yang cocok.
             </td>
           </tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="7" style="text-align: center; padding: 6px !important;">
+              <button type="button" class="dp-table-add-btn" onclick="openModal('addStudentModal')">
+                {{ icon('plus') }} Siswa
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -488,6 +487,61 @@
       clearTimeout(dupTimeout);
       dupTimeout = setTimeout(performDuplicateCheck, 200);
     });
+  }
+
+  let selectedStudentRow = null;
+  let studentEditMode = false;
+
+  function toggleStudentEditMode() {
+    const card = document.getElementById("studentsCard");
+    const bar = document.getElementById("studentSelectionBar");
+    const btn = document.getElementById("btnToggleStudentEdit");
+    studentEditMode = !studentEditMode;
+    if (card) card.classList.toggle("is-edit-mode", studentEditMode);
+    if (bar) bar.hidden = !studentEditMode;
+    if (btn) {
+      btn.innerHTML = studentEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", studentEditMode);
+      btn.classList.toggle("btn-secondary", !studentEditMode);
+    }
+    if (studentEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedStudentRow) selectStudentRow(first);
+    } else if (selectedStudentRow) {
+      selectedStudentRow.classList.remove("is-selected");
+      const r = selectedStudentRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedStudentRow = null;
+    }
+  }
+
+  function selectStudentRow(row, e) {
+    if (e && e.target.closest("a, button")) return;
+    if (!studentEditMode) return;
+    if (selectedStudentRow) {
+      selectedStudentRow.classList.remove("is-selected");
+      const pr = selectedStudentRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedStudentRow = row;
+    row.classList.add("is-selected");
+    const r = row.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+  }
+
+  function runSelectedStudentAction(action) {
+    if (!selectedStudentRow) { alert("Pilih baris siswa terlebih dahulu."); return; }
+    const d = selectedStudentRow.dataset;
+    if (action === "detail" && d.detailUrl) {
+      window.location.href = d.detailUrl;
+    } else if (action === "archive") {
+      if (confirm("Ubah status aktif/arsip siswa " + d.name + "?")) {
+        const f = document.getElementById("archiveStudentForm-" + d.id);
+        if (f) f.submit();
+      }
+    } else if (action === "delete") {
+      confirmDeleteStudent(Number(d.id), d.name);
+    }
   }
 </script>
 {% endblock %}

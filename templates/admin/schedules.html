@@ -1108,7 +1108,11 @@
     routineEditMode = !routineEditMode;
     if (card) card.classList.toggle("is-edit-mode", routineEditMode);
     if (bar) bar.hidden = !routineEditMode;
-    if (btn) btn.innerHTML = routineEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+    if (btn) {
+      btn.innerHTML = routineEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", routineEditMode);
+      btn.classList.toggle("btn-secondary", !routineEditMode);
+    }
     if (routineEditMode) {
       const firstRow = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
       if (firstRow && !selectedRoutineRow) selectRoutineRow(firstRow);
