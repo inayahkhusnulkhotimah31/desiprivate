@@ -17,21 +17,18 @@
     <section class="dp-an-sheet">
       <div class="dp-an-tiles">
         <div class="dp-an-tile stat-card">
-          <div class="dp-an-tile-lbl">1. Perlu Perhatian</div>
+          <div class="dp-an-tile-lbl">Perlu Perhatian</div>
           <div class="dp-an-tile-val dp-tabular">{{ attn_cnt }}</div>
-          <div class="dp-an-tile-sub">{{ overdue_cnt }} mentor belum merespons</div>
         </div>
 
         <div class="dp-an-tile stat-card">
-          <div class="dp-an-tile-lbl">2. Sesi Hari Ini</div>
+          <div class="dp-an-tile-lbl">Sesi Hari Ini</div>
           <div class="dp-an-tile-val dp-tabular">{{ summary.today_schedules }}</div>
-          <div class="dp-an-tile-sub">{{ summary.monthly_sessions }} sesi bulan ini</div>
         </div>
 
         <div class="dp-an-tile stat-card">
-          <div class="dp-an-tile-lbl">3. Siswa &amp; Mentor Aktif</div>
+          <div class="dp-an-tile-lbl">Siswa / Mentor Aktif</div>
           <div class="dp-an-tile-val dp-tabular">{{ summary.active_students }} <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-muted);">/ {{ summary.active_mentors }}</span></div>
-          <div class="dp-an-tile-sub">Siswa terdaftar / pengajar</div>
         </div>
       </div>
     </section>
@@ -330,7 +327,6 @@
       {% if overdue_cnt > 0 %}
       <div class="dp-agenda-alert">
         <div class="dp-agenda-alert-title">{{ overdue_cnt }} Mentor Belum Merespons</div>
-        <div class="dp-agenda-alert-desc">Perlu konfirmasi atau penunjukan mentor pengganti.</div>
         <button type="button" class="btn btn-terracotta btn-sm" onclick="switchDashboardTab('tabOverdue', document.getElementById('tabBtnOverdue')); document.getElementById('actionAttentionSection').scrollIntoView({behavior:'smooth'});">
           Tinjau
         </button>
