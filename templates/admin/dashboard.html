@@ -13,18 +13,8 @@
 <div class="dashboard-layout-grid dp-admin-grid-v13">
   <!-- KOLOM KIRI: SHEET KPI SERAGAM + PANEL OPERASIONAL TERPADU -->
   <div class="dashboard-main-col">
-    <!-- 1. PRIORITAS UTAMA: TINDAKAN CEPAT & RINGKASAN OPERASIONAL -->
+    <!-- 1. PRIORITAS UTAMA: RINGKASAN OPERASIONAL -->
     <section class="dp-an-sheet">
-      <div class="dp-an-top-pills">
-        <div class="dp-an-pill-row">
-          <a href="{{ url_for('admin.schedules') }}" class="dp-an-pill dp-an-pill--accent" id="btnBannerAddSchedule">+ Jadwal</a>
-          <a href="{{ url_for('admin.bills') }}" class="dp-an-pill">Tagihan</a>
-          <a href="{{ url_for('admin.students') }}" class="dp-an-pill">Siswa</a>
-          <a href="{{ url_for('admin.mentors') }}" class="dp-an-pill">Mentor</a>
-        </div>
-        <span class="dp-an-meta-text">{{ current_user.full_name or 'Admin Pengelola' }}</span>
-      </div>
-
       <div class="dp-an-tiles">
         <a href="#actionAttentionSection" class="dp-an-tile stat-card stat-card-link" title="Buka Jadwal Memerlukan Perhatian">
           <div class="dp-an-tile-lbl">1. Perlu Perhatian</div>

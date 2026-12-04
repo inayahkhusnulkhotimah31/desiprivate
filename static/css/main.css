@@ -8800,3 +8800,64 @@ html.dp-scroll-lock body {
     display: none;
   }
 }
+
+
+/* Claude-Web-style Bottom-Left Sidebar Account Bar */
+.dp-sidebar-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(8, 58, 84, 0.035);
+  border: 1px solid var(--border, #e2e8f0);
+}
+
+.dp-sidebar-account-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dp-sidebar-account-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.dp-sidebar-account-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--navy-dark, #083A54);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.dp-sidebar-account-role {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted, #64748b);
+  line-height: 1.2;
+}
+
+.dp-sidebar-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--text-muted, #64748b);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dp-sidebar-logout-btn:hover {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
