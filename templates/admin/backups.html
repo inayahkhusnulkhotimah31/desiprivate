@@ -4,77 +4,77 @@
 {% block page_subtitle %}Penyimpanan salinan database SQLite secara aman, tervalidasi, dan konsisten{% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card" id="backupsCard">
   <div class="card-header">
     <div class="card-title">Backup &amp; Restore</div>
-    <form method="POST" action="{{ url_for('admin.create_backup_route') }}" style="margin: 0;">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="notes" value="Pencadangan manual oleh administrator">
-      <button type="submit" class="btn btn-primary btn-sm">
-        {{ icon('backup') }} Cadangkan Sekarang
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div class="dp-selection-bar" id="backupSelectionBar" hidden>
+        <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedBackupAction('restore')" title="Pulihkan database">{{ icon('refresh') }} Pulihkan</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleBackupEdit" onclick="toggleBackupEditMode()">
+        {{ icon('edit') }} Edit
       </button>
-    </form>
+    </div>
   </div>
   <div class="card-body">
+    <form id="createBackupForm" method="POST" action="{{ url_for('admin.create_backup_route') }}" style="display: none;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="notes" value="Pencadangan manual oleh administrator">
+    </form>
     <div class="table-responsive" tabindex="0" role="region" aria-label="Riwayat Berkas Cadangan">
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>ID</th>
-            <th>Nama Berkas Backup</th>
-            <th>Ukuran Berkas</th>
-            <th>Waktu Pembuatan</th>
+            <th>Nama Berkas</th>
+            <th class="dp-num">Ukuran</th>
+            <th>Waktu</th>
             <th>Dibuat Oleh</th>
             <th>Catatan</th>
-            <th>Status Berkas</th>
-            <th>Aksi Pemulihan</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody>
           {% for b in backups %}
-          <tr>
+          <tr
+            class="dp-selectable-row"
+            onclick="selectBackupRow(this, event)"
+            data-id="{{ b.id }}"
+            data-filename="{{ b.filename|escape }}"
+            data-exists="{{ '1' if b.exists_on_disk else '0' }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedBackup" class="dp-row-radio" aria-label="Pilih {{ b.filename }}" onclick="event.stopPropagation(); selectBackupRow(this.closest('tr'));">
+            </td>
             <td>#{{ b.id }}</td>
-            <td>
-              <strong style="color: var(--navy-primary); font-family: monospace; font-size: 13px;">
-                {{ b.filename }}
-              </strong>
-            </td>
-            <td>
-              {{ (b.file_size / 1024)|round(1) }} KB
-            </td>
+            <td><strong style="color: var(--navy-dark);">{{ b.filename }}</strong></td>
+            <td class="dp-num">{{ (b.file_size / 1024)|round(1) }} KB</td>
             <td>{{ b.created_at|date_indo }}</td>
             <td>{{ b.created_by or 'Sistem' }}</td>
-            <td>
-              <span style="font-size: 12px; color: var(--gray-500);">{{ b.notes or '-' }}</span>
-            </td>
+            <td style="color: var(--text-muted);">{{ b.notes or '—' }}</td>
             <td>
               {% if b.exists_on_disk %}
-                <span class="badge badge-success">Tersedia di Disk</span>
+                <span class="badge badge-success">Tersedia</span>
               {% else %}
-                <span class="badge badge-danger">Hilang dari Disk</span>
-              {% endif %}
-            </td>
-            <td>
-              {% if b.exists_on_disk %}
-                <button
-                  type="button"
-                  class="btn btn-danger btn-sm"
-                  onclick="openRestoreModal({{ b.id }}, '{{ b.filename }}')"
-                >
-                  {{ icon('refresh') }} Pulihkan
-                </button>
-              {% else %}
-                <span style="font-size: 11px; color: var(--gray-500);">-</span>
+                <span class="badge badge-danger">Hilang</span>
               {% endif %}
             </td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="8" style="text-align: center; color: var(--gray-500); padding: 24px;">
-              Belum ada berkas backup yang tercatat. Silakan klik tombol di atas untuk membuat cadangan pertama.
+            <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 28px;">
+              Belum ada berkas backup.
             </td>
           </tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="8" style="text-align: center; padding: 6px !important;">
+              <button type="button" class="dp-table-add-btn" onclick="document.getElementById('createBackupForm').submit()">
+                {{ icon('plus') }} Cadangkan Database
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -118,6 +118,55 @@
     document.getElementById("restoreForm").action = "/admin/backups/" + id + "/restore";
     document.getElementById("restoreTargetFilename").innerText = filename;
     openModal("restoreModal");
+  }
+
+  let selectedBackupRow = null;
+  let backupEditMode = false;
+
+  function toggleBackupEditMode() {
+    const card = document.getElementById("backupsCard");
+    const bar = document.getElementById("backupSelectionBar");
+    const btn = document.getElementById("btnToggleBackupEdit");
+    backupEditMode = !backupEditMode;
+    if (card) card.classList.toggle("is-edit-mode", backupEditMode);
+    if (bar) bar.hidden = !backupEditMode;
+    if (btn) {
+      btn.innerHTML = backupEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", backupEditMode);
+      btn.classList.toggle("btn-secondary", !backupEditMode);
+    }
+    if (backupEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedBackupRow) selectBackupRow(first);
+    } else if (selectedBackupRow) {
+      selectedBackupRow.classList.remove("is-selected");
+      const r = selectedBackupRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedBackupRow = null;
+    }
+  }
+
+  function selectBackupRow(row, e) {
+    if (e && e.target.closest("a, button")) return;
+    if (!backupEditMode) return;
+    if (selectedBackupRow) {
+      selectedBackupRow.classList.remove("is-selected");
+      const pr = selectedBackupRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedBackupRow = row;
+    row.classList.add("is-selected");
+    const r = row.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+  }
+
+  function runSelectedBackupAction(action) {
+    if (!selectedBackupRow) { alert("Pilih berkas backup terlebih dahulu."); return; }
+    const d = selectedBackupRow.dataset;
+    if (action === "restore") {
+      if (d.exists !== "1") { alert("Berkas backup tidak tersedia di disk."); return; }
+      openRestoreModal(Number(d.id), d.filename);
+    }
   }
 </script>
 {% endblock %}

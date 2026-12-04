@@ -47,42 +47,44 @@
 </div>
 {% endif %}
 
-{% if billing_alerts %}
-<details class="dp-dash-accordion" open style="margin-bottom: 16px;">
-  <summary class="dp-dash-accordion-summary">
-    <span>Siap ditagihkan ke wali murid</span>
-    <span class="dp-dash-accordion-meta">{{ billing_alerts|length }} tagihan ▾</span>
-  </summary>
-  <div class="card-body" style="display: flex; flex-direction: column; gap: 8px;">
-    {% for ba in billing_alerts %}
-      <div style="background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-        <div>
-          <strong style="color: var(--navy-dark); font-size: 13px; text-transform: capitalize;">{{ ba.student_name }}</strong>
-          <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px;">{{ ba.program_name }}</span>
+<div class="dp-accordion-row" style="margin-bottom: 12px;">
+  {% if billing_alerts %}
+  <details class="dp-dash-accordion">
+    <summary class="dp-dash-accordion-summary">
+      <span>Siap ditagihkan ke wali murid</span>
+      <span class="dp-dash-accordion-meta">{{ billing_alerts|length }} tagihan ▾</span>
+    </summary>
+    <div class="card-body" style="display: flex; flex-direction: column; gap: 8px;">
+      {% for ba in billing_alerts %}
+        <div style="background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <strong style="color: var(--navy-dark); font-size: 13px; text-transform: capitalize;">{{ ba.student_name }}</strong>
+            <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px;">{{ ba.program_name }}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="badge badge-info">Periode {{ ba.period_number + 1 }}</span>
+            {% if ba.parent_phone %}
+              <a href="{{ wa_billing_url(ba.parent_phone, ba.student_name, ba.total_amount or 800000, bill_type='periode_berikutnya', period_number=ba.period_number + 1, program_name=ba.program_name, parent_name=ba.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" title="Kirim penagihan via WhatsApp">
+                Tagih WA
+              </a>
+            {% endif %}
+          </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 6px;">
-          <span class="badge badge-info">Periode {{ ba.period_number + 1 }}</span>
-          {% if ba.parent_phone %}
-            <a href="{{ wa_billing_url(ba.parent_phone, ba.student_name, ba.total_amount or 800000, bill_type='periode_berikutnya', period_number=ba.period_number + 1, program_name=ba.program_name, parent_name=ba.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" title="Kirim penagihan via WhatsApp">
-              Tagih WA
-            </a>
-          {% endif %}
-        </div>
-      </div>
-    {% endfor %}
-  </div>
-</details>
-{% endif %}
+      {% endfor %}
+    </div>
+  </details>
+  {% endif %}
 
-<details class="dp-dash-accordion" style="margin-bottom: 16px;">
-  <summary class="dp-dash-accordion-summary">
-    <span>Rekening Pembayaran Resmi</span>
-    <span class="dp-dash-accordion-meta">Lihat detail ▾</span>
-  </summary>
-  <div class="card-body">
-    {% include 'partials/owner_bank_card.html' %}
-  </div>
-</details>
+  <details class="dp-dash-accordion">
+    <summary class="dp-dash-accordion-summary">
+      <span>Rekening Pembayaran Resmi</span>
+      <span class="dp-dash-accordion-meta">Lihat detail ▾</span>
+    </summary>
+    <div class="card-body">
+      {% include 'partials/owner_bank_card.html' %}
+    </div>
+  </details>
+</div>
 
 <div class="card" id="billsCard">
   <div class="card-header">
@@ -95,9 +97,6 @@
       </div>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleBillEdit" onclick="toggleBillEditMode()">
         {{ icon('edit') }} Edit
-      </button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addBillModal')">
-        {{ icon('plus') }} Buat Tagihan
       </button>
     </div>
   </div>
@@ -194,11 +193,18 @@
           </tr>
           {% else %}
           <tr>
-            <td colspan="7" style="text-align: center; padding: 28px; color: var(--text-muted);">
+            <td colspan="8" style="text-align: center; padding: 28px; color: var(--text-muted);">
               Belum ada data tagihan.
             </td>
           </tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="8" style="text-align: center; padding: 6px !important;">
+              <button type="button" class="dp-table-add-btn" onclick="openModal('addBillModal')">
+                {{ icon('plus') }} Tagihan
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>

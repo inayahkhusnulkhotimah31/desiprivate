@@ -10783,3 +10783,17 @@ html.dp-instant-hash body {
     border: 1px solid rgba(0, 147, 214, 0.28);
   }
 }
+
+
+/* V75 Tight 12px Vertical Rhythm Across All Admin Pages (Eliminate Excess Whitespace) */
+.dp-shell-with-floating-nav .card {
+  margin-bottom: 12px !important;
+}
+
+.dp-bill-kpis {
+  margin-bottom: 12px !important;
+}
+
+.dp-accordion-row {
+  margin-bottom: 12px !important;
+}
