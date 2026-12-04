@@ -193,4 +193,4 @@ def logout():
     if u_id:
         log_audit(u_id, u_name, "LOGOUT", "users", u_id, f"Pengguna {u_name} keluar dari sistem.", request.remote_addr)
     session.clear()
-    return redirect(url_for("auth.login"))
+    return redirect("/")
