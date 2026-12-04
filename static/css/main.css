@@ -10407,3 +10407,57 @@ html.dp-instant-hash body {
   background-color: #f8fafc;
   border-color: #94a3b8;
 }
+
+
+/* V66 Selectable Table Rows & 3-Text Contextual Action Bar (No Aksi Column) */
+.dp-selectable-row {
+  cursor: pointer;
+}
+
+.dp-selectable-row.is-selected td {
+  background: rgba(0, 147, 214, 0.08) !important;
+}
+
+.dp-selectable-row.is-selected td:first-child {
+  box-shadow: inset 3px 0 0 #0093D6;
+}
+
+.dp-selection-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dp-selection-bar[hidden] {
+  display: none;
+}
+
+.dp-sel-action {
+  background: none;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.dp-sel-action:hover {
+  background: #ffffff;
+  color: #0093D6;
+}
+
+.dp-sel-action--danger {
+  color: #dc2626;
+}
+
+.dp-sel-action--danger:hover {
+  background: #fef2f2;
+  color: #b91c1c;
+}

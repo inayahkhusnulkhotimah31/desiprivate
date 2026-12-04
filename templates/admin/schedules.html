@@ -12,9 +12,16 @@
     <div class="card-title">
       <span class="card-icon">{{ icon('calendar-check') }}</span> Jadwal Les Rutin Mingguan
     </div>
-    <button type="button" id="btnOpenAddRoutine" class="btn btn-primary btn-sm" onclick="openModal('addRoutineModal')">
-      {{ icon('plus') }} Tambah Jadwal
-    </button>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="dp-selection-bar" id="routineSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('replace')">Ganti</button>
+        <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('edit')">Edit</button>
+        <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedRoutineAction('delete')">Hapus</button>
+      </div>
+      <button type="button" id="btnOpenAddRoutine" class="btn btn-primary btn-sm" onclick="openModal('addRoutineModal')">
+        {{ icon('plus') }} Tambah Jadwal
+      </button>
+    </div>
   </div>
   <div class="card-body">
     <form method="GET" action="{{ url_for('admin.schedules') }}" class="filter-bar">
@@ -52,12 +59,25 @@
             <th>Mentor</th>
             <th>Wali</th>
             <th>Status</th>
-            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for rs in routine_schedules %}
-          <tr>
+          <tr
+            class="dp-selectable-row"
+            onclick="selectRoutineRow(this, event)"
+            data-id="{{ rs.id }}"
+            data-student="{{ rs.student_name|escape }}"
+            data-program="{{ rs.program_name|escape }}"
+            data-mentor="{{ rs.mentor_name|escape }}"
+            data-day="{{ rs.day_of_week }}"
+            data-day-name="{{ rs.day_name|escape }}"
+            data-start="{{ rs.start_time }}"
+            data-end="{{ rs.end_time }}"
+            data-mentor-id="{{ rs.mentor_id }}"
+            data-subject="{{ rs.subject_info|default('', true)|escape }}"
+            data-notes="{{ rs.notes|default('', true)|escape }}"
+          >
             <td style="white-space: nowrap;">
               <div style="font-weight: 700; color: var(--navy-dark);">{{ rs.day_name }}</div>
               <div style="font-size: 12px; color: var(--text-muted);">{{ rs.start_time }}–{{ rs.end_time }}</div>
@@ -84,29 +104,6 @@
             </td>
             <td>
               <span class="badge badge-success">Aktif</span>
-            </td>
-            <td style="text-align: right;">
-              <select
-                class="dp-row-action-select"
-                aria-label="Aksi untuk {{ rs.student_name }}"
-                data-id="{{ rs.id }}"
-                data-student="{{ rs.student_name|escape }}"
-                data-program="{{ rs.program_name|escape }}"
-                data-mentor="{{ rs.mentor_name|escape }}"
-                data-day="{{ rs.day_of_week }}"
-                data-day-name="{{ rs.day_name|escape }}"
-                data-start="{{ rs.start_time }}"
-                data-end="{{ rs.end_time }}"
-                data-mentor-id="{{ rs.mentor_id }}"
-                data-subject="{{ rs.subject_info|default('', true)|escape }}"
-                data-notes="{{ rs.notes|default('', true)|escape }}"
-                onchange="runRoutineRowAction(this)"
-              >
-                <option value="">Aksi</option>
-                <option value="replace">Ganti sementara</option>
-                <option value="edit">Edit jadwal</option>
-                <option value="delete">Hapus slot</option>
-              </select>
               <form id="deleteRoutineForm-{{ rs.id }}" method="POST" action="{{ url_for('admin.admin_delete_routine_schedule', routine_id=rs.id) }}" style="display: none;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               </form>
@@ -114,7 +111,7 @@
           </tr>
           {% else %}
           <tr>
-            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 28px;">
+            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 28px;">
               Belum ada jadwal rutin mingguan.
             </td>
           </tr>
@@ -1090,11 +1087,26 @@
     });
   }
 
-  function runRoutineRowAction(sel) {
-    const action = sel.value;
-    sel.value = "";
-    if (!action) return;
-    const d = sel.dataset;
+  let selectedRoutineRow = null;
+
+  function selectRoutineRow(row, e) {
+    if (e && e.target.closest("a, button, input, select")) return;
+    const bar = document.getElementById("routineSelectionBar");
+    if (selectedRoutineRow === row) {
+      row.classList.remove("is-selected");
+      selectedRoutineRow = null;
+      if (bar) bar.hidden = true;
+      return;
+    }
+    if (selectedRoutineRow) selectedRoutineRow.classList.remove("is-selected");
+    selectedRoutineRow = row;
+    row.classList.add("is-selected");
+    if (bar) bar.hidden = false;
+  }
+
+  function runSelectedRoutineAction(action) {
+    if (!selectedRoutineRow) return;
+    const d = selectedRoutineRow.dataset;
     if (action === "replace") {
       openRoutineReplacementModal(Number(d.id), d.student, d.program, d.mentor, Number(d.day));
     } else if (action === "edit") {

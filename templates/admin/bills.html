@@ -78,7 +78,12 @@
 <div class="card">
   <div class="card-header">
     <div class="card-title">Daftar Tagihan Siswa</div>
-    <div style="display: flex; gap: 8px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="dp-selection-bar" id="billSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedBillAction('receipt')">Kuitansi</button>
+        <button type="button" class="dp-sel-action" id="billSelPayBtn" onclick="runSelectedBillAction('pay')">Bayar</button>
+        <button type="button" class="dp-sel-action" id="billSelWaBtn" onclick="runSelectedBillAction('wa')">WA</button>
+      </div>
       <a href="{{ url_for('admin.payments') }}" class="btn btn-secondary btn-sm">Riwayat Pembayaran</a>
       <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addBillModal')">
         {{ icon('plus') }} Buat Tagihan
@@ -130,12 +135,23 @@
             <th class="dp-num">Dibayar</th>
             <th class="dp-num">Sisa</th>
             <th>Status</th>
-            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for b in bills %}
-          <tr>
+          {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
+          {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
+          <tr
+            class="dp-selectable-row"
+            onclick="selectBillRow(this, event)"
+            data-id="{{ b.id }}"
+            data-code="{{ b.bill_code }}"
+            data-student="{{ b.student_name|escape }}"
+            data-remaining="{{ b.remaining_amount }}"
+            data-status="{{ b.status }}"
+            data-receipt-url="{{ url_for('admin.payments', bill_id=b.id) }}"
+            data-wa-url="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) if (b.status != 'lunas' and b.parent_phone) else '' }}"
+          >
             <td style="white-space: nowrap;">
               <div style="font-weight: 600; color: var(--navy-dark);">{{ b.bill_code }}</div>
               <div style="font-size: 11.5px; color: var(--text-muted);">Periode {{ b.period_number }}</div>
@@ -159,34 +175,10 @@
                 <span class="badge badge-danger">Belum lunas</span>
               {% endif %}
             </td>
-            <td style="text-align: right;">
-              {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
-              {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
-              <select
-                class="dp-row-action-select"
-                aria-label="Aksi tagihan {{ b.bill_code }}"
-                data-id="{{ b.id }}"
-                data-code="{{ b.bill_code }}"
-                data-student="{{ b.student_name|escape }}"
-                data-remaining="{{ b.remaining_amount }}"
-                data-receipt-url="{{ url_for('admin.payments', bill_id=b.id) }}"
-                data-wa-url="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) if (b.status != 'lunas' and b.parent_phone) else '' }}"
-                onchange="runBillRowAction(this)"
-              >
-                <option value="">Aksi</option>
-                <option value="receipt">Lihat kuitansi</option>
-                {% if b.status != 'lunas' %}
-                  <option value="pay">Catat bayar</option>
-                  {% if b.parent_phone %}
-                    <option value="wa">Tagih via WA</option>
-                  {% endif %}
-                {% endif %}
-              </select>
-            </td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="8" style="text-align: center; padding: 28px; color: var(--text-muted);">
+            <td colspan="7" style="text-align: center; padding: 28px; color: var(--text-muted);">
               Belum ada data tagihan.
             </td>
           </tr>
@@ -328,11 +320,30 @@
     openModal("payModal");
   }
 
-  function runBillRowAction(sel) {
-    const action = sel.value;
-    sel.value = "";
-    if (!action) return;
-    const d = sel.dataset;
+  let selectedBillRow = null;
+
+  function selectBillRow(row, e) {
+    if (e && e.target.closest("a, button, input, select")) return;
+    const bar = document.getElementById("billSelectionBar");
+    if (selectedBillRow === row) {
+      row.classList.remove("is-selected");
+      selectedBillRow = null;
+      if (bar) bar.hidden = true;
+      return;
+    }
+    if (selectedBillRow) selectedBillRow.classList.remove("is-selected");
+    selectedBillRow = row;
+    row.classList.add("is-selected");
+    const payBtn = document.getElementById("billSelPayBtn");
+    const waBtn = document.getElementById("billSelWaBtn");
+    if (payBtn) payBtn.hidden = row.dataset.status === "lunas";
+    if (waBtn) waBtn.hidden = !row.dataset.waUrl;
+    if (bar) bar.hidden = false;
+  }
+
+  function runSelectedBillAction(action) {
+    if (!selectedBillRow) return;
+    const d = selectedBillRow.dataset;
     if (action === "receipt" && d.receiptUrl) {
       window.location.href = d.receiptUrl;
     } else if (action === "pay") {
