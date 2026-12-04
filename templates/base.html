@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=37">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=38">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -248,11 +248,13 @@
         <div class="navbar-actions">
           {% if current_user and current_user.role == 'owner' %}
             <span class="dp-fc-readonly-label">Mode Baca Saja</span>
-          {% else %}
-            <div class="navbar-search dp-fc-search" style="display: flex;">
+          {% endif %}
+          {% if current_user %}
+            <button type="button" class="dp-cmd-trigger" id="dpCmdTrigger" aria-label="Cari dan Aksi Cepat (Command+K)" title="Cari &amp; Aksi Cepat (⌘K)">
               <span class="search-icon">{{ icon('search') }}</span>
-              <input type="text" class="navbar-search-input" placeholder="Cari..." id="topNavbarSearch" onkeyup="if(event.key==='Enter'){window.location.href='{{ url_for('admin.students') if (current_user and current_user.role=='admin') else '#' }}?q='+encodeURIComponent(this.value);}">
-            </div>
+              <span class="dp-cmd-placeholder">Cari...</span>
+              <kbd class="dp-cmd-kbd">⌘K</kbd>
+            </button>
           {% endif %}
 
           {% if current_user %}
@@ -384,6 +386,122 @@
         </button>
       {% endif %}
     </nav>
+  {% endif %}
+
+  {% if current_user %}
+    <div class="dp-cmd-backdrop" id="dpCmdModal" hidden role="dialog" aria-modal="true" aria-label="Aksi Cepat">
+      <div class="dp-cmd-dialog">
+        <div class="dp-cmd-head">
+          <span class="search-icon">{{ icon('search') }}</span>
+          <input type="text" class="dp-cmd-input" id="dpCmdInput" placeholder="Cari halaman, aksi cepat, atau nama siswa..." autocomplete="off">
+          <kbd class="dp-cmd-kbd">ESC</kbd>
+        </div>
+        <div class="dp-cmd-list" id="dpCmdList" role="listbox"></div>
+        <div class="dp-cmd-foot">
+          <span>↑↓ pilih</span>
+          <span>↵ buka</span>
+          <span>ESC tutup</span>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        const modal = document.getElementById("dpCmdModal");
+        const input = document.getElementById("dpCmdInput");
+        const list = document.getElementById("dpCmdList");
+        const trigger = document.getElementById("dpCmdTrigger");
+        if (!modal || !input || !list) return;
+
+        const studentSearchUrl = "{{ url_for('admin.students') if current_user.role == 'admin' else '' }}";
+        let activeIdx = 0;
+        let items = [];
+
+        function collectActions() {
+          return Array.from(document.querySelectorAll(".sidebar-nav a.nav-link")).map((a) => ({
+            label: a.textContent.trim(),
+            href: a.getAttribute("href"),
+            icon: a.querySelector(".nav-icon") ? a.querySelector(".nav-icon").innerHTML : "",
+          }));
+        }
+
+        function render(q) {
+          const query = (q || "").trim().toLowerCase();
+          const base = collectActions().filter((it) => !query || it.label.toLowerCase().includes(query));
+          if (studentSearchUrl && query.length >= 2) {
+            base.unshift({
+              label: 'Cari siswa: "' + q.trim() + '"',
+              href: studentSearchUrl + "?q=" + encodeURIComponent(q.trim()),
+              icon: "",
+            });
+          }
+          items = base;
+          activeIdx = 0;
+          list.innerHTML = items.length
+            ? items
+                .map(
+                  (it, i) =>
+                    '<a class="dp-cmd-item' +
+                    (i === 0 ? " is-active" : "") +
+                    '" href="' +
+                    it.href +
+                    '" role="option"><span class="dp-cmd-item-icon">' +
+                    it.icon +
+                    "</span><span>" +
+                    it.label.replace(/</g, "&lt;") +
+                    "</span></a>"
+                )
+                .join("")
+            : '<div class="dp-cmd-empty">Tidak ada aksi yang cocok.</div>';
+        }
+
+        function highlight(next) {
+          const els = list.querySelectorAll(".dp-cmd-item");
+          if (!els.length) return;
+          activeIdx = (next + els.length) % els.length;
+          els.forEach((el, i) => el.classList.toggle("is-active", i === activeIdx));
+          els[activeIdx].scrollIntoView({ block: "nearest" });
+        }
+
+        function openCmd() {
+          modal.hidden = false;
+          input.value = "";
+          render("");
+          requestAnimationFrame(() => input.focus());
+        }
+
+        function closeCmd() {
+          modal.hidden = true;
+        }
+
+        if (trigger) trigger.addEventListener("click", openCmd);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeCmd();
+        });
+        input.addEventListener("input", () => render(input.value));
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            highlight(activeIdx + 1);
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            highlight(activeIdx - 1);
+          } else if (e.key === "Enter" && items[activeIdx]) {
+            e.preventDefault();
+            window.location.href = items[activeIdx].href;
+          } else if (e.key === "Escape") {
+            closeCmd();
+          }
+        });
+        document.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            modal.hidden ? openCmd() : closeCmd();
+          } else if (e.key === "Escape" && !modal.hidden) {
+            closeCmd();
+          }
+        });
+      })();
+    </script>
   {% endif %}
 
   <script src="{{ url_for('static', filename='js/main.js') }}?v=36" defer></script>
