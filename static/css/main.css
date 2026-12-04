@@ -8945,12 +8945,12 @@ html.dp-scroll-lock body {
 }
 
 .dp-shell-with-floating-nav {
-  padding-top: 88px;
+  padding-top: 104px;
 }
 
 .dp-shell-with-floating-nav .sidebar {
-  top: 88px !important;
-  height: calc(100vh - 104px) !important;
+  top: 104px !important;
+  height: calc(100vh - 120px) !important;
   left: 24px !important;
   border-radius: 16px;
   border: 1px solid var(--border, #e2e8f0) !important;
@@ -9088,7 +9088,7 @@ html.dp-scroll-lock body {
   top: 0;
   left: 0;
   right: 0;
-  height: 84px;
+  height: 100px;
   z-index: 70;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(247, 247, 245, 0.72) 0%, rgba(247, 247, 245, 0) 100%);
@@ -9404,7 +9404,7 @@ html.dp-slide-in-ltr .dp-shell-floating-nav {
 .dp-nav-bar.dp-nav-hero,
 .dp-nav-bar.dp-nav-hero.is-scrolled,
 .dp-shell-floating-nav {
-  top: 12px !important;
+  top: 24px !important;
   left: 24px !important;
   right: 24px !important;
   min-height: 68px !important;
