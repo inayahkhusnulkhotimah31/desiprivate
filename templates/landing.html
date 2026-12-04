@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
   <link rel="prefetch" href="{{ url_for('auth.login') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=54">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=55">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -452,14 +452,8 @@
     (function () {
       const roleLink = document.querySelector("a.dp-nav-role-link");
       if (!roleLink) return;
-      roleLink.addEventListener("click", function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        e.preventDefault();
-        const target = roleLink.getAttribute("href");
+      roleLink.addEventListener("click", function () {
         try { sessionStorage.setItem("dp_slide_ltr", "1"); } catch (_) {}
-        document.documentElement.classList.add("dp-slide-out-ltr");
-        window.setTimeout(function () { window.location.href = target; }, 240);
       });
     })();
   </script>

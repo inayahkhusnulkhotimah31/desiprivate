@@ -9677,3 +9677,26 @@ html.dp-instant-hash body {
   mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
+
+
+/* Fix View Transition Pill Visibility Across Scrolled Sections (Prestasi -> Admin) */
+::view-transition-group(dp-floating-pill) {
+  animation: none !important;
+  z-index: 9999 !important;
+}
+
+::view-transition-old(dp-floating-pill) {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+::view-transition-new(dp-floating-pill) {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: ease-in-out;
+}
