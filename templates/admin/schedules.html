@@ -85,31 +85,31 @@
             <td>
               <span class="badge badge-success">Aktif</span>
             </td>
-            <td>
-              <div style="display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: nowrap;">
-                <button
-                  type="button"
-                  class="btn btn-warning btn-sm"
-                  onclick="openRoutineReplacementModal({{ rs.id }}, '{{ rs.student_name|escape }}', '{{ rs.program_name|escape }}', '{{ rs.mentor_name|escape }}', {{ rs.day_of_week }})"
-                  title="Tugaskan mentor pengganti sementara"
-                >
-                  Ganti
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  onclick="openEditRoutineModal({{ rs.id }}, {{ rs.day_of_week }}, '{{ rs.start_time }}', '{{ rs.end_time }}', {{ rs.mentor_id }}, '{{ rs.subject_info|default('', true) }}', '{{ rs.notes|default('', true) }}')"
-                  title="Ubah jadwal rutin"
-                >
-                  Edit
-                </button>
-                <form method="POST" action="{{ url_for('admin.admin_delete_routine_schedule', routine_id=rs.id) }}" onsubmit="return confirm('Hapus slot jadwal rutin hari {{ rs.day_name }} ini? Riwayat absensi sebelumnya tetap tersimpan aman.');" style="display: inline; margin: 0;">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  <button type="submit" class="btn btn-danger btn-sm" title="Hapus slot" aria-label="Hapus slot">
-                    {{ icon('trash') }}
-                  </button>
-                </form>
-              </div>
+            <td style="text-align: right;">
+              <select
+                class="dp-row-action-select"
+                aria-label="Aksi untuk {{ rs.student_name }}"
+                data-id="{{ rs.id }}"
+                data-student="{{ rs.student_name|escape }}"
+                data-program="{{ rs.program_name|escape }}"
+                data-mentor="{{ rs.mentor_name|escape }}"
+                data-day="{{ rs.day_of_week }}"
+                data-day-name="{{ rs.day_name|escape }}"
+                data-start="{{ rs.start_time }}"
+                data-end="{{ rs.end_time }}"
+                data-mentor-id="{{ rs.mentor_id }}"
+                data-subject="{{ rs.subject_info|default('', true)|escape }}"
+                data-notes="{{ rs.notes|default('', true)|escape }}"
+                onchange="runRoutineRowAction(this)"
+              >
+                <option value="">Aksi</option>
+                <option value="replace">Ganti sementara</option>
+                <option value="edit">Edit jadwal</option>
+                <option value="delete">Hapus slot</option>
+              </select>
+              <form id="deleteRoutineForm-{{ rs.id }}" method="POST" action="{{ url_for('admin.admin_delete_routine_schedule', routine_id=rs.id) }}" style="display: none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              </form>
             </td>
           </tr>
           {% else %}
@@ -1088,6 +1088,23 @@
         removeBtn.style.display = rows.length > 1 ? "inline-block" : "none";
       }
     });
+  }
+
+  function runRoutineRowAction(sel) {
+    const action = sel.value;
+    sel.value = "";
+    if (!action) return;
+    const d = sel.dataset;
+    if (action === "replace") {
+      openRoutineReplacementModal(Number(d.id), d.student, d.program, d.mentor, Number(d.day));
+    } else if (action === "edit") {
+      openEditRoutineModal(Number(d.id), Number(d.day), d.start, d.end, Number(d.mentorId), d.subject, d.notes);
+    } else if (action === "delete") {
+      if (confirm("Hapus slot jadwal rutin hari " + d.dayName + " ini? Riwayat absensi sebelumnya tetap tersimpan aman.")) {
+        const f = document.getElementById("deleteRoutineForm-" + d.id);
+        if (f) f.submit();
+      }
+    }
   }
 </script>
 {% endblock %}

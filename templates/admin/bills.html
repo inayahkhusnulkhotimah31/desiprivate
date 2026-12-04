@@ -159,28 +159,29 @@
                 <span class="badge badge-danger">Belum lunas</span>
               {% endif %}
             </td>
-            <td>
-              <div style="display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: nowrap;">
-                <a href="{{ url_for('admin.payments', bill_id=b.id) }}" class="btn btn-secondary btn-sm" title="Riwayat & kuitansi">
-                  Kuitansi
-                </a>
+            <td style="text-align: right;">
+              {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
+              {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
+              <select
+                class="dp-row-action-select"
+                aria-label="Aksi tagihan {{ b.bill_code }}"
+                data-id="{{ b.id }}"
+                data-code="{{ b.bill_code }}"
+                data-student="{{ b.student_name|escape }}"
+                data-remaining="{{ b.remaining_amount }}"
+                data-receipt-url="{{ url_for('admin.payments', bill_id=b.id) }}"
+                data-wa-url="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) if (b.status != 'lunas' and b.parent_phone) else '' }}"
+                onchange="runBillRowAction(this)"
+              >
+                <option value="">Aksi</option>
+                <option value="receipt">Lihat kuitansi</option>
                 {% if b.status != 'lunas' %}
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-sm"
-                    onclick="openPayModal({{ b.id }}, '{{ b.bill_code }}', '{{ b.student_name }}', {{ b.remaining_amount }})"
-                  >
-                    Bayar
-                  </button>
+                  <option value="pay">Catat bayar</option>
                   {% if b.parent_phone %}
-                    {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
-                    {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
-                    <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" title="Kirim pengingat via WhatsApp">
-                      WA
-                    </a>
+                    <option value="wa">Tagih via WA</option>
                   {% endif %}
                 {% endif %}
-              </div>
+              </select>
             </td>
           </tr>
           {% else %}
@@ -325,6 +326,20 @@
     document.getElementById("payAmountInput").value = remainingAmount;
     document.getElementById("payAmountInput").max = remainingAmount;
     openModal("payModal");
+  }
+
+  function runBillRowAction(sel) {
+    const action = sel.value;
+    sel.value = "";
+    if (!action) return;
+    const d = sel.dataset;
+    if (action === "receipt" && d.receiptUrl) {
+      window.location.href = d.receiptUrl;
+    } else if (action === "pay") {
+      openPayModal(Number(d.id), d.code, d.student, Number(d.remaining));
+    } else if (action === "wa" && d.waUrl) {
+      window.open(d.waUrl, "_blank", "noopener,noreferrer");
+    }
   }
 </script>
 {% endblock %}

@@ -10386,3 +10386,24 @@ html.dp-instant-hash body {
   max-width: none;
   overflow: visible;
 }
+
+
+/* V65 Compact Single-Select Row Action Dropdown */
+.dp-row-action-select {
+  height: 30px;
+  min-width: 96px;
+  padding: 0 24px 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.dp-row-action-select:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
