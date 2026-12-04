@@ -10607,3 +10607,59 @@ html.dp-instant-hash body {
     scroll-margin-top: 84px !important;
   }
 }
+
+
+/* V70 Zero-Shift Sidebar Collapse: Hide Section Labels Visually While Preserving Exact Vertical Height */
+@media (min-width: 1025px) {
+  .dp-shell-with-floating-nav .sidebar-nav {
+    padding: 14px 12px !important;
+    gap: 4px !important;
+  }
+
+  .dp-shell-with-floating-nav .nav-section-title {
+    height: 28px !important;
+    line-height: 28px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+  }
+
+  .dp-shell-with-floating-nav .sidebar-nav .nav-link,
+  .dp-shell-with-floating-nav .nav-group-summary {
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+  }
+
+  .dp-shell-with-floating-nav .nav-group {
+    margin: 0 !important;
+  }
+
+  html.dp-sidebar-collapsed .dp-shell-with-floating-nav .sidebar-nav {
+    padding: 14px 0 !important;
+    gap: 4px !important;
+    align-items: center;
+  }
+
+  html.dp-sidebar-collapsed .nav-section-title {
+    display: block !important;
+    color: transparent !important;
+    user-select: none;
+    pointer-events: none;
+    padding: 0 !important;
+    font-size: 0.75rem !important;
+  }
+
+  html.dp-sidebar-collapsed .sidebar-nav .nav-link,
+  html.dp-sidebar-collapsed .nav-group-summary {
+    padding: 0 !important;
+    margin: 0 auto !important;
+    width: 44px !important;
+  }
+
+  html.dp-sidebar-collapsed .nav-group-items {
+    gap: 4px !important;
+    margin-top: 4px !important;
+  }
+}
