@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{% block title %}Sistem Informasi{% endblock %} - DESI PRIVAT</title>
   <meta name="description" content="Sistem Informasi Manajemen Tempat Les Privat DESI PRIVAT - Pengelolaan Siswa, Mentor, Penjadwalan, dan Perkembangan Belajar.">
-  <link rel="icon" type="image/webp" href="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/client/favicon_rounded.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=62">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=63">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -237,16 +237,16 @@
             </summary>
             <div class="dp-settings-menu">
               <a href="{{ url_for('admin.accounts') }}" class="nav-link {% if 'admin.accounts' in ep %}active{% endif %}" title="Akun">
-                <span class="nav-icon">{{ icon('key') }}</span><span>Akun</span>
+                <span class="nav-icon">{{ icon('key') }}</span><span class="nav-text">Akun</span>
               </a>
               <a href="{{ url_for('admin.notifications_center') }}" class="nav-link {% if 'admin.notifications' in ep %}active{% endif %}" title="Notifikasi">
-                <span class="nav-icon">{{ icon('bell') }}</span><span>Notifikasi</span>
+                <span class="nav-icon">{{ icon('bell') }}</span><span class="nav-text">Notifikasi</span>
               </a>
               <a href="{{ url_for('admin.audit_logs') }}" class="nav-link {% if 'admin.audit_logs' in ep %}active{% endif %}" title="Audit Log">
-                <span class="nav-icon">{{ icon('history') }}</span><span>Audit Log</span>
+                <span class="nav-icon">{{ icon('history') }}</span><span class="nav-text">Audit Log</span>
               </a>
               <a href="{{ url_for('admin.backups') }}" class="nav-link {% if 'admin.backups' in ep %}active{% endif %}" title="Backup">
-                <span class="nav-icon">{{ icon('backup') }}</span><span>Backup</span>
+                <span class="nav-icon">{{ icon('backup') }}</span><span class="nav-text">Backup</span>
               </a>
             </div>
           </details>

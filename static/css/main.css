@@ -10307,3 +10307,55 @@ html.dp-instant-hash body {
     align-items: stretch !important;
   }
 }
+
+
+/* V63 Smooth Brand Slide-Into-Icon, Collapsed Section Labels & Icon-Only Settings Drop-Up */
+.dp-shell-floating-nav .dp-brand-name {
+  display: inline-block;
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 1;
+  transform: translateX(0);
+  transition: max-width 200ms ease, opacity 160ms ease, transform 200ms ease;
+}
+
+@media (min-width: 1025px) {
+  html.dp-sidebar-collapsed .dp-shell-floating-nav .dp-brand {
+    gap: 0;
+  }
+
+  html.dp-sidebar-collapsed .dp-shell-floating-nav .dp-brand-name {
+    display: inline-block !important;
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-10px);
+    pointer-events: none;
+  }
+
+  html.dp-sidebar-collapsed .nav-section-title {
+    display: block !important;
+    width: 100%;
+    text-align: center;
+    font-size: 9.5px !important;
+    padding: 8px 2px 2px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html.dp-sidebar-collapsed .dp-sidebar-settings .dp-settings-menu {
+    min-width: 52px !important;
+    width: 52px !important;
+    left: 50% !important;
+    transform: translateX(-50%);
+    padding: 4px !important;
+    align-items: center !important;
+  }
+
+  html.dp-sidebar-collapsed .dp-sidebar-settings .dp-settings-menu .nav-link {
+    width: 40px !important;
+    padding: 8px 0 !important;
+    justify-content: center !important;
+  }
+}
