@@ -9459,3 +9459,39 @@ html.dp-slide-in-ltr .dp-shell-with-floating-nav {
     min-height: 56px !important;
   }
 }
+
+
+/* Reverse Right-to-Left Ease-In-Out Slide (Dashboard -> Landing Tabs) */
+html.dp-slide-out-rtl .dp-shell-with-floating-nav {
+  transform: translateX(-48px);
+  opacity: 0;
+  transition: transform 260ms ease-in-out, opacity 220ms ease-in-out;
+  will-change: transform, opacity;
+}
+
+@keyframes dpSlideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+html.dp-slide-in-rtl main,
+html.dp-slide-in-rtl footer {
+  animation: dpSlideInFromRight 380ms ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.dp-slide-out-rtl .dp-shell-with-floating-nav,
+  html.dp-slide-in-rtl main,
+  html.dp-slide-in-rtl footer {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

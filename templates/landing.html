@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
   <link rel="prefetch" href="{{ url_for('auth.login') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=47">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=48">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -31,6 +31,10 @@
           sessionStorage.removeItem("dp_gate_open");
           sessionStorage.removeItem("dp_left_login");
           return;
+        }
+        if (sessionStorage.getItem("dp_slide_rtl") === "1") {
+          sessionStorage.removeItem("dp_slide_rtl");
+          document.documentElement.classList.add("dp-slide-in-rtl");
         }
         var openFlag = sessionStorage.getItem("dp_gate_open") === "1";
         var leftTs = Number(sessionStorage.getItem("dp_left_login") || "0");

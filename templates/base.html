@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=47">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=48">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -478,6 +478,18 @@
           } else if (e.key === "Escape" && !modal.hidden) {
             closeCmd();
           }
+        });
+
+        document.querySelectorAll(".dp-shell-floating-nav a.dp-dash-pill-link:not(.is-active), .dp-shell-floating-nav a.dp-brand-home-link").forEach((link) => {
+          link.addEventListener("click", (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            e.preventDefault();
+            const target = link.getAttribute("href");
+            try { sessionStorage.setItem("dp_slide_rtl", "1"); } catch (_) {}
+            document.documentElement.classList.add("dp-slide-out-rtl");
+            window.setTimeout(() => { window.location.href = target; }, 240);
+          });
         });
       })();
     </script>
