@@ -178,7 +178,6 @@ def login():
             request.remote_addr
         )
 
-        flash(f"Selamat datang kembali, {user['full_name']}!", "success")
         next_url = request.args.get("next")
         if next_url and next_url.startswith("/") and not next_url.startswith("//") and "\\" not in next_url:
             return redirect(next_url)
@@ -194,5 +193,4 @@ def logout():
     if u_id:
         log_audit(u_id, u_name, "LOGOUT", "users", u_id, f"Pengguna {u_name} keluar dari sistem.", request.remote_addr)
     session.clear()
-    flash("Anda telah berhasil keluar dari sistem DESI PRIVAT.", "info")
     return redirect(url_for("auth.login"))

@@ -81,10 +81,12 @@
           {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
               {% for category, message in messages %}
+                {% if category == 'danger' %}
                 <div class="alert-box alert-{{ category }} dp-gate-stagger" style="--stagger-i: 2; margin-bottom: 16px;">
                   <div>{{ message }}</div>
                   <button type="button" onclick="this.parentElement.style.display='none'" style="background:none;border:none;cursor:pointer;font-weight:700;" aria-label="Tutup">&times;</button>
                 </div>
+                {% endif %}
               {% endfor %}
             {% endif %}
           {% endwith %}

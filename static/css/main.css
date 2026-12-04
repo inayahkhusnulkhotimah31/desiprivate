@@ -8760,3 +8760,43 @@ html.dp-scroll-lock body {
     padding: 0 10px;
   }
 }
+
+
+/* Unified Floating Pill Nav on Dashboard Topbar */
+.dp-dash-pill-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border, #e2e8f0);
+  box-shadow: 0 4px 14px rgba(8, 58, 84, 0.06);
+}
+
+.dp-dash-pill-link {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748b);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dp-dash-pill-link:hover {
+  color: var(--navy-dark, #083A54);
+  background: rgba(0, 147, 214, 0.08);
+}
+
+.dp-dash-pill-link.is-active {
+  background: var(--blue-primary, #0093D6);
+  color: #ffffff;
+}
+
+@media (max-width: 1180px) {
+  .dp-dash-pill-nav {
+    display: none;
+  }
+}

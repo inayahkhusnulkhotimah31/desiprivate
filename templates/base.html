@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=38">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=39">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -244,6 +244,20 @@
             <p class="dp-fc-topbar-sub">{% block page_subtitle %}Sistem Informasi Manajemen Tempat Les Privat{% endblock %}</p>
           </div>
         </div>
+
+        {% if current_user %}
+          {% set role_nav_map = {'admin': ('Admin', url_for('admin.dashboard')), 'owner': ('Owner', url_for('owner.dashboard')), 'mentor': ('Mentor', url_for('mentor.dashboard')), 'parent': ('Orang Tua', url_for('parent.dashboard'))} %}
+          {% set role_pair = role_nav_map.get(current_user.role) %}
+          <nav class="dp-dash-pill-nav" aria-label="Navigasi Utama">
+            <a href="/#hero" class="dp-dash-pill-link">Beranda</a>
+            <a href="/#pencapaian" class="dp-dash-pill-link">Prestasi</a>
+            <a href="/#program" class="dp-dash-pill-link">Program</a>
+            <a href="/#kontak" class="dp-dash-pill-link">Kontak</a>
+            {% if role_pair %}
+              <a href="{{ role_pair[1] }}" class="dp-dash-pill-link is-active">{{ role_pair[0] }}</a>
+            {% endif %}
+          </nav>
+        {% endif %}
 
         <div class="navbar-actions">
           {% if current_user and current_user.role == 'owner' %}

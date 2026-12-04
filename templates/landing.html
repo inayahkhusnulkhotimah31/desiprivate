@@ -77,14 +77,14 @@
         <a href="#pencapaian" class="dp-nav-link">Prestasi</a>
         <a href="#program" class="dp-nav-link">Program</a>
         <a href="#kontak" class="dp-nav-link">Kontak</a>
+        {% if current_user and dashboard_url and role_label %}
+          <a href="{{ dashboard_url }}" class="dp-nav-link dp-nav-role-link">{{ role_label }}</a>
+        {% endif %}
       </nav>
 
-      <div class="dp-nav-actions" style="display: flex; align-items: center; gap: 10px;">
-        {% if current_user and dashboard_url and role_label %}
-          <a href="{{ dashboard_url }}" class="dp-btn dp-btn-caramel">
-            {{ role_label }}
-          </a>
-          <a href="{{ url_for('auth.logout') }}" class="dp-nav-link" style="font-size: 0.85rem;">
+      <div class="dp-nav-actions">
+        {% if current_user %}
+          <a href="{{ url_for('auth.logout') }}" class="dp-btn dp-btn-caramel">
             Keluar
           </a>
         {% else %}
