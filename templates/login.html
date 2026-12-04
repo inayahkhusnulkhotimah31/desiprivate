@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/webp" href="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}" fetchpriority="high">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=36">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=50">
   <style>
     @media (min-width: 1025px) {
       html.dp-from-gate,
@@ -36,29 +36,31 @@
   </script>
 </head>
 <body class="dp-landing-body dp-login-page">
+  <header class="dp-shell-floating-nav dp-login-floating-nav">
+    <a href="/" class="dp-brand" aria-label="DESI PRIVAT Beranda">
+      <img src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}" class="dp-brand-logo-photo" width="38" height="38" draggable="false" decoding="async" alt="Logo DESI PRIVAT">
+      <div class="dp-brand-name">
+        <span class="dp-brand-desi">DESI</span> <span class="dp-brand-privat">PRIVAT</span>
+      </div>
+    </a>
+    <span></span>
+    <div class="navbar-actions">
+      <a href="/" class="dp-btn dp-btn-caramel dp-nav-login-btn" aria-label="Kembali ke Beranda" title="Kembali">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+      </a>
+    </div>
+  </header>
 
   <div class="dp-login-shell dp-login-gate">
     <div class="dp-gate-seam" aria-hidden="true"></div>
-
-    <!-- TOMBOL KEMBALI: STYLE & KOORDINAT SAMA DENGAN TOMBOL MASUK DI LANDING PAGE -->
-    <a href="/" class="dp-btn dp-btn-caramel dp-login-home-btn dp-gate-stagger" style="--stagger-i: 0;" aria-label="Kembali ke Beranda" title="Kembali">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M19 12H5"/>
-        <path d="M12 19l-7-7 7-7"/>
-      </svg>
-    </a>
 
     <!-- GERBANG KIRI: FOTO + FADE BIRU, TEKS MUNCUL BELAKANGAN SATU PER SATU -->
     <section class="dp-login-photo dp-login-gate-left">
       <img src="{{ url_for('static', filename='images/client/galeri_02.webp') }}" alt="Suasana pendampingan belajar siswa DESI PRIVAT" width="720" height="540" draggable="false" loading="eager" decoding="sync" fetchpriority="high">
       <div class="dp-login-photo-fade" aria-hidden="true"></div>
-
-      <div class="dp-login-photo-inner dp-gate-stagger" style="--stagger-i: 0; display: flex; align-items: center; gap: 16px;">
-        <a href="/" class="dp-brand" style="color: #FFFFFF;" aria-label="DESI PRIVAT Beranda">
-          <img src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}" class="dp-brand-logo-photo" width="38" height="38" draggable="false" decoding="async" alt="Logo DESI PRIVAT">
-          <div class="dp-brand-name" style="color: #FFFFFF;">DESI PRIVAT</div>
-        </a>
-      </div>
 
       <div class="dp-login-photo-inner" style="max-width: 500px; margin: auto 0;">
         <h1 class="dp-gate-stagger" style="--stagger-i: 1; margin: 0 0 12px 0; font-size: clamp(28px, 3.2vw, 38px); font-weight: 800; line-height: 1.2; color: #FFFFFF;">

@@ -9495,3 +9495,75 @@ html.dp-slide-in-rtl footer {
     opacity: 1 !important;
   }
 }
+
+
+/* Instant Hash Jump (No Top-Down Scroll From Dashboard) & Zero-Scroll Compact Dashboard */
+html.dp-instant-hash,
+html.dp-instant-hash body {
+  scroll-behavior: auto !important;
+}
+
+.dp-page-head {
+  margin-bottom: 8px !important;
+}
+
+.dp-page-head h1 {
+  font-size: 1.2rem !important;
+  margin: 0 !important;
+}
+
+.dashboard-layout-grid.dp-admin-grid-v13 {
+  gap: 12px !important;
+}
+
+.dp-admin-grid-v13 .dashboard-main-col {
+  gap: 12px !important;
+}
+
+.dp-an-sheet--tight {
+  padding: 12px !important;
+  gap: 8px !important;
+}
+
+.dp-att-hero {
+  padding: 12px 14px !important;
+  gap: 8px !important;
+}
+
+.dp-att-pct {
+  font-size: 1.5rem !important;
+}
+
+.dp-an-sheet--tight .dp-an-tile {
+  padding: 8px 12px !important;
+}
+
+.dp-an-sheet--tight .dp-an-tile-val {
+  font-size: 1.25rem !important;
+}
+
+.dp-ops-card .dp-ops-header {
+  padding: 8px 14px !important;
+}
+
+.dp-ops-card .table-responsive {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.dp-accordion-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.dp-accordion-row .dp-dash-accordion[open] {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .dp-accordion-row {
+    grid-template-columns: 1fr;
+  }
+}

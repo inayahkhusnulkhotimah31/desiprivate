@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
   <link rel="prefetch" href="{{ url_for('auth.login') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=49">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=50">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -34,7 +34,16 @@
         }
         if (sessionStorage.getItem("dp_slide_rtl") === "1") {
           sessionStorage.removeItem("dp_slide_rtl");
-          document.documentElement.classList.add("dp-slide-in-rtl");
+          document.documentElement.classList.add("dp-slide-in-rtl", "dp-instant-hash");
+          window.addEventListener("load", function () {
+            if (window.location.hash) {
+              var el = document.querySelector(window.location.hash);
+              if (el) el.scrollIntoView({ behavior: "instant", block: "start" });
+            }
+            window.setTimeout(function () {
+              document.documentElement.classList.remove("dp-instant-hash");
+            }, 120);
+          });
         }
         var openFlag = sessionStorage.getItem("dp_gate_open") === "1";
         var leftTs = Number(sessionStorage.getItem("dp_left_login") || "0");
