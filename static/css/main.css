@@ -10359,3 +10359,30 @@ html.dp-instant-hash body {
     justify-content: center !important;
   }
 }
+
+
+/* V64 Single-Line Restraint (Prevent 2-Line Wrapping in Nav, Headers, Badges, Buttons & Table Cells) */
+.dp-shell-floating-nav .dp-dash-pill-link,
+.dp-shell-with-floating-nav .sidebar .nav-link,
+.dp-shell-with-floating-nav .nav-group-summary,
+.dp-shell-with-floating-nav .card-title,
+.dp-shell-with-floating-nav .btn,
+.dp-shell-with-floating-nav .badge,
+.dp-shell-with-floating-nav .table-desi th,
+.dp-shell-with-floating-nav .table-desi td {
+  white-space: nowrap;
+}
+
+.dp-shell-with-floating-nav .table-desi td > div,
+.dp-shell-with-floating-nav .table-desi td > a,
+.dp-shell-with-floating-nav .table-desi td > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.dp-shell-with-floating-nav .table-desi td > div:has(.btn) {
+  max-width: none;
+  overflow: visible;
+}
