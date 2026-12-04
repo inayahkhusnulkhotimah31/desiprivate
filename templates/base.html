@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=46">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=47">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -52,7 +52,7 @@
     {% set role_pair = role_nav_map.get(current_user.role) %}
     <header class="dp-shell-floating-nav">
       <a href="/" class="dp-brand dp-brand-home-link" aria-label="Kembali ke Beranda DESI PRIVAT" title="Kembali ke Beranda">
-        <img src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}" class="dp-brand-logo-photo" width="36" height="36" draggable="false" decoding="async" alt="Logo DESI PRIVAT">
+        <img src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}" class="dp-brand-logo-photo" width="38" height="38" draggable="false" decoding="async" alt="Logo DESI PRIVAT">
         <div class="dp-brand-name">
           <span class="dp-brand-desi">DESI</span> <span class="dp-brand-privat">PRIVAT</span>
         </div>
@@ -69,15 +69,6 @@
       </nav>
 
       <div class="navbar-actions">
-        {% if current_user.role == 'owner' %}
-          <span class="dp-fc-readonly-label">Mode Baca Saja</span>
-        {% endif %}
-        <div class="dp-top-account">
-          <span class="dp-fc-user-avatar">
-            {{ current_user.full_name[:2]|upper if (current_user and current_user.full_name) else 'DP' }}
-          </span>
-          <span class="dp-top-account-name">{{ current_user.full_name if (current_user and current_user.full_name) else 'Pengguna' }}</span>
-        </div>
         <a href="{{ url_for('auth.logout') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn" title="Keluar dari sistem">
           Keluar
         </a>

@@ -9398,3 +9398,64 @@ html.dp-slide-in-ltr .dp-shell-floating-nav {
     padding: 0 12px 24px 12px !important;
   }
 }
+
+
+/* Pixel-Locked Persistent Floating Pill Across Landing & Dashboard */
+.dp-nav-bar.dp-nav-hero,
+.dp-nav-bar.dp-nav-hero.is-scrolled,
+.dp-shell-floating-nav {
+  top: 12px !important;
+  left: 24px !important;
+  right: 24px !important;
+  min-height: 68px !important;
+  padding: 0 20px !important;
+  border-radius: 16px !important;
+}
+
+.dp-nav-bar.dp-nav-hero .dp-nav-inner {
+  min-height: 68px !important;
+  padding: 0 !important;
+}
+
+.dp-dash-pill-nav,
+.dp-nav-bar.dp-nav-hero .dp-nav-links {
+  gap: 28px !important;
+}
+
+/* Keep Floating Pill Stationary During Left-to-Right Slide Transition */
+html.dp-slide-out-ltr body {
+  transform: none !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+
+html.dp-slide-out-ltr main,
+html.dp-slide-out-ltr footer {
+  transform: translateX(48px);
+  opacity: 0;
+  transition: transform 260ms ease-in-out, opacity 220ms ease-in-out;
+  will-change: transform, opacity;
+}
+
+html.dp-slide-in-ltr .dp-shell-floating-nav {
+  animation: none !important;
+}
+
+html.dp-slide-in-ltr .dp-shell-with-floating-nav {
+  animation: dpSlideInFromLeft 380ms ease-in-out both;
+}
+
+@media (max-width: 1024px) {
+  .dp-nav-bar.dp-nav-hero,
+  .dp-nav-bar.dp-nav-hero.is-scrolled,
+  .dp-shell-floating-nav {
+    top: 8px !important;
+    left: 12px !important;
+    right: 12px !important;
+    min-height: 56px !important;
+    padding: 0 14px !important;
+  }
+  .dp-nav-bar.dp-nav-hero .dp-nav-inner {
+    min-height: 56px !important;
+  }
+}
