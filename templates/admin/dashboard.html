@@ -13,8 +13,27 @@
 <div class="dashboard-layout-grid dp-admin-grid-v13">
   <!-- KOLOM KIRI: SHEET KPI SERAGAM + PANEL OPERASIONAL TERPADU -->
   <div class="dashboard-main-col">
-    <!-- 1. PRIORITAS UTAMA: RINGKASAN OPERASIONAL -->
-    <section class="dp-an-sheet">
+    <!-- 1. PRIORITAS UTAMA: RASIO KEHADIRAN + 3 KPI OPERASIONAL (8PX GRID) -->
+    <section class="dp-an-sheet dp-an-sheet--tight">
+      <div class="dp-att-hero">
+        <div class="dp-att-hero-head">
+          <div>
+            <div class="dp-att-eyebrow">Rasio Kehadiran</div>
+            <div class="dp-att-big-row">
+              <span class="dp-att-pct dp-tabular">{{ att_pct_val }}%</span>
+              <span class="dp-att-pill-meta dp-tabular">{{ summary.completed_sessions }} sesi terabsen · {{ summary.monthly_sessions }} bulan ini</span>
+            </div>
+          </div>
+          <div class="dp-att-badges dp-tabular">
+            <span class="dp-att-dot dp-att-dot--on"></span> {{ summary.attendance_attended_count|default(0) }} Terabsen
+            <span class="dp-att-dot dp-att-dot--off" style="margin-left: 12px;"></span> {{ summary.attendance_absent_count|default(0) }} Belum
+          </div>
+        </div>
+        <div class="dp-att-bar" aria-hidden="true">
+          <div class="dp-att-bar-fill" style="width: {{ att_pct_val if att_pct_val > 0 else 0 }}%;"></div>
+        </div>
+      </div>
+
       <div class="dp-an-tiles">
         <div class="dp-an-tile stat-card">
           <div class="dp-an-tile-lbl">Perlu Perhatian</div>
@@ -148,34 +167,6 @@
     </section>
 
     <!-- 3. KONTEN SEKUNDER DILIPAT DALAM ACCORDION (TERTUTUP DEFAULT) -->
-    <details class="dp-dash-accordion">
-      <summary class="dp-dash-accordion-summary">
-        <span>Rasio Kehadiran &amp; Statistik Bulanan</span>
-        <span class="dp-dash-accordion-meta">{{ summary.completed_sessions }} sesi terabsen ({{ att_pct_val }}%) ▾</span>
-      </summary>
-      <div class="dp-dash-accordion-body" style="padding: 16px 20px;">
-        <div class="dp-an-kpi-row" style="margin-bottom: 12px;">
-          <div>
-            <div class="dp-an-eyebrow">Total Sesi Terabsen</div>
-            <div class="dp-an-kpi-big">
-              <span class="dp-an-kpi-num dp-tabular">{{ summary.completed_sessions }}</span>
-              <span class="dp-an-meta-text">{{ summary.monthly_sessions }} sesi bulan ini</span>
-            </div>
-          </div>
-        </div>
-        <div class="dp-seg-wrap">
-          <div class="dp-seg-bar" aria-hidden="true">
-            <div class="dp-seg-fill" style="width: {{ att_pct_val if att_pct_val > 0 else 50 }}%; background: #0093D6;"></div>
-            <div class="dp-seg-fill" style="width: {{ abs_pct_val if abs_pct_val > 0 else 50 }}%; background: #083A54;"></div>
-          </div>
-          <div class="dp-seg-legend dp-tabular">
-            <span><strong>{{ att_pct_val }}% Terabsen</strong> ({{ summary.attendance_attended_count|default(0) }} sesi)</span>
-            <span><strong>{{ abs_pct_val }}% Belum Terabsen</strong> ({{ summary.attendance_absent_count|default(0) }} sesi)</span>
-          </div>
-        </div>
-      </div>
-    </details>
-
     <details class="dp-dash-accordion">
       <summary class="dp-dash-accordion-summary">
         <span>Riwayat Absensi Terbaru</span>

@@ -9139,3 +9139,150 @@ html.dp-scroll-lock body {
     display: none;
   }
 }
+
+
+/* 8px Grid Consistency, Top Attendance Ratio Hero & Full-Height Agenda Card */
+.dp-page-head {
+  margin-bottom: 16px;
+}
+
+.dashboard-layout-grid.dp-admin-grid-v13 {
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+
+.dp-admin-grid-v13 .dashboard-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px !important;
+}
+
+.dp-admin-grid-v13 .dashboard-side-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.dp-admin-grid-v13 .dp-agenda-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px !important;
+  gap: 12px;
+}
+
+.dp-admin-grid-v13 .dp-agenda-scroll-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dp-admin-grid-v13 .dp-agenda-scroll {
+  flex: 1;
+  max-height: none !important;
+}
+
+.dp-an-sheet--tight {
+  padding: 16px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dp-an-sheet--tight .dp-an-tiles {
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+.dp-an-sheet--tight .dp-an-tile {
+  padding: 12px 16px !important;
+}
+
+.dp-att-hero {
+  background: linear-gradient(135deg, #083A54 0%, #0B4F73 60%, #0077B6 100%);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dp-att-hero-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dp-att-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 4px;
+}
+
+.dp-att-big-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dp-att-pct {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.dp-att-pill-meta {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.dp-att-badges {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dp-att-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-right: 6px;
+}
+
+.dp-att-dot--on {
+  background: #38BDF8;
+}
+
+.dp-att-dot--off {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.dp-att-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.dp-att-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38BDF8 0%, #7DD3FC 100%);
+  transition: width 0.35s ease;
+}
+
+.dp-dash-accordion-summary {
+  padding: 12px 16px;
+}
