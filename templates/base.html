@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=75">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=76">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -243,11 +243,13 @@
       {% if current_user and current_user.role == 'admin' %}
         {% set ep = request.endpoint or '' %}
         {% set is_settings_active = ('admin.accounts' in ep) or ('admin.audit_logs' in ep) or ('admin.backups' in ep) %}
+        {% set settings_icon = 'key' if 'admin.accounts' in ep else ('history' if 'admin.audit_logs' in ep else ('backup' if 'admin.backups' in ep else 'settings')) %}
+        {% set settings_label = 'Akun' if 'admin.accounts' in ep else ('Audit Log' if 'admin.audit_logs' in ep else ('Backup' if 'admin.backups' in ep else 'Pengaturan')) %}
         <div class="sidebar-footer dp-fc-sidebar-footer">
           <details class="dp-sidebar-settings" id="dpSettingsDropup">
-            <summary class="nav-link dp-settings-summary {% if is_settings_active %}active{% endif %}" title="Pengaturan">
-              <span class="nav-icon">{{ icon('settings') }}</span>
-              <span class="nav-text">Pengaturan</span>
+            <summary class="nav-link dp-settings-summary {% if is_settings_active %}active{% endif %}" title="{{ settings_label }}">
+              <span class="nav-icon">{{ icon(settings_icon) }}</span>
+              <span class="nav-text">{{ settings_label }}</span>
               <span class="nav-group-chevron" aria-hidden="true">▴</span>
             </summary>
             <div class="dp-settings-menu">

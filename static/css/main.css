@@ -10797,3 +10797,22 @@ html.dp-instant-hash body {
 .dp-accordion-row {
   margin-bottom: 12px !important;
 }
+
+
+/* V76 Landing Logout 4->3 Pill Re-Center Animation (4th Fades Up, 3 Glide Smoothly) */
+.dp-nav-role-link {
+  display: inline-block;
+  max-width: 110px;
+  overflow: hidden;
+  transition: opacity 220ms ease-in-out, transform 240ms ease-in-out, max-width 260ms ease-in-out, margin-left 260ms ease-in-out;
+}
+
+.dp-nav-role-link.is-fading-out {
+  opacity: 0 !important;
+  transform: translateY(-10px) !important;
+  max-width: 0 !important;
+  margin-left: -28px !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  pointer-events: none;
+}
