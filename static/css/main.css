@@ -10732,3 +10732,22 @@ html.dp-instant-hash body {
   font-size: 0.82rem !important;
   border-radius: 8px !important;
 }
+
+
+/* V73 Identical Size & Corner Radius Across Landing Masuk/Keluar, Login Kembali & Dashboard Keluar */
+.dp-nav-login-btn,
+.dp-login-home-btn,
+.dp-dash-logout-btn {
+  width: 92px !important;
+  min-width: 92px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
