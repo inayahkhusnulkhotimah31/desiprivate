@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=43">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=44">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -68,11 +68,15 @@
         {% if current_user.role == 'owner' %}
           <span class="dp-fc-readonly-label">Mode Baca Saja</span>
         {% endif %}
-        <button type="button" class="dp-cmd-trigger" id="dpCmdTrigger" aria-label="Cari dan Aksi Cepat (Command+K)" title="Cari &amp; Aksi Cepat (⌘K)">
-          <span class="search-icon">{{ icon('search') }}</span>
-          <span class="dp-cmd-placeholder">Cari...</span>
-          <kbd class="dp-cmd-kbd">⌘K</kbd>
-        </button>
+        <div class="dp-top-account">
+          <span class="dp-fc-user-avatar">
+            {{ current_user.full_name[:2]|upper if (current_user and current_user.full_name) else 'DP' }}
+          </span>
+          <span class="dp-top-account-name">{{ current_user.full_name if (current_user and current_user.full_name) else 'Pengguna' }}</span>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn" title="Keluar dari sistem">
+          Keluar
+        </a>
       </div>
     </header>
   {% endif %}
@@ -250,21 +254,11 @@
 
       <div class="sidebar-footer dp-fc-sidebar-footer">
         {% if current_user %}
-          {% set role_display = {'admin': 'Admin', 'owner': 'Owner', 'mentor': 'Mentor', 'parent': 'Orang Tua'}.get(current_user.role, current_user.role|capitalize) %}
-          <div class="dp-sidebar-account">
-            <div class="dp-sidebar-account-info">
-              <span class="dp-fc-user-avatar">
-                {{ current_user.full_name[:2]|upper if (current_user and current_user.full_name) else 'DP' }}
-              </span>
-              <div class="dp-sidebar-account-meta">
-                <div class="dp-sidebar-account-name">{{ current_user.full_name if (current_user and current_user.full_name) else 'Pengguna' }}</div>
-                <div class="dp-sidebar-account-role">{{ role_display }}</div>
-              </div>
-            </div>
-            <a href="{{ url_for('auth.logout') }}" class="dp-sidebar-logout-btn" title="Keluar dari sistem" aria-label="Keluar dari sistem">
-              {{ icon('logout') }}
-            </a>
-          </div>
+          <button type="button" class="dp-cmd-trigger dp-cmd-trigger--sidebar" id="dpCmdTrigger" aria-label="Cari dan Aksi Cepat (Command+K)" title="Cari &amp; Aksi Cepat (⌘K)">
+            <span class="search-icon">{{ icon('search') }}</span>
+            <span class="dp-cmd-placeholder">Cari...</span>
+            <kbd class="dp-cmd-kbd">⌘K</kbd>
+          </button>
         {% endif %}
       </div>
     </aside>

@@ -9104,3 +9104,38 @@ html.dp-scroll-lock body {
     justify-content: space-between;
   }
 }
+
+
+/* Top-Right Account + Landing-Matched Keluar & Bottom-Left Sidebar Search */
+.dp-top-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dp-top-account-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--navy-dark, #083A54);
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-cmd-trigger--sidebar {
+  width: 100%;
+  height: 40px;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+
+.dp-cmd-trigger--sidebar .dp-cmd-placeholder {
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .dp-top-account-name {
+    display: none;
+  }
+}
