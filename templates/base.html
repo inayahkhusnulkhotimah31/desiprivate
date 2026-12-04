@@ -71,6 +71,10 @@
       </nav>
 
       <div class="navbar-actions">
+        <button type="button" class="dp-cmd-trigger" id="dpCmdTrigger" aria-label="Cari dan Aksi Cepat" title="Cari &amp; Aksi Cepat">
+          <span class="search-icon">{{ icon('search') }}</span>
+          <span class="dp-cmd-placeholder">Cari...</span>
+        </button>
         <a href="{{ url_for('auth.logout') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn" title="Keluar dari sistem">
           Keluar
         </a>
@@ -257,14 +261,6 @@
         {% endif %}
       </nav>
 
-      <div class="sidebar-footer dp-fc-sidebar-footer">
-        {% if current_user %}
-          <button type="button" class="dp-cmd-trigger dp-cmd-trigger--sidebar" id="dpCmdTrigger" aria-label="Cari dan Aksi Cepat" title="Cari &amp; Aksi Cepat">
-            <span class="search-icon">{{ icon('search') }}</span>
-            <span class="dp-cmd-placeholder">Cari...</span>
-          </button>
-        {% endif %}
-      </div>
     </aside>
 
     <!-- BACKDROP DRAWER UNTUK TABLET & SMARTPHONE -->
