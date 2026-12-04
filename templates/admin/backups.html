@@ -4,30 +4,19 @@
 {% block page_subtitle %}Penyimpanan salinan database SQLite secara aman, tervalidasi, dan konsisten{% endblock %}
 
 {% block content %}
-<div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--blue-brand);">
-  <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-    <div>
-      <h3 style="font-size: 16px; color: var(--navy-dark); font-weight: 700; margin-bottom: 4px;">Pencadangan Database Manual</h3>
-      <p style="font-size: 13px; color: var(--gray-700); margin: 0;">
-        Buat snapshot salinan utuh dari database aktif saat ini. File backup akan disimpan secara terisolasi di folder <code>backups/</code>.
-      </p>
-    </div>
-    <form method="POST" action="{{ url_for('admin.create_backup_route') }}">
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Backup &amp; Restore</div>
+    <form method="POST" action="{{ url_for('admin.create_backup_route') }}" style="margin: 0;">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="notes" value="Pencadangan manual oleh administrator">
-      <button type="submit" class="btn btn-primary">
-        {{ icon('backup') }} Cadangkan Database Sekarang
+      <button type="submit" class="btn btn-primary btn-sm">
+        {{ icon('backup') }} Cadangkan Sekarang
       </button>
     </form>
   </div>
-</div>
-
-<div class="card">
-  <div class="card-header">
-    <div class="card-title"><span>{{ icon('package') }}</span> Riwayat Berkas Cadangan (Backup Files)</div>
-  </div>
   <div class="card-body">
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Riwayat Berkas Cadangan">
       <table class="table-desi">
         <thead>
           <tr>

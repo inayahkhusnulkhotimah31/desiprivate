@@ -6,38 +6,33 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <div>
-      <div class="card-title"><span>{{ icon('bell') }}</span> Daftar Pemberitahuan Sistem In-App</div>
-      <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
-        Pemberitahuan terkait pendaftaran siswa, jadwal rutin, dan pencatatan absensi mentor.
-      </div>
-    </div>
+    <div class="card-title">Notifikasi</div>
     {% if notifications %}
-    <form method="POST" action="{{ url_for('admin.read_all_notifications') }}">
+    <form method="POST" action="{{ url_for('admin.read_all_notifications') }}" style="margin: 0;">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="btn btn-secondary btn-sm">Tandai Semua Dibaca</button>
+      <button type="submit" class="btn btn-secondary btn-sm">Tandai semua dibaca</button>
     </form>
     {% endif %}
   </div>
   <div class="card-body">
-    <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="display: flex; flex-direction: column; gap: 8px;">
       {% for n in notifications %}
-      <div style="background: {% if not n.is_read %}var(--blue-ultra-soft){% else %}var(--white){% endif %}; padding: 16px 20px; border-radius: var(--radius-md); border-left: 4px solid {% if not n.is_read %}var(--blue-brand){% else %}var(--border-subtle){% endif %}; border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+      <div style="background: {% if not n.is_read %}#f8fafc{% else %}#ffffff{% endif %}; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, 0.08); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
         <div style="flex: 1;">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-            <strong style="color: var(--navy-dark); font-size: 14px;">{{ n.title }}</strong>
+            <strong style="color: var(--navy-dark); font-size: 13.5px;">{{ n.title }}</strong>
             {% if not n.is_read %}
-              <span class="badge badge-primary" style="font-size: 10px; padding: 2px 6px;">Baru</span>
+              <span class="badge badge-info">Baru</span>
             {% endif %}
           </div>
-          <p style="font-size: 13px; color: var(--text-body); margin: 0 0 8px 0; line-height: 1.5;">
+          <p style="font-size: 13px; color: var(--text-body); margin: 0 0 6px 0; line-height: 1.45;">
             {{ n.message }}
           </p>
           <div style="display: flex; align-items: center; gap: 12px;">
-            <span style="font-size: 11.5px; color: var(--text-muted);">{{ icon('clock') }} {{ n.created_at|date_indo }}</span>
+            <span style="font-size: 11.5px; color: var(--text-muted);">{{ n.created_at|date_indo }}</span>
             {% if n.reference_url %}
-              <a href="{{ n.reference_url }}" style="font-size: 12px; color: var(--blue-brand); font-weight: 600; text-decoration: none;">
-                Buka Halaman Terkait &rarr;
+              <a href="{{ n.reference_url }}" style="font-size: 12px; color: var(--blue-primary); font-weight: 600; text-decoration: none;">
+                Lihat detail
               </a>
             {% endif %}
           </div>

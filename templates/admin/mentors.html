@@ -6,9 +6,9 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span>{{ icon('mentor') }}</span> Daftar Seluruh Mentor Pengajar</div>
+    <div class="card-title">Data Mentor</div>
     <button class="btn btn-primary btn-sm" onclick="openModal('addMentorModal')">
-      {{ icon('plus') }} Tambah Mentor Baru
+      {{ icon('plus') }} Tambah Mentor
     </button>
   </div>
   <div class="card-body">
@@ -23,7 +23,7 @@
         style="max-width: 350px;"
       >
       <select name="status" class="form-select" style="max-width: 180px;">
-        <option value="">-- Semua Status --</option>
+        <option value="">Semua status</option>
         <option value="aktif" {% if status_filter == 'aktif' %}selected{% endif %}>Aktif</option>
         <option value="nonaktif" {% if status_filter == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
       </select>
@@ -33,7 +33,7 @@
       {% endif %}
     </form>
 
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar Mentor">
       <table class="table-desi">
         <thead>
           <tr>

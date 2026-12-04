@@ -6,9 +6,9 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span>{{ icon('key') }}</span> Daftar Seluruh Akun Pengguna</div>
+    <div class="card-title">Manajemen Akun</div>
     <button class="btn btn-primary btn-sm" onclick="openModal('addAccountModal')">
-      {{ icon('plus') }} Buat Akun Baru
+      {{ icon('plus') }} Buat Akun
     </button>
   </div>
   <div class="card-body">
@@ -23,7 +23,7 @@
         style="max-width: 320px;"
       >
       <select name="role" class="form-select" style="max-width: 180px;">
-        <option value="">-- Semua Role --</option>
+        <option value="">Semua role</option>
         <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin Pengelola</option>
         <option value="owner" {% if role_filter == 'owner' %}selected{% endif %}>Pemilik</option>
         <option value="mentor" {% if role_filter == 'mentor' %}selected{% endif %}>Mentor</option>
@@ -35,7 +35,7 @@
       {% endif %}
     </form>
 
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar Akun Pengguna">
       <table class="table-desi">
         <thead>
           <tr>

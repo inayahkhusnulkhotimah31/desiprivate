@@ -6,13 +6,13 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span>{{ icon('history') }}</span> Log Aktivitas Sistem & Pengguna</div>
+    <div class="card-title">Audit Log</div>
   </div>
   <div class="card-body">
     <!-- FILTER -->
     <form method="GET" action="{{ url_for('admin.audit_logs') }}" class="filter-bar">
       <select name="action_type" class="form-select" style="max-width: 220px;">
-        <option value="">-- Semua Jenis Aksi --</option>
+        <option value="">Semua aksi</option>
         <option value="LOGIN" {% if action_type == 'LOGIN' %}selected{% endif %}>LOGIN</option>
         <option value="TAMBAH_SISWA" {% if action_type == 'TAMBAH_SISWA' %}selected{% endif %}>TAMBAH_SISWA</option>
         <option value="UBAH_SISWA" {% if action_type == 'UBAH_SISWA' %}selected{% endif %}>UBAH_SISWA</option>
@@ -30,7 +30,7 @@
       {% endif %}
     </form>
 
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Audit Log Aktivitas">
       <table class="table-desi">
         <thead>
           <tr>

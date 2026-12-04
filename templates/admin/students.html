@@ -6,9 +6,9 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span class="card-icon">{{ icon('student') }}</span> Daftar Seluruh Siswa</div>
+    <div class="card-title">Data Siswa</div>
     <button class="btn btn-primary btn-sm" onclick="openModal('addStudentModal')">
-      {{ icon('plus') }} Tambah Siswa Baru
+      {{ icon('plus') }} Tambah Siswa
     </button>
   </div>
   <div class="card-body">
@@ -23,13 +23,13 @@
         style="max-width: 280px;"
       >
       <select name="status" class="form-select" style="max-width: 180px;">
-        <option value="">-- Semua Status --</option>
+        <option value="">Semua status</option>
         <option value="aktif" {% if status_filter == 'aktif' %}selected{% endif %}>Aktif</option>
         <option value="nonaktif" {% if status_filter == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
         <option value="berhenti" {% if status_filter == 'berhenti' %}selected{% endif %}>Berhenti (Arsip)</option>
       </select>
       <select name="program_id" class="form-select" style="max-width: 220px;">
-        <option value="">-- Semua Program --</option>
+        <option value="">Semua program</option>
         {% for p in programs %}
           <option value="{{ p.id }}" {% if program_filter == p.id|string %}selected{% endif %}>{{ p.name }}</option>
         {% endfor %}
@@ -41,7 +41,7 @@
     </form>
 
     <!-- TABEL DATA SISWA -->
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar Siswa">
       <table class="table-desi">
         <thead>
           <tr>
@@ -172,7 +172,7 @@
           <!-- PILIH WALI YANG SUDAH ADA -->
           <div id="existingParentDiv">
             <select class="form-select" id="stParentSelect" name="parent_id">
-              <option value="">-- Pilih Orang Tua/Wali Terdaftar --</option>
+              <option value="">Pilih orang tua / wali</option>
               {% for pr in parents %}
                 <option value="{{ pr.id }}" {% if loop.first and parents|length == 1 %}selected{% endif %}>{{ pr.full_name }} ({{ pr.phone }})</option>
               {% endfor %}
@@ -223,7 +223,7 @@
         <div class="form-group">
           <label class="form-label">Program Les yang Diambil <span style="color: var(--danger);">*</span></label>
           <select class="form-select" name="program_id" id="newStudentProgramSelect" required>
-            <option value="">-- Pilih Program Les --</option>
+            <option value="">Pilih program</option>
             {% for p in programs %}
               <option value="{{ p.id }}" data-service="{{ p.service_type or 'Private Tutoring' }}" data-level="{{ p.level or 'SD' }}" data-name="{{ p.name }}">
                 {{ p.name }} ({{ p.level or 'Umum' }} - {{ p.service_type or 'Private Tutoring' }})

@@ -4,34 +4,14 @@
 {% block page_subtitle %}Manajemen data kontak wali dan hubungan keluarga dengan siswa DESI PRIVAT{% endblock %}
 
 {% block content %}
-<!-- INFORMASI KEBIJAKAN AKUN ORANG TUA -->
-<div class="card" style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(238, 246, 255, 0.95), rgba(240, 253, 250, 0.9)); border: 1px solid rgba(37, 99, 235, 0.15);">
-  <div class="card-body" style="padding: 16px 20px;">
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <div style="font-size: 26px;">{{ icon('family') }}</div>
-        <div>
-          <h4 style="margin: 0; font-size: 15px; color: var(--navy-dark); font-weight: 700;">
-            Manajemen Relasi Kontak Orang Tua / Wali
-          </h4>
-          <p style="margin: 2px 0 0 0; font-size: 12.5px; color: var(--navy-muted);">
-            Data orang tua tersimpan sebagai relasi keluarga dan kontak resmi siswa untuk laporan serta notifikasi WhatsApp. Wali murid dapat memiliki akun login mandiri untuk memantau jadwal, kehadiran, dan perkembangan belajar anak-anaknya.
-          </p>
-        </div>
-      </div>
-      <button class="btn btn-primary btn-sm" onclick="openModal('addParentModal')">
-        {{ icon('plus') }} Tambah Data Wali
-      </button>
-    </div>
-  </div>
-</div>
-
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span>{{ icon('clipboard') }}</span> Daftar Orang Tua / Wali Murid Terdaftar</div>
+    <div class="card-title">Orang Tua / Wali</div>
+    <button class="btn btn-primary btn-sm" onclick="openModal('addParentModal')">
+      {{ icon('plus') }} Tambah Wali
+    </button>
   </div>
   <div class="card-body">
-    <!-- FILTER & PENCARIAN -->
     <form method="GET" action="{{ url_for('admin.parents') }}" class="filter-bar">
       <input
         type="text"
@@ -42,7 +22,7 @@
         style="max-width: 320px;"
       >
       <select name="status" class="form-select" style="max-width: 180px;">
-        <option value="">-- Semua Status --</option>
+        <option value="">Semua status</option>
         <option value="aktif" {% if status_filter == 'aktif' %}selected{% endif %}>Aktif</option>
         <option value="nonaktif" {% if status_filter == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
       </select>
@@ -52,7 +32,7 @@
       {% endif %}
     </form>
 
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar Orang Tua dan Wali">
       <table class="table-desi">
         <thead>
           <tr>
