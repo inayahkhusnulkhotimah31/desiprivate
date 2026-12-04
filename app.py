@@ -26,6 +26,7 @@ def create_app(config_class=None):
 
     app = Flask(__name__)
     app.config.from_object(config_class)
+    app.config.setdefault("SEND_FILE_MAX_AGE_DEFAULT", 31536000)
 
     with app.app_context():
         try:
@@ -45,12 +46,17 @@ def create_app(config_class=None):
         return redirect(url_for('auth.login'))
 
     # Sinkronisasi Database Otomatis Antar Perangkat via Supabase Cloud
+    _SKIP_SYNC_ENDPOINTS = {"static", "serve_session_photo", "auth.landing"}
+
     @app.before_request
     def before_request_cloud_sync():
-        if request.endpoint == "static":
+        if request.endpoint in _SKIP_SYNC_ENDPOINTS or request.path.startswith("/static/") or request.path == "/favicon.ico":
             return
         if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
             try:
+                from services.database_service import is_postgres
+                if is_postgres():
+                    return
                 from services.cloud_sync_service import sync_from_cloud
                 sync_from_cloud()
             except Exception as e:
@@ -58,12 +64,15 @@ def create_app(config_class=None):
 
     @app.after_request
     def after_request_cloud_sync(response):
-        if request.endpoint == "static":
+        if request.endpoint == "static" or request.path.startswith("/static/"):
+            response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
             return response
-        if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
+        if request.method != "GET" and getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False):
             try:
-                from services.cloud_sync_service import sync_to_cloud
-                sync_to_cloud()
+                from services.database_service import is_postgres
+                if not is_postgres():
+                    from services.cloud_sync_service import sync_to_cloud
+                    sync_to_cloud()
             except Exception as e:
                 app.logger.debug(f"Cloud sync push skipped: {e}")
         return response
@@ -101,12 +110,18 @@ def create_app(config_class=None):
         def _serve_photo():
             local_path = os.path.join(folder, safe_name)
             if os.path.isfile(local_path):
-                return send_from_directory(folder, safe_name)
+                resp = send_from_directory(folder, safe_name)
+                resp.headers["Cache-Control"] = "private, max-age=3600"
+                return resp
             from services.cloud_sync_service import download_session_photo
             from flask import Response
             img_bytes, mime_type = download_session_photo(safe_name)
             if img_bytes:
-                return Response(img_bytes, mimetype=mime_type or "image/jpeg")
+                return Response(
+                    img_bytes,
+                    mimetype=mime_type or "image/jpeg",
+                    headers={"Cache-Control": "private, max-age=3600"}
+                )
             abort(404)
 
         # Admin dan Owner memiliki hak penuh untuk verifikasi & audit

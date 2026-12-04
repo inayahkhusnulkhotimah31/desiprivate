@@ -30,6 +30,8 @@ tests/
 # Local Agent Workspace Config & Local-Only Utility Scripts
 .agent/
 AGENTS.md
+design/
+run.bat
 scripts/audit_db.py
 scripts/backup_and_verify_production.py
 scripts/inspect_current_data.py

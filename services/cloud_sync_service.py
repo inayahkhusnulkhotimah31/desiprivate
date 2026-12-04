@@ -21,6 +21,10 @@ FILE_NAME = "desi_privat.db"
 _last_synced_etag = None
 _last_check_time = 0
 _db_dirty = False
+_SYNC_INTERVAL_SECONDS = 8.0
+
+# Persistent HTTP session (Keep-Alive) agar tidak mengulang TCP+TLS handshake setiap request
+_http_session = requests.Session()
 
 
 def get_headers():
@@ -79,22 +83,21 @@ def sync_from_cloud(force=False):
     if _db_dirty and not force:
         return False
 
+    target_path = Path(Config.DATABASE_PATH)
     now = time.time()
-    # Batasi pemeriksaan maksimal 1 kali per 1.5 detik agar respon web sangat kencang
-    if not force and (now - _last_check_time) < 1.5:
+    # Batasi pemeriksaan agar navigasi/refresh halaman tidak terhambat HTTP round-trip terus-menerus
+    if not force and target_path.exists() and (now - _last_check_time) < _SYNC_INTERVAL_SECONDS:
         return False
     _last_check_time = now
 
-    target_path = Path(Config.DATABASE_PATH)
-
     try:
         info_url = f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/info/{BUCKET_NAME}/{FILE_NAME}"
-        r = requests.get(info_url, headers=get_headers(), timeout=3)
+        r = _http_session.get(info_url, headers=get_headers(), timeout=2)
         if r.status_code == 200:
             remote_etag = r.json().get("etag")
             if remote_etag and (remote_etag != _last_synced_etag or not target_path.exists()):
                 download_url = f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/{BUCKET_NAME}/{FILE_NAME}"
-                res = requests.get(download_url, headers=get_headers(), timeout=5)
+                res = _http_session.get(download_url, headers=get_headers(), timeout=4)
                 if res.status_code == 200 and len(res.content) > 1000:
                     os.makedirs(target_path.parent, exist_ok=True)
                     tmp_path = target_path.with_suffix(".db.tmp")
@@ -118,7 +121,7 @@ def sync_to_cloud():
     """
     Mengunggah database lokal ke Supabase Cloud jika ada data yang baru diubah.
     """
-    global _db_dirty, _last_synced_etag
+    global _db_dirty, _last_synced_etag, _last_check_time
     if getattr(Config, "TESTING", False) or not SUPABASE_URL or not SUPABASE_KEY:
         return False
 
@@ -141,13 +144,14 @@ def sync_to_cloud():
         with open(target_path, "rb") as f:
             content = f.read()
 
-        res = requests.post(upload_url, headers=headers, data=content, timeout=10)
+        res = _http_session.post(upload_url, headers=headers, data=content, timeout=8)
         if res.status_code in (200, 201):
             _db_dirty = False
-            info_url = f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/info/{BUCKET_NAME}/{FILE_NAME}"
-            info_r = requests.get(info_url, headers=get_headers(), timeout=3)
-            if info_r.status_code == 200:
-                _last_synced_etag = info_r.json().get("etag")
+            _last_check_time = time.time()
+            # Hindari HTTP round-trip kedua jika ETag sudah tersedia di header response
+            etag = res.headers.get("ETag") or res.headers.get("etag")
+            if etag:
+                _last_synced_etag = etag.strip('"')
             return True
         return False
     except Exception as e:
@@ -164,7 +168,7 @@ def upload_session_photo(file_bytes, filename, content_type="image/jpeg"):
         headers = get_headers()
         headers["Content-Type"] = content_type or "application/octet-stream"
         headers["x-upsert"] = "true"
-        res = requests.post(upload_url, headers=headers, data=file_bytes, timeout=10)
+        res = _http_session.post(upload_url, headers=headers, data=file_bytes, timeout=8)
         return res.status_code in (200, 201)
     except Exception as e:
         print(f"[CLOUD SYNC] Gagal upload foto sesi: {e}", file=sys.stderr)
@@ -177,7 +181,7 @@ def download_session_photo(filename):
         return None, None
     try:
         download_url = f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/{BUCKET_NAME}/session_photos/{filename}"
-        res = requests.get(download_url, headers=get_headers(), timeout=10)
+        res = _http_session.get(download_url, headers=get_headers(), timeout=8)
         if res.status_code == 200:
             return res.content, res.headers.get("Content-Type", "image/jpeg")
         return None, None

@@ -1,0 +1,21 @@
+# Exclude non-runtime files from Vercel Serverless bundle for faster cold starts
+.git/
+.agent/
+AGENTS.md
+README.md
+run.bat
+design/
+*.figcraft
+scripts/
+tests/
+scratch/
+backups/
+stage_screenshots/
+database/desi_privat_testing.db
+database/test_*.db
+.env
+.env.*
+__pycache__/
+*.pyc
+.venv/
+venv/
