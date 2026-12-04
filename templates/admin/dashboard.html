@@ -13,66 +13,41 @@
 <div class="dashboard-layout-grid dp-admin-grid-v13">
   <!-- KOLOM KIRI: SHEET KPI SERAGAM + PANEL OPERASIONAL TERPADU -->
   <div class="dashboard-main-col">
-    <!-- 1. SHEET RINGKASAN KPI SERAGAM (#FFFFFF, BEBAS IKON & WARNA BERLEBIH) -->
+    <!-- 1. PRIORITAS UTAMA: TINDAKAN CEPAT & RINGKASAN OPERASIONAL -->
     <section class="dp-an-sheet">
       <div class="dp-an-top-pills">
         <div class="dp-an-pill-row">
           <a href="{{ url_for('admin.schedules') }}" class="dp-an-pill dp-an-pill--accent" id="btnBannerAddSchedule">+ Jadwal</a>
+          <a href="{{ url_for('admin.bills') }}" class="dp-an-pill">Tagihan</a>
           <a href="{{ url_for('admin.students') }}" class="dp-an-pill">Siswa</a>
           <a href="{{ url_for('admin.mentors') }}" class="dp-an-pill">Mentor</a>
-          <a href="{{ url_for('admin.bills') }}" class="dp-an-pill">Tagihan</a>
-          <a href="{{ url_for('admin.notifications_center') }}" class="dp-an-pill">Notifikasi</a>
         </div>
         <span class="dp-an-meta-text">{{ current_user.full_name or 'Admin Pengelola' }}</span>
       </div>
 
-      <div class="dp-an-kpi-row">
-        <div>
-          <div class="dp-an-eyebrow">Total Sesi Terabsen</div>
-          <div class="dp-an-kpi-big">
-            <span class="dp-an-kpi-num dp-tabular">{{ summary.completed_sessions }}</span>
-            <span class="dp-an-meta-text">
-              <a href="{{ url_for('admin.schedules', status='disetujui') }}" class="dp-an-meta-link">{{ summary.monthly_sessions }} sesi bulan ini</a>,
-              <a href="{{ url_for('admin.schedules', day=today_dow) }}" class="dp-an-meta-link">Sesi Hari Ini: {{ summary.today_schedules }}</a>
-            </span>
-          </div>
-        </div>
-      </div>
-
       <div class="dp-an-tiles">
-        <a href="{{ url_for('admin.students') }}" class="dp-an-tile stat-card stat-card-link" title="Buka Data Siswa">
-          <div class="dp-an-tile-lbl">Siswa Aktif</div>
-          <div class="dp-an-tile-val dp-tabular">{{ summary.active_students }}</div>
-          <div class="dp-an-tile-sub">Terdaftar resmi</div>
-        </a>
-
         <a href="#actionAttentionSection" class="dp-an-tile stat-card stat-card-link" title="Buka Jadwal Memerlukan Perhatian">
-          <div class="dp-an-tile-lbl">Perlu Perhatian</div>
+          <div class="dp-an-tile-lbl">1. Perlu Perhatian</div>
           <div class="dp-an-tile-val dp-tabular">{{ attn_cnt }}</div>
-          <div class="dp-an-tile-sub">Kendala atau ganti mentor</div>
+          <div class="dp-an-tile-sub">{{ overdue_cnt }} mentor belum merespons</div>
         </a>
 
-        <a href="{{ url_for('admin.mentors') }}" class="dp-an-tile stat-card stat-card-link" title="Buka Data Mentor">
-          <div class="dp-an-tile-lbl">Mentor Aktif</div>
-          <div class="dp-an-tile-val dp-tabular">{{ summary.active_mentors }}</div>
-          <div class="dp-an-tile-sub">Tenaga pengajar</div>
+        <a href="{{ url_for('admin.schedules', day=today_dow) }}" class="dp-an-tile stat-card stat-card-link" title="Buka Sesi Hari Ini">
+          <div class="dp-an-tile-lbl">2. Sesi Hari Ini</div>
+          <div class="dp-an-tile-val dp-tabular">{{ summary.today_schedules }}</div>
+          <div class="dp-an-tile-sub">{{ summary.monthly_sessions }} sesi bulan ini</div>
+        </a>
+
+        <a href="{{ url_for('admin.students') }}" class="dp-an-tile stat-card stat-card-link" title="Buka Data Siswa &amp; Mentor">
+          <div class="dp-an-tile-lbl">3. Siswa &amp; Mentor Aktif</div>
+          <div class="dp-an-tile-val dp-tabular">{{ summary.active_students }} <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-muted);">/ {{ summary.active_mentors }}</span></div>
+          <div class="dp-an-tile-sub">Siswa terdaftar / pengajar</div>
         </a>
       </div>
       <a href="{{ url_for('admin.programs') }}" class="stat-card stat-card-link" style="display:none;" aria-hidden="true" title="Buka Program Les">Program Les</a>
-
-      <div class="dp-seg-wrap">
-        <div class="dp-seg-bar" aria-hidden="true">
-          <div class="dp-seg-fill" style="width: {{ att_pct_val if att_pct_val > 0 else 50 }}%; background: #0093D6;"></div>
-          <div class="dp-seg-fill" style="width: {{ abs_pct_val if abs_pct_val > 0 else 50 }}%; background: #083A54;"></div>
-        </div>
-        <div class="dp-seg-legend dp-tabular">
-          <span><strong>{{ att_pct_val }}% Terabsen</strong> ({{ summary.attendance_attended_count|default(0) }} sesi)</span>
-          <span><strong>{{ abs_pct_val }}% Belum Terabsen</strong> ({{ summary.attendance_absent_count|default(0) }} sesi)</span>
-        </div>
-      </div>
     </section>
 
-    <!-- 2. PANEL OPERASIONAL TERPADU (RINGKAS, TANPA BADGE SLOP, 4 TAB RAPI) -->
+    <!-- 2. TINDAKAN SEGERA (HANYA TAB AKSI PRIORITAS) -->
     <section class="card dp-ops-card" id="actionAttentionSection">
       <div class="dp-ops-header">
         <div class="dp-ops-tabs" role="tablist">
@@ -82,14 +57,8 @@
           <button type="button" class="dash-tab-pill" id="tabBtnOverdue" onclick="switchDashboardTab('tabOverdue', this)">
             Belum Merespons ({{ overdue_cnt }})
           </button>
-          <button type="button" class="dash-tab-pill" id="tabBtnAttendance" onclick="switchDashboardTab('tabAttendance', this)">
-            Riwayat Absensi
-          </button>
-          <button type="button" class="dash-tab-pill" id="tabBtnAudits" onclick="switchDashboardTab('tabAudits', this)">
-            Aktivitas
-          </button>
         </div>
-        <a href="{{ url_for('admin.schedules') }}" class="dp-an-meta-link">Penjadwalan</a>
+        <a href="{{ url_for('admin.schedules') }}" class="dp-an-meta-link">Semua Jadwal</a>
       </div>
 
       <div class="card-body" style="padding: 0;">
@@ -190,9 +159,47 @@
             </table>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- TAB 3: RIWAYAT ABSENSI TERBARU -->
-        <div id="tabAttendance" class="dash-tab-pane" style="display: none;">
+    <!-- 3. KONTEN SEKUNDER DILIPAT DALAM ACCORDION (TERTUTUP DEFAULT) -->
+    <details class="dp-dash-accordion">
+      <summary class="dp-dash-accordion-summary">
+        <span>Rasio Kehadiran &amp; Statistik Bulanan</span>
+        <span class="dp-dash-accordion-meta">{{ summary.completed_sessions }} sesi terabsen ({{ att_pct_val }}%) ▾</span>
+      </summary>
+      <div class="dp-dash-accordion-body" style="padding: 16px 20px;">
+        <div class="dp-an-kpi-row" style="margin-bottom: 12px;">
+          <div>
+            <div class="dp-an-eyebrow">Total Sesi Terabsen</div>
+            <div class="dp-an-kpi-big">
+              <span class="dp-an-kpi-num dp-tabular">{{ summary.completed_sessions }}</span>
+              <span class="dp-an-meta-text">
+                <a href="{{ url_for('admin.schedules', status='disetujui') }}" class="dp-an-meta-link">{{ summary.monthly_sessions }} sesi bulan ini</a>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="dp-seg-wrap">
+          <div class="dp-seg-bar" aria-hidden="true">
+            <div class="dp-seg-fill" style="width: {{ att_pct_val if att_pct_val > 0 else 50 }}%; background: #0093D6;"></div>
+            <div class="dp-seg-fill" style="width: {{ abs_pct_val if abs_pct_val > 0 else 50 }}%; background: #083A54;"></div>
+          </div>
+          <div class="dp-seg-legend dp-tabular">
+            <span><strong>{{ att_pct_val }}% Terabsen</strong> ({{ summary.attendance_attended_count|default(0) }} sesi)</span>
+            <span><strong>{{ abs_pct_val }}% Belum Terabsen</strong> ({{ summary.attendance_absent_count|default(0) }} sesi)</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="dp-dash-accordion">
+      <summary class="dp-dash-accordion-summary">
+        <span>Riwayat Absensi Terbaru</span>
+        <span class="dp-dash-accordion-meta">{{ recent_attendances|length if recent_attendances else 0 }} entri ▾</span>
+      </summary>
+      <div class="dp-dash-accordion-body">
+        <div id="tabAttendance">
           <div class="table-responsive">
             <table class="table-desi">
               <thead>
@@ -273,9 +280,16 @@
             </table>
           </div>
         </div>
+      </div>
+    </details>
 
-        <!-- TAB 4: AKTIVITAS & NOTIFIKASI SISTEM -->
-        <div id="tabAudits" class="dash-tab-pane" style="display: none; padding: 20px;">
+    <details class="dp-dash-accordion">
+      <summary class="dp-dash-accordion-summary">
+        <span>Aktivitas &amp; Notifikasi Sistem</span>
+        <span class="dp-dash-accordion-meta">{{ recent_notifs|length if recent_notifs else 0 }} notifikasi ▾</span>
+      </summary>
+      <div class="dp-dash-accordion-body" style="padding: 18px 20px;">
+        <div id="tabAudits">
           <div class="grid-2-col" style="gap: 20px;">
             <div>
               <div class="dp-sublist-head">
@@ -318,7 +332,7 @@
           </div>
         </div>
       </div>
-    </section>
+    </details>
   </div>
 
   <!-- KOLOM KANAN: AGENDA HARI INI (SCROLLABLE JIKA > 3 SESI, TANPA KARTU DUPLIKAT) -->

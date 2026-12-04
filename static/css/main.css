@@ -8518,3 +8518,104 @@ html.dp-scroll-lock body {
 
 
 
+
+
+/* Collapsible Sidebar Nav Groups & Dashboard Accordions */
+.nav-group {
+  margin-top: 6px;
+}
+
+.nav-group-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748b);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-group-summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-group-summary:hover {
+  background: rgba(0, 147, 214, 0.06);
+  color: var(--navy-dark, #083A54);
+}
+
+.nav-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-group-chevron {
+  font-size: 0.78rem;
+  opacity: 0.7;
+  transition: transform 0.18s ease;
+}
+
+.nav-group[open] > .nav-group-summary {
+  color: var(--navy-dark, #083A54);
+}
+
+.nav-group[open] > .nav-group-summary .nav-group-chevron {
+  transform: rotate(180deg);
+}
+
+.nav-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 12px;
+  margin-top: 2px;
+  border-left: 2px solid rgba(0, 147, 214, 0.14);
+  margin-left: 16px;
+}
+
+.dp-dash-accordion {
+  background: #ffffff;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.dp-dash-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--navy-dark, #083A54);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.dp-dash-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.dp-dash-accordion-summary:hover {
+  background: #f8fafc;
+}
+
+.dp-dash-accordion-meta {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted, #64748b);
+}
+
+.dp-dash-accordion[open] > .dp-dash-accordion-summary {
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  background: #f8fafc;
+}

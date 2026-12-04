@@ -50,13 +50,15 @@ def create_app(config_class=None):
 
     @app.before_request
     def before_request_cloud_sync():
-        if request.endpoint in _SKIP_SYNC_ENDPOINTS or request.path.startswith("/static/") or request.path == "/favicon.ico":
+        if (
+            request.endpoint in _SKIP_SYNC_ENDPOINTS
+            or (request.endpoint == "auth.login" and request.method == "GET")
+            or request.path.startswith("/static/")
+            or request.path == "/favicon.ico"
+        ):
             return
         if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
             try:
-                from services.database_service import is_postgres
-                if is_postgres():
-                    return
                 from services.cloud_sync_service import sync_from_cloud
                 sync_from_cloud()
             except Exception as e:
@@ -67,12 +69,10 @@ def create_app(config_class=None):
         if request.endpoint == "static" or request.path.startswith("/static/"):
             response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
             return response
-        if request.method != "GET" and getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False):
+        if request.method != "GET" and getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
             try:
-                from services.database_service import is_postgres
-                if not is_postgres():
-                    from services.cloud_sync_service import sync_to_cloud
-                    sync_to_cloud()
+                from services.cloud_sync_service import sync_to_cloud
+                sync_to_cloud()
             except Exception as e:
                 app.logger.debug(f"Cloud sync push skipped: {e}")
         return response

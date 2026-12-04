@@ -21,7 +21,7 @@ FILE_NAME = "desi_privat.db"
 _last_synced_etag = None
 _last_check_time = 0
 _db_dirty = False
-_SYNC_INTERVAL_SECONDS = 8.0
+_SYNC_INTERVAL_SECONDS = 15.0
 
 # Persistent HTTP session (Keep-Alive) agar tidak mengulang TCP+TLS handshake setiap request
 _http_session = requests.Session()
@@ -92,7 +92,7 @@ def sync_from_cloud(force=False):
 
     try:
         info_url = f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/info/{BUCKET_NAME}/{FILE_NAME}"
-        r = _http_session.get(info_url, headers=get_headers(), timeout=2)
+        r = _http_session.get(info_url, headers=get_headers(), timeout=1.5)
         if r.status_code == 200:
             remote_etag = r.json().get("etag")
             if remote_etag and (remote_etag != _last_synced_etag or not target_path.exists()):
