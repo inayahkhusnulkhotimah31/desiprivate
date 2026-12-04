@@ -75,6 +75,21 @@
           <span class="search-icon">{{ icon('search') }}</span>
           <span class="dp-cmd-placeholder">Cari...</span>
         </button>
+        {% if current_user.role == 'admin' %}
+          <a href="{{ url_for('admin.notifications_center') }}" class="notif-bell-btn dp-fc-bell" title="Notifikasi" aria-label="Notifikasi">
+            {{ icon('bell') }}
+            {% if unread_count and unread_count > 0 %}
+              <span class="notif-dot"></span>
+            {% endif %}
+          </a>
+        {% else %}
+          <span class="notif-bell-btn dp-fc-bell" title="Notifikasi" aria-label="Notifikasi">
+            {{ icon('bell') }}
+            {% if unread_count and unread_count > 0 %}
+              <span class="notif-dot"></span>
+            {% endif %}
+          </span>
+        {% endif %}
         <a href="{{ url_for('auth.logout') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn" title="Keluar dari sistem">
           Keluar
         </a>
@@ -227,7 +242,7 @@
 
       {% if current_user and current_user.role == 'admin' %}
         {% set ep = request.endpoint or '' %}
-        {% set is_settings_active = ('admin.accounts' in ep) or ('admin.notifications' in ep) or ('admin.audit_logs' in ep) or ('admin.backups' in ep) %}
+        {% set is_settings_active = ('admin.accounts' in ep) or ('admin.audit_logs' in ep) or ('admin.backups' in ep) %}
         <div class="sidebar-footer dp-fc-sidebar-footer">
           <details class="dp-sidebar-settings" id="dpSettingsDropup">
             <summary class="nav-link dp-settings-summary {% if is_settings_active %}active{% endif %}" title="Pengaturan">
@@ -238,9 +253,6 @@
             <div class="dp-settings-menu">
               <a href="{{ url_for('admin.accounts') }}" class="nav-link {% if 'admin.accounts' in ep %}active{% endif %}" title="Akun">
                 <span class="nav-icon">{{ icon('key') }}</span><span class="nav-text">Akun</span>
-              </a>
-              <a href="{{ url_for('admin.notifications_center') }}" class="nav-link {% if 'admin.notifications' in ep %}active{% endif %}" title="Notifikasi">
-                <span class="nav-icon">{{ icon('bell') }}</span><span class="nav-text">Notifikasi</span>
               </a>
               <a href="{{ url_for('admin.audit_logs') }}" class="nav-link {% if 'admin.audit_logs' in ep %}active{% endif %}" title="Audit Log">
                 <span class="nav-icon">{{ icon('history') }}</span><span class="nav-text">Audit Log</span>
