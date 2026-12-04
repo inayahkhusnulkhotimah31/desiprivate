@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=61">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=62">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -229,7 +229,7 @@
         {% set ep = request.endpoint or '' %}
         {% set is_settings_active = ('admin.accounts' in ep) or ('admin.notifications' in ep) or ('admin.audit_logs' in ep) or ('admin.backups' in ep) %}
         <div class="sidebar-footer dp-fc-sidebar-footer">
-          <details class="dp-sidebar-settings" {% if is_settings_active %}open{% endif %}>
+          <details class="dp-sidebar-settings" id="dpSettingsDropup">
             <summary class="nav-link dp-settings-summary {% if is_settings_active %}active{% endif %}" title="Pengaturan">
               <span class="nav-icon">{{ icon('settings') }}</span>
               <span class="nav-text">Pengaturan</span>
@@ -237,16 +237,16 @@
             </summary>
             <div class="dp-settings-menu">
               <a href="{{ url_for('admin.accounts') }}" class="nav-link {% if 'admin.accounts' in ep %}active{% endif %}" title="Akun">
-                <span class="nav-icon">{{ icon('key') }}</span><span class="nav-text">Akun</span>
+                <span class="nav-icon">{{ icon('key') }}</span><span>Akun</span>
               </a>
               <a href="{{ url_for('admin.notifications_center') }}" class="nav-link {% if 'admin.notifications' in ep %}active{% endif %}" title="Notifikasi">
-                <span class="nav-icon">{{ icon('bell') }}</span><span class="nav-text">Notifikasi</span>
+                <span class="nav-icon">{{ icon('bell') }}</span><span>Notifikasi</span>
               </a>
               <a href="{{ url_for('admin.audit_logs') }}" class="nav-link {% if 'admin.audit_logs' in ep %}active{% endif %}" title="Audit Log">
-                <span class="nav-icon">{{ icon('history') }}</span><span class="nav-text">Audit Log</span>
+                <span class="nav-icon">{{ icon('history') }}</span><span>Audit Log</span>
               </a>
               <a href="{{ url_for('admin.backups') }}" class="nav-link {% if 'admin.backups' in ep %}active{% endif %}" title="Backup">
-                <span class="nav-icon">{{ icon('backup') }}</span><span class="nav-text">Backup</span>
+                <span class="nav-icon">{{ icon('backup') }}</span><span>Backup</span>
               </a>
             </div>
           </details>
@@ -484,6 +484,15 @@
           collapseBtn.addEventListener("click", () => {
             const collapsed = document.documentElement.classList.toggle("dp-sidebar-collapsed");
             try { localStorage.setItem("dp_sidebar_collapsed", collapsed ? "1" : "0"); } catch (_) {}
+          });
+        }
+
+        const settingsDropup = document.getElementById("dpSettingsDropup");
+        if (settingsDropup) {
+          document.addEventListener("click", (e) => {
+            if (settingsDropup.open && !settingsDropup.contains(e.target)) {
+              settingsDropup.open = false;
+            }
           });
         }
 

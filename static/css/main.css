@@ -10235,3 +10235,75 @@ html.dp-instant-hash body {
   gap: 10px;
   padding-top: 10px;
 }
+
+
+/* V62 Fix Sidebar Blue Scrollbar Pill, Claude-Style Settings Drop-Up & Hide Brand Text on Collapse */
+.dp-shell-with-floating-nav .sidebar {
+  overflow: visible !important;
+}
+
+.dp-shell-with-floating-nav .sidebar-nav {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  min-height: 0;
+}
+
+.dp-shell-with-floating-nav .sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+  height: 0 !important;
+}
+
+.dp-shell-with-floating-nav .sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.14) !important;
+}
+
+.dp-fc-sidebar-footer {
+  position: relative;
+  border-radius: 0 0 16px 16px;
+}
+
+.dp-sidebar-settings {
+  position: relative;
+}
+
+.dp-sidebar-settings .dp-settings-menu {
+  position: absolute !important;
+  bottom: calc(100% + 10px) !important;
+  left: 0 !important;
+  min-width: 210px !important;
+  padding: 6px !important;
+  margin: 0 !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+  z-index: 120 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dp-sidebar-settings .dp-settings-menu .nav-link {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+}
+
+@media (min-width: 1025px) {
+  html.dp-sidebar-collapsed .dp-shell-floating-nav .dp-brand-name {
+    display: none !important;
+  }
+
+  html.dp-sidebar-collapsed .dp-shell-with-floating-nav .sidebar-nav {
+    padding: 12px 0 !important;
+    align-items: center;
+  }
+
+  html.dp-sidebar-collapsed .dp-sidebar-settings .dp-settings-menu {
+    left: 0 !important;
+    min-width: 196px !important;
+    align-items: stretch !important;
+  }
+}
