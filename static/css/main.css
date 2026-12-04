@@ -9976,3 +9976,64 @@ html.dp-instant-hash body {
   font-size: 0.74rem;
   padding: 3px 8px;
 }
+
+
+/* Bottom-Left Sidebar Settings Menu */
+.dp-sidebar-settings {
+  width: 100%;
+}
+
+.dp-settings-summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  justify-content: flex-start;
+}
+
+.dp-settings-summary::-webkit-details-marker {
+  display: none;
+}
+
+.dp-settings-summary .nav-group-chevron {
+  margin-left: auto;
+}
+
+.dp-sidebar-settings[open] > .dp-settings-summary .nav-group-chevron {
+  transform: rotate(180deg);
+}
+
+.dp-settings-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0 4px 12px;
+  margin-left: 16px;
+  border-left: 2px solid rgba(0, 147, 214, 0.14);
+}
+
+@media (min-width: 1025px) {
+  html.dp-sidebar-collapsed .dp-settings-summary {
+    justify-content: center;
+    padding: 9px 0 !important;
+    width: 44px;
+    margin: 0 auto;
+  }
+
+  html.dp-sidebar-collapsed .dp-settings-summary .nav-group-chevron {
+    display: none;
+  }
+
+  html.dp-sidebar-collapsed .dp-settings-menu {
+    padding-left: 0;
+    margin-left: 0;
+    border-left: none;
+    align-items: center;
+  }
+
+  html.dp-sidebar-collapsed .sidebar-footer .nav-link {
+    justify-content: center;
+    padding: 9px 0 !important;
+    width: 44px;
+    margin: 2px auto;
+  }
+}
