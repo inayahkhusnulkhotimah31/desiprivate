@@ -10037,3 +10037,83 @@ html.dp-instant-hash body {
     margin: 2px auto;
   }
 }
+
+
+/* V59 Hallmark + No-Slop Button Consistency & Calm Table Hierarchy */
+.dp-shell-with-floating-nav .nav-section-title {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: #94a3b8 !important;
+}
+
+.dp-shell-with-floating-nav .table-desi thead th {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: #64748b !important;
+}
+
+.dp-shell-with-floating-nav .badge {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-sm {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 7px !important;
+  white-space: nowrap !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: none !important;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-secondary.btn-sm {
+  background: #ffffff !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-secondary.btn-sm:hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-warning.btn-sm {
+  background: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-warning.btn-sm:hover {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-danger.btn-sm {
+  background: #ffffff !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+  min-width: 30px;
+  padding: 0 8px !important;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-danger.btn-sm:hover {
+  background: #fef2f2 !important;
+  border-color: #f87171 !important;
+}
+
+.dp-shell-with-floating-nav :is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid var(--blue-primary, #0093D6);
+  outline-offset: 2px;
+}
