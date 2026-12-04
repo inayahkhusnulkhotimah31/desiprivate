@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=55">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=56">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -62,7 +62,6 @@
         <a href="/#hero" class="dp-dash-pill-link">Beranda</a>
         <a href="/#pencapaian" class="dp-dash-pill-link">Prestasi</a>
         <a href="/#program" class="dp-dash-pill-link">Program</a>
-        <a href="/#kontak" class="dp-dash-pill-link">Kontak</a>
         {% if role_pair %}
           <a href="{{ role_pair[1] }}" class="dp-dash-pill-link is-active">{{ role_pair[0] }}</a>
         {% endif %}

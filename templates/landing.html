@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
   <link rel="prefetch" href="{{ url_for('auth.login') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=55">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=56">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -89,7 +89,6 @@
         <a href="#hero" class="dp-nav-link">Beranda</a>
         <a href="#pencapaian" class="dp-nav-link">Prestasi</a>
         <a href="#program" class="dp-nav-link">Program</a>
-        <a href="#kontak" class="dp-nav-link">Kontak</a>
         {% if current_user and dashboard_url and role_label %}
           <a href="{{ dashboard_url }}" class="dp-nav-link dp-nav-role-link">{{ role_label }}</a>
         {% endif %}
