@@ -9576,3 +9576,44 @@ html.dp-instant-hash body {
 .table-desi td strong {
   text-transform: capitalize;
 }
+
+
+/* Fix Top Clearance for Page Heading, Remove Extra Margin Gaps & Solid Ratio Bar */
+.dp-shell-with-floating-nav {
+  padding-top: 108px !important;
+}
+
+.dp-shell-with-floating-nav::before {
+  height: 92px !important;
+}
+
+.dp-page-head {
+  margin: 0 0 12px 0 !important;
+  position: relative;
+  z-index: 2;
+}
+
+.dp-page-head h1 {
+  font-size: 1.45rem !important;
+  font-weight: 800 !important;
+  color: #083A54 !important;
+  line-height: 1.25 !important;
+}
+
+.dp-an-sheet--tight,
+.dp-ops-card,
+.dp-agenda-card,
+.dp-dash-accordion,
+.dp-an-sheet--tight .dp-an-tile {
+  margin: 0 !important;
+}
+
+.dp-att-hero {
+  background: #083A54 !important;
+  background-image: none !important;
+}
+
+.dp-att-bar-fill {
+  background: #38BDF8 !important;
+  background-image: none !important;
+}
