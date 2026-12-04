@@ -5,66 +5,32 @@
 
 {% block content %}
 <style>
-  .stat-card.interactive {
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    border: 1px solid var(--border-subtle, #e2e8f0);
-  }
-  .stat-card.interactive:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 18px -3px rgba(0, 0, 0, 0.1);
-    border-color: var(--blue-brand, #0284c7);
-  }
-  .stat-card.interactive .stat-hint {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--blue-brand, #0284c7);
-    margin-top: 6px;
-    display: inline-block;
-  }
   .honor-alert-card {
     background: #fffbeb;
-    border: 1.5px solid #fde68a;
-    border-left: 5px solid #f59e0b;
-    border-radius: 10px;
-    padding: 16px 20px;
-    margin-bottom: 24px;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
   }
 </style>
 
-<!-- KARTU STATISTIK RINGKASAN HONOR (INTERAKTIF) -->
-<div class="stats-grid" style="margin-bottom: 24px;">
-  <div class="stat-card interactive {% if ready_count > 0 %}warning{% endif %}" onclick="filterHonorStatus('siap')" title="Klik untuk memfilter fee yang siap ditransfer">
-    <div class="stat-icon">{{ icon('alert-circle') }}</div>
-    <div>
-      <div class="stat-value">{{ ready_count }}</div>
-      <div class="stat-label">Fee Siap Ditransfer (Periode Tuntas)</div>
-      <div class="stat-hint">Lihat Siap Ditransfer &darr;</div>
-    </div>
+<div class="dp-bill-kpis">
+  <div class="dp-bill-kpi dp-bill-kpi--primary" onclick="filterHonorStatus('siap')" style="cursor: pointer;" title="Filter siap ditransfer">
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Siap ditransfer</span></div>
+    <div class="dp-bill-kpi-val dp-tabular" style="color: {% if ready_count > 0 %}#b45309{% else %}#083A54{% endif %};">{{ ready_count }}</div>
   </div>
-
-  <div class="stat-card interactive success" onclick="filterHonorStatus('sudah')" title="Klik untuk memfilter fee yang sudah ditransfer">
-    <div class="stat-icon">{{ icon('check-circle') }}</div>
-    <div>
-      <div class="stat-value">{{ transferred_count }}</div>
-      <div class="stat-label">Fee Sudah Ditransfer ke Mentor</div>
-      <div class="stat-hint">Lihat Sudah Ditransfer &darr;</div>
-    </div>
+  <div class="dp-bill-kpi" onclick="filterHonorStatus('sudah')" style="cursor: pointer;" title="Filter sudah ditransfer">
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Sudah ditransfer</span></div>
+    <div class="dp-bill-kpi-val dp-tabular" style="color: #059669;">{{ transferred_count }}</div>
   </div>
-
-  <div class="stat-card interactive" onclick="filterHonorStatus('all')" title="Klik untuk melihat seluruh riwayat honor">
-    <div class="stat-icon">{{ icon('mentor') }}</div>
-    <div>
-      <div class="stat-value">{{ honors|length }}</div>
-      <div class="stat-label">Total Riwayat Periode Honor</div>
-      <div class="stat-hint">Lihat Semua Data &darr;</div>
-    </div>
+  <div class="dp-bill-kpi" onclick="filterHonorStatus('all')" style="cursor: pointer;" title="Tampilkan semua">
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total periode honor</span></div>
+    <div class="dp-bill-kpi-val dp-tabular">{{ honors|length }}</div>
   </div>
 </div>
 

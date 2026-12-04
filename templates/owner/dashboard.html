@@ -1,118 +1,60 @@
 {% extends "base.html" %}
-{% block title %}Dashboard Pemilik{% endblock %}
-{% block page_title %}Dashboard Pengawasan Eksekutif (Pemilik){% endblock %}
-{% block page_subtitle %}Ikhtisar komprehensif, supervisi operasional, dan pemantauan perkembangan les DESI PRIVAT{% endblock %}
+{% block title %}Ringkasan{% endblock %}
+{% block page_title %}Ringkasan{% endblock %}
 
 {% block content %}
-<style>
-  .stat-card.interactive {
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    border: 1px solid var(--border-subtle, #e2e8f0);
-  }
-  .stat-card.interactive:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 18px -3px rgba(0, 0, 0, 0.1);
-    border-color: var(--blue-brand, #0284c7);
-  }
-  .stat-card.interactive .stat-hint {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--blue-brand, #0284c7);
-    margin-top: 6px;
-    display: inline-block;
-  }
-</style>
-<!-- RINGKASAN EKSEKUTIF PEMILIK (SERAGAM, BEBAS 3D & IKON BERLEBIH) -->
-<div class="dp-an-sheet">
-  <div class="dp-an-top-pills">
-    <div class="dp-an-pill-row">
-      <a href="{{ url_for('owner.finance_report') }}" class="dp-an-pill dp-an-pill--accent">Buku Kas</a>
-      <a href="{{ url_for('owner.reports', type='schedules') }}" class="dp-an-pill">Laporan</a>
-      <a href="{{ url_for('owner.schedules') }}" class="dp-an-pill">Jadwal</a>
-      <a href="{{ url_for('owner.attendance') }}" class="dp-an-pill">Absensi</a>
-      <a href="{{ url_for('owner.audit_logs') }}" class="dp-an-pill">Audit Log</a>
-    </div>
-    <span class="dp-an-meta-text">Supervisi Read-Only</span>
-  </div>
-
-  <div class="dp-an-hero-grid">
-    <div>
-      <div class="dp-an-kpi-row">
-        <div>
-          <div class="dp-an-eyebrow">Sesi Tervalidasi Lembaga</div>
-          <div class="dp-an-kpi-big">
-            <span class="dp-an-kpi-num" data-gsap-count="{{ summary.completed_sessions }}">{{ summary.completed_sessions }}</span>
-            <span class="dp-an-meta-text">{{ summary.active_students }} siswa aktif, {{ ready_honor_count }} honor siap kirim</span>
-          </div>
+<section class="dp-an-sheet dp-an-sheet--tight">
+  <div class="dp-att-hero">
+    <div class="dp-att-hero-head">
+      <div>
+        <div class="dp-att-eyebrow">Sesi Tervalidasi</div>
+        <div class="dp-att-big-row">
+          <span class="dp-att-pct dp-tabular">{{ summary.completed_sessions }}</span>
+          <span class="dp-att-pill-meta dp-tabular">{{ summary.active_students }} siswa aktif · {{ ready_honor_count }} honor siap kirim</span>
         </div>
       </div>
-
-      <div class="dp-an-tiles">
-        <a href="{{ url_for('owner.students') }}" class="dp-an-tile">
-          <div class="dp-an-tile-lbl">Siswa Aktif</div>
-          <div class="dp-an-tile-val" data-gsap-count="{{ summary.active_students }}">{{ summary.active_students }}</div>
-          <div class="dp-an-tile-sub">Lihat data siswa</div>
-        </a>
-
-        <a href="{{ url_for('owner.honor') }}" class="dp-an-tile">
-          <div class="dp-an-tile-lbl">Honor Siap Kirim</div>
-          <div class="dp-an-tile-val" data-gsap-count="{{ ready_honor_count }}">{{ ready_honor_count }}</div>
-          <div class="dp-an-tile-sub">Siklus 8 sesi tuntas</div>
-        </a>
-
-        <a href="{{ url_for('owner.mentors') }}" class="dp-an-tile">
-          <div class="dp-an-tile-lbl">Mentor Aktif</div>
-          <div class="dp-an-tile-val" data-gsap-count="{{ summary.active_mentors }}">{{ summary.active_mentors }}</div>
-          <div class="dp-an-tile-sub">Lihat dan atur fee</div>
-        </a>
-      </div>
     </div>
   </div>
-</div>
 
-{% include 'partials/owner_bank_card.html' %}
-
-<!-- PERINGATAN 1: SISWA BARU MENUNGGU VALIDASI PEMBAYARAN -->
-{% if pending_new_students %}
-<div class="dp-notice-card dp-notice-warm">
-  <div>
-    <h4 style="margin: 0; font-size: 14.5px; font-weight: 700; color: #8A5629;">
-      Perhatian Pemilik: {{ pending_new_students|length }} Jadwal Siswa Baru Menunggu Validasi
-    </h4>
-    <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #6B7280;">
-      Periksa dan validasi pembayaran paket sebelum sesi dimulai.
-    </p>
+  <div class="dp-an-tiles">
+    <div class="dp-an-tile stat-card">
+      <div class="dp-an-tile-lbl">Honor Siap Kirim</div>
+      <div class="dp-an-tile-val dp-tabular">{{ ready_honor_count }}</div>
+    </div>
+    <div class="dp-an-tile stat-card">
+      <div class="dp-an-tile-lbl">Siswa Aktif</div>
+      <div class="dp-an-tile-val dp-tabular">{{ summary.active_students }}</div>
+    </div>
+    <div class="dp-an-tile stat-card">
+      <div class="dp-an-tile-lbl">Mentor Aktif</div>
+      <div class="dp-an-tile-val dp-tabular">{{ summary.active_mentors }}</div>
+    </div>
   </div>
-  <a href="{{ url_for('owner.bills') }}" class="btn btn-sm" style="background: #A66B37; color: #ffffff; font-weight: 600;">
-    Validasi
-  </a>
+</section>
+
+{% if pending_new_students %}
+<div class="card" style="background: #fffbeb; border-color: #fde68a !important;">
+  <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+    <div style="font-size: 13.5px; font-weight: 600; color: #92400e;">
+      {{ pending_new_students|length }} jadwal siswa baru menunggu validasi pembayaran.
+    </div>
+    <a href="{{ url_for('owner.bills') }}" class="btn btn-primary btn-sm">Validasi</a>
+  </div>
 </div>
 {% endif %}
 
-<!-- PERINGATAN 2: FEE HONOR MENTOR SIAP DITRANSFER -->
 {% if ready_honor_count > 0 %}
-<div class="dp-notice-card dp-notice-sky" style="display: block;">
-  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 12px;">
-    <div>
-      <h4 style="margin: 0; font-size: 14.5px; font-weight: 700; color: #083A54;">
-        {{ ready_honor_count }} Fee Honor Tentor Siap Dikirim
-      </h4>
-      <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #374151;">
-        Mentor berikut telah menuntaskan seluruh pertemuan periode bimbingan.
-      </p>
-    </div>
-    <a href="{{ url_for('owner.honor') }}" class="btn btn-primary btn-sm" style="font-size: 12px; font-weight: 600;">
-      Buka Honorarium
-    </a>
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">{{ ready_honor_count }} Honor Tentor Siap Dikirim</div>
+    <a href="{{ url_for('owner.honor') }}" class="btn btn-primary btn-sm">Buka Honor</a>
   </div>
-
-  {% if ready_honors %}
-  <div class="table-responsive" style="margin-top: 10px; background: #ffffff; border-radius: 12px; border: 1px solid #E5E7EB;">
-    <table class="table-desi" style="margin-bottom: 0; font-size: 12.5px;">
-      <thead>
-        <tr>
+  <div class="card-body" style="padding: 0 !important;">
+    {% if ready_honors %}
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Honor Tentor Siap Dikirim">
+      <table class="table-desi" style="margin-bottom: 0;">
+        <thead>
+          <tr>
           <th>Nama Tentor</th>
           <th>Siswa &amp; Program</th>
           <th>Selesai Periode</th>
@@ -154,56 +96,29 @@
     </table>
   </div>
   {% endif %}
+  </div>
 </div>
 {% endif %}
 
-<!-- PERINGATAN 3: PENAGIHAN KE WALI MURID -->
 {% if billing_alerts %}
-<div class="dp-notice-card dp-notice-ok">
-  <div>
-    <h4 style="margin: 0; font-size: 14.5px; font-weight: 700; color: #14532D;">
-      {{ billing_alerts|length }} Tagihan Periode Baru Perlu Ditagihkan
-    </h4>
-    <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #166534;">
-      Fee mentor periode sebelumnya telah ditransfer. Tagihan periode berikutnya siap dikirim ke wali murid.
-    </p>
+<div class="card" style="background: #f0fdf4; border-color: #bbf7d0 !important;">
+  <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+    <div style="font-size: 13.5px; font-weight: 600; color: #166534;">
+      {{ billing_alerts|length }} tagihan periode baru siap ditagihkan ke wali murid.
+    </div>
+    <a href="{{ url_for('owner.bills') }}" class="btn btn-secondary btn-sm">Tagihan</a>
   </div>
-  <a href="{{ url_for('owner.bills') }}" class="btn btn-success btn-sm" style="font-size: 12px; font-weight: 600;">
-    Tagihan
-  </a>
 </div>
 {% endif %}
 
-<!-- RINGKASAN METRIK TAMBAHAN (SERAGAM #FFFFFF) -->
-<div class="dp-metrics-row" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
-  <div class="dp-metric-tile" onclick="window.location.href='{{ url_for('owner.attendance') }}'" title="Buka Dashboard Absensi">
-    <div class="dp-metric-val">{{ summary.active_programs }}</div>
-    <div class="dp-metric-title">Program Les Aktif</div>
-    <div class="dp-metric-sub" style="color: #0072A8; font-weight: 600;">Dashboard Absensi</div>
-  </div>
-
-  <div class="dp-metric-tile" onclick="window.location.href='{{ url_for('owner.schedules') }}'" title="Buka Jadwal Kalender">
-    <div class="dp-metric-val">{{ summary.monthly_sessions or summary.today_schedules }}</div>
-    <div class="dp-metric-title">Sesi Bulan Ini</div>
-    <div class="dp-metric-sub" style="color: #0072A8; font-weight: 600;">Kalender Sesi</div>
-  </div>
-
-  <div class="dp-metric-tile" onclick="window.location.href='{{ url_for('owner.parents') }}'" title="Buka Data Orang Tua / Wali">
-    <div class="dp-metric-val">{{ summary.total_parents or 0 }}</div>
-    <div class="dp-metric-title">Orang Tua / Wali</div>
-    <div class="dp-metric-sub" style="color: #0072A8; font-weight: 600;">Data Wali Murid</div>
-  </div>
-</div>
-
-<div class="grid-2-col" style="margin-bottom: 24px;">
-  <!-- REKAP JADWAL TERBARU -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">Jadwal Sesi Terbaru</div>
-      <a href="{{ url_for('owner.schedules') }}" class="btn btn-secondary btn-sm">Kalender</a>
-    </div>
-    <div class="card-body" style="padding: 0;">
-      <div class="table-responsive">
+<div class="dp-accordion-row">
+  <details class="dp-dash-accordion">
+    <summary class="dp-dash-accordion-summary">
+      <span>Jadwal Sesi Terbaru</span>
+      <span class="dp-dash-accordion-meta">{{ recent_schedules|length if recent_schedules else 0 }} sesi ▾</span>
+    </summary>
+    <div class="dp-dash-accordion-body">
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Jadwal Sesi Terbaru">
         <table class="table-desi">
           <thead>
             <tr>
@@ -240,16 +155,15 @@
         </table>
       </div>
     </div>
-  </div>
+  </details>
 
-  <!-- REKAP KEHADIRAN / PERTEMUAN VALID TERBARU -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">Rekap Absensi &amp; Siklus Pertemuan</div>
-      <a href="{{ url_for('owner.reports', type='attendance') }}" class="btn btn-secondary btn-sm">Laporan</a>
-    </div>
-    <div class="card-body" style="padding: 0;">
-      <div class="table-responsive">
+  <details class="dp-dash-accordion">
+    <summary class="dp-dash-accordion-summary">
+      <span>Rekap Absensi &amp; Siklus</span>
+      <span class="dp-dash-accordion-meta">{{ recent_attendance|length if recent_attendance else 0 }} entri ▾</span>
+    </summary>
+    <div class="dp-dash-accordion-body">
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Rekap Absensi Terbaru">
         <table class="table-desi">
           <thead>
             <tr>
@@ -291,17 +205,15 @@
         </table>
       </div>
     </div>
-  </div>
-</div>
+  </details>
 
-<!-- PEMANTAUAN MATERI & PERKEMBANGAN BELAJAR SISWA -->
-<div class="card" style="margin-bottom: 24px;">
-  <div class="card-header">
-    <div class="card-title">Pemantauan Materi &amp; Perkembangan Belajar Siswa</div>
-    <a href="{{ url_for('owner.reports', type='progress') }}" class="btn btn-secondary btn-sm">Laporan</a>
-  </div>
-  <div class="card-body" style="padding: 0;">
-    <div class="table-responsive">
+  <details class="dp-dash-accordion">
+    <summary class="dp-dash-accordion-summary">
+      <span>Perkembangan Belajar Siswa</span>
+      <span class="dp-dash-accordion-meta">{{ recent_progress|length if recent_progress else 0 }} laporan ▾</span>
+    </summary>
+    <div class="dp-dash-accordion-body">
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Perkembangan Belajar Siswa">
       <table class="table-desi">
         <thead>
           <tr>
@@ -346,6 +258,17 @@
       </table>
     </div>
   </div>
+  </details>
+
+  <details class="dp-dash-accordion">
+    <summary class="dp-dash-accordion-summary">
+      <span>Rekening Pembayaran Resmi</span>
+      <span class="dp-dash-accordion-meta">Lihat detail ▾</span>
+    </summary>
+    <div class="card-body">
+      {% include 'partials/owner_bank_card.html' %}
+    </div>
+  </details>
 </div>
 {% endblock %}
 

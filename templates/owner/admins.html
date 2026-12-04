@@ -6,13 +6,13 @@
 {% block content %}
 <div class="card">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title"><span>{{ icon('settings') }}</span> Daftar Administrator Terdaftar</div>
+    <div class="card-title">Data Admin</div>
     <div style="font-size: 12px; color: var(--text-muted);">
       Total Admin: <strong>{{ admins|length }}</strong> Akun
     </div>
   </div>
   <div class="card-body">
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Data Admin Pemilik">
       <table class="table-desi">
         <thead>
           <tr>

@@ -62,61 +62,48 @@
   }
 </style>
 
-<!-- KARTU METRIK ABSENSI OWNER -->
-<div class="stats-grid" style="margin-bottom: 24px;">
+<div class="stats-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
   <div class="stat-card">
-    <div class="stat-icon">{{ icon('student') }}</div>
-    <div>
-      <div class="stat-value">{{ students|length }}</div>
-      <div class="stat-label">Total Siswa Terdaftar</div>
+    <div class="stat-info">
+      <div class="stat-label">Siswa terdaftar</div>
+      <div class="stat-value dp-tabular">{{ students|length }}</div>
     </div>
   </div>
-
-  <div class="stat-card success">
-    <div class="stat-icon">{{ icon('check-circle') }}</div>
-    <div>
-      <div class="stat-value">{{ total_completed_sessions or 0 }}</div>
-      <div class="stat-label">Total Pertemuan Selesai</div>
-    </div>
-  </div>
-
-  <div class="stat-card info">
-    <div class="stat-icon">{{ icon('clipboard') }}</div>
-    <div>
-      <div class="stat-value">{{ total_documented_sessions or 0 }}</div>
-      <div class="stat-label">Dokumentasi Foto Lengkap</div>
-    </div>
-  </div>
-
   <div class="stat-card">
-    <div class="stat-icon">{{ icon('mentor') }}</div>
-    <div>
-      <div class="stat-value">{{ total_mentors or 0 }}</div>
-      <div class="stat-label">Mentor Mengajar</div>
+    <div class="stat-info">
+      <div class="stat-label">Pertemuan selesai</div>
+      <div class="stat-value dp-tabular" style="color: var(--green-success);">{{ total_completed_sessions or 0 }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-info">
+      <div class="stat-label">Foto lengkap</div>
+      <div class="stat-value dp-tabular" style="color: var(--blue-primary);">{{ total_documented_sessions or 0 }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-info">
+      <div class="stat-label">Mentor mengajar</div>
+      <div class="stat-value dp-tabular">{{ total_mentors or 0 }}</div>
     </div>
   </div>
 </div>
 
-<!-- TABEL UTAMA SISWA & POSISI SIKLUS PERTEMUAN -->
 <div class="card">
-  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title">
-      <span>{{ icon('clipboard') }}</span> Daftar Siswa &amp; Posisi Siklus Bimbingan
-    </div>
-    <div style="font-size: 12.5px; color: var(--text-muted);">
-      Aturan: <strong>1 Periode = 8 Pertemuan</strong>
-    </div>
+  <div class="card-header">
+    <div class="card-title">Siklus Absensi Siswa</div>
+    <span class="badge badge-info">1 Periode = 8 Pertemuan</span>
   </div>
   <div class="card-body">
-    <form method="GET" action="{{ url_for('owner.attendance') }}" class="filter-bar" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
-      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama siswa atau sekolah..." class="form-control" style="max-width: 320px;">
-      <button type="submit" class="btn btn-secondary">Cari Siswa</button>
+    <form method="GET" action="{{ url_for('owner.attendance') }}" class="filter-bar">
+      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama siswa atau sekolah..." class="form-control" style="max-width: 260px;">
+      <button type="submit" class="btn btn-secondary">Filter</button>
       {% if search %}
         <a href="{{ url_for('owner.attendance') }}" class="btn btn-secondary">Reset</a>
       {% endif %}
     </form>
 
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar Siswa dan Siklus Absensi">
       <table class="table-desi">
         <thead>
           <tr>

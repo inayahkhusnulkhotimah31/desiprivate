@@ -6,25 +6,25 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span>{{ icon('calendar') }}</span> Rekapitulasi Kalender Jadwal Les</div>
+    <div class="card-title">Jadwal Les</div>
   </div>
   <div class="card-body">
     <form method="GET" action="{{ url_for('owner.schedules') }}" class="filter-bar">
       <input type="date" name="date" value="{{ date_filter or '' }}" class="form-control" style="max-width: 170px;">
       <select name="student_id" class="form-select" style="max-width: 180px;">
-        <option value="">-- Semua Siswa --</option>
+        <option value="">Semua siswa</option>
         {% for st in students %}
           <option value="{{ st.id }}" {% if student_filter == st.id|string %}selected{% endif %}>{{ st.full_name }}</option>
         {% endfor %}
       </select>
       <select name="mentor_id" class="form-select" style="max-width: 180px;">
-        <option value="">-- Semua Mentor --</option>
+        <option value="">Semua mentor</option>
         {% for m in mentors %}
           <option value="{{ m.id }}" {% if mentor_filter == m.id|string %}selected{% endif %}>{{ m.full_name }}</option>
         {% endfor %}
       </select>
       <select name="status" class="form-select" style="max-width: 200px;">
-        <option value="">-- Semua Status --</option>
+        <option value="">Semua status</option>
         <option value="disetujui" {% if status_filter == 'disetujui' %}selected{% endif %}>Resmi Disetujui</option>
         <option value="menunggu_persetujuan_admin" {% if status_filter == 'menunggu_persetujuan_admin' %}selected{% endif %}>Menunggu Persetujuan</option>
         <option value="perlu_dijadwalkan_ulang" {% if status_filter == 'perlu_dijadwalkan_ulang' %}selected{% endif %}>Perlu Dijadwalkan Ulang</option>
@@ -35,7 +35,7 @@
       {% endif %}
     </form>
 
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Jadwal Les Pemilik">
       <table class="table-desi">
         <thead>
           <tr>
