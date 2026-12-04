@@ -108,8 +108,8 @@
           <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if ep == 'admin.dashboard' %}active{% endif %}" title="Ringkasan">
             <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Ringkasan</span>
           </a>
-          <a href="{{ url_for('admin.schedules') }}" class="nav-link {% if 'admin.schedules' in ep %}active{% endif %}" title="Jadwal & Sesi">
-            <span class="nav-icon">{{ icon('calendar-check') }}</span><span class="nav-text">Jadwal &amp; Sesi</span>
+          <a href="{{ url_for('admin.schedules') }}" class="nav-link {% if 'admin.schedules' in ep %}active{% endif %}" title="Jadwal">
+            <span class="nav-icon">{{ icon('calendar-check') }}</span><span class="nav-text">Jadwal</span>
           </a>
           <a href="{{ url_for('admin.bills') }}" class="nav-link {% if 'admin.bills' in ep %}active{% endif %}" title="Tagihan">
             <span class="nav-icon">{{ icon('receipt') }}</span><span class="nav-text">Tagihan</span>
@@ -120,16 +120,16 @@
 
           <div class="nav-section-title">Direktori</div>
           <details class="nav-group" {% if is_master_active %}open{% endif %}>
-            <summary class="nav-group-summary" title="Data Master">
-              <span class="nav-group-label"><span class="nav-icon">{{ icon('users') }}</span><span class="nav-text">Data Master</span></span>
+            <summary class="nav-group-summary" title="Data">
+              <span class="nav-group-label"><span class="nav-icon">{{ icon('users') }}</span><span class="nav-text">Data</span></span>
               <span class="nav-group-chevron" aria-hidden="true">▾</span>
             </summary>
             <div class="nav-group-items">
               <a href="{{ url_for('admin.students') }}" class="nav-link {% if 'admin.student' in ep %}active{% endif %}" title="Siswa">
                 <span class="nav-icon">{{ icon('graduation-cap') }}</span><span class="nav-text">Siswa</span>
               </a>
-              <a href="{{ url_for('admin.parents') }}" class="nav-link {% if 'admin.parents' in ep %}active{% endif %}" title="Orang Tua">
-                <span class="nav-icon">{{ icon('family') }}</span><span class="nav-text">Orang Tua</span>
+              <a href="{{ url_for('admin.parents') }}" class="nav-link {% if 'admin.parents' in ep %}active{% endif %}" title="Wali">
+                <span class="nav-icon">{{ icon('family') }}</span><span class="nav-text">Wali</span>
               </a>
               <a href="{{ url_for('admin.mentors') }}" class="nav-link {% if 'admin.mentors' in ep %}active{% endif %}" title="Mentor">
                 <span class="nav-icon">{{ icon('user-check') }}</span><span class="nav-text">Mentor</span>
@@ -155,19 +155,19 @@
 
           <div class="nav-section-title">Keuangan</div>
           <details class="nav-group" {% if is_fin_active %}open{% endif %}>
-            <summary class="nav-group-summary" title="Keuangan & Jadwal">
-              <span class="nav-group-label"><span class="nav-icon">{{ icon('credit-card') }}</span><span class="nav-text">Keuangan &amp; Jadwal</span></span>
+            <summary class="nav-group-summary" title="Keuangan">
+              <span class="nav-group-label"><span class="nav-icon">{{ icon('credit-card') }}</span><span class="nav-text">Keuangan</span></span>
               <span class="nav-group-chevron" aria-hidden="true">▾</span>
             </summary>
             <div class="nav-group-items">
               <a href="{{ url_for('owner.bills') }}" class="nav-link {% if 'owner.bills' in ep %}active{% endif %}" title="Tagihan">
                 <span class="nav-icon">{{ icon('receipt') }}</span><span class="nav-text">Tagihan</span>
               </a>
-              <a href="{{ url_for('owner.honor') }}" class="nav-link {% if 'owner.honor' in ep %}active{% endif %}" title="Honor Tentor">
-                <span class="nav-icon">{{ icon('credit-card') }}</span><span class="nav-text">Honor Tentor</span>
+              <a href="{{ url_for('owner.honor') }}" class="nav-link {% if 'owner.honor' in ep %}active{% endif %}" title="Honor">
+                <span class="nav-icon">{{ icon('credit-card') }}</span><span class="nav-text">Honor</span>
               </a>
-              <a href="{{ url_for('owner.finance_report') }}" class="nav-link {% if 'owner.finance' in ep %}active{% endif %}" title="Laporan Kas">
-                <span class="nav-icon">{{ icon('trending-up') }}</span><span class="nav-text">Laporan Kas</span>
+              <a href="{{ url_for('owner.finance_report') }}" class="nav-link {% if 'owner.finance' in ep %}active{% endif %}" title="Kas">
+                <span class="nav-icon">{{ icon('trending-up') }}</span><span class="nav-text">Kas</span>
               </a>
               <a href="{{ url_for('owner.schedules') }}" class="nav-link {% if ep == 'owner.schedules' %}active{% endif %}" title="Jadwal">
                 <span class="nav-icon">{{ icon('calendar') }}</span><span class="nav-text">Jadwal</span>
@@ -177,8 +177,8 @@
 
           <div class="nav-section-title">Direktori</div>
           <details class="nav-group" {% if is_dir_active %}open{% endif %}>
-            <summary class="nav-group-summary" title="Direktori">
-              <span class="nav-group-label"><span class="nav-icon">{{ icon('users') }}</span><span class="nav-text">Data Master</span></span>
+            <summary class="nav-group-summary" title="Data">
+              <span class="nav-group-label"><span class="nav-icon">{{ icon('users') }}</span><span class="nav-text">Data</span></span>
               <span class="nav-group-chevron" aria-hidden="true">▾</span>
             </summary>
             <div class="nav-group-items">
@@ -188,8 +188,8 @@
               <a href="{{ url_for('owner.mentors') }}" class="nav-link {% if ep == 'owner.mentors' %}active{% endif %}" title="Mentor">
                 <span class="nav-icon">{{ icon('user-check') }}</span><span class="nav-text">Mentor</span>
               </a>
-              <a href="{{ url_for('owner.parents') }}" class="nav-link {% if ep == 'owner.parents' %}active{% endif %}" title="Orang Tua">
-                <span class="nav-icon">{{ icon('family') }}</span><span class="nav-text">Orang Tua</span>
+              <a href="{{ url_for('owner.parents') }}" class="nav-link {% if ep == 'owner.parents' %}active{% endif %}" title="Wali">
+                <span class="nav-icon">{{ icon('family') }}</span><span class="nav-text">Wali</span>
               </a>
               <a href="{{ url_for('owner.admins') }}" class="nav-link {% if ep == 'owner.admins' %}active{% endif %}" title="Admin">
                 <span class="nav-icon">{{ icon('key') }}</span><span class="nav-text">Admin</span>
@@ -244,7 +244,7 @@
         {% set ep = request.endpoint or '' %}
         {% set is_settings_active = ('admin.accounts' in ep) or ('admin.audit_logs' in ep) or ('admin.backups' in ep) %}
         {% set settings_icon = 'key' if 'admin.accounts' in ep else ('history' if 'admin.audit_logs' in ep else ('backup' if 'admin.backups' in ep else 'settings')) %}
-        {% set settings_label = 'Akun' if 'admin.accounts' in ep else ('Audit Log' if 'admin.audit_logs' in ep else ('Backup' if 'admin.backups' in ep else 'Pengaturan')) %}
+        {% set settings_label = 'Akun' if 'admin.accounts' in ep else ('Aktivitas' if 'admin.audit_logs' in ep else ('Cadangan' if 'admin.backups' in ep else 'Pengaturan')) %}
         <div class="sidebar-footer dp-fc-sidebar-footer">
           <details class="dp-sidebar-settings" id="dpSettingsDropup">
             <summary class="nav-link dp-settings-summary {% if is_settings_active %}active{% endif %}" title="{{ settings_label }}">
@@ -256,11 +256,11 @@
               <a href="{{ url_for('admin.accounts') }}" class="nav-link {% if 'admin.accounts' in ep %}active{% endif %}" title="Akun">
                 <span class="nav-icon">{{ icon('key') }}</span><span class="nav-text">Akun</span>
               </a>
-              <a href="{{ url_for('admin.audit_logs') }}" class="nav-link {% if 'admin.audit_logs' in ep %}active{% endif %}" title="Audit Log">
-                <span class="nav-icon">{{ icon('history') }}</span><span class="nav-text">Audit Log</span>
+              <a href="{{ url_for('admin.audit_logs') }}" class="nav-link {% if 'admin.audit_logs' in ep %}active{% endif %}" title="Aktivitas">
+                <span class="nav-icon">{{ icon('history') }}</span><span class="nav-text">Aktivitas</span>
               </a>
-              <a href="{{ url_for('admin.backups') }}" class="nav-link {% if 'admin.backups' in ep %}active{% endif %}" title="Backup">
-                <span class="nav-icon">{{ icon('backup') }}</span><span class="nav-text">Backup</span>
+              <a href="{{ url_for('admin.backups') }}" class="nav-link {% if 'admin.backups' in ep %}active{% endif %}" title="Cadangan">
+                <span class="nav-icon">{{ icon('backup') }}</span><span class="nav-text">Cadangan</span>
               </a>
             </div>
           </details>
