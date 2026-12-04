@@ -10591,3 +10591,19 @@ html.dp-instant-hash body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* V69 Anchor Scroll Offset Below Floating Pill (24px top + 68px pill + 24px breathing room) */
+#pencapaian,
+#program,
+#kontak {
+  scroll-margin-top: 116px !important;
+}
+
+@media (max-width: 1024px) {
+  #pencapaian,
+  #program,
+  #kontak {
+    scroll-margin-top: 84px !important;
+  }
+}
