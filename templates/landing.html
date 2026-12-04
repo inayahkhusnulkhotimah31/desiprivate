@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
   <link rel="prefetch" href="{{ url_for('auth.login') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=36">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=42">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -121,8 +121,12 @@
               Mentor terkurasi datang ke rumah dengan jadwal rapi dan laporan belajar langsung untuk orang tua.
             </p>
             <div class="dp-hero-actions">
-              <a href="#program" class="dp-btn dp-btn-caramel">
-                Lihat Program
+              <a href="#program" class="dp-btn dp-btn-caramel dp-cta-win">
+                <span class="dp-cta-win-text">
+                  <span class="dp-cta-win-default">Lihat Program</span>
+                  <span class="dp-cta-win-hover" aria-hidden="true">Mulai Raih Prestasi!</span>
+                </span>
+                <span class="dp-cta-win-icon" aria-hidden="true">{{ icon('arrow-right') }}</span>
               </a>
               <a href="#kontak" class="dp-btn dp-btn-ghost-light">
                 Kontak

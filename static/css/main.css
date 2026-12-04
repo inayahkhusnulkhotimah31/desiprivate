@@ -8923,3 +8923,129 @@ html.dp-scroll-lock body {
     min-height: 56px;
   }
 }
+
+
+/* Full-Width Floating Pill Header Across Dashboard (Identical to Landing Page) */
+.dp-shell-floating-nav {
+  position: fixed;
+  top: 12px;
+  left: 24px;
+  right: 24px;
+  z-index: 80;
+  min-height: 64px;
+  padding: 0 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--alpha-border, rgba(17, 24, 39, 0.08));
+  box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dp-shell-with-floating-nav {
+  padding-top: 88px;
+}
+
+.dp-shell-with-floating-nav .sidebar {
+  top: 88px !important;
+  height: calc(100vh - 104px) !important;
+  left: 24px !important;
+  border-radius: 16px;
+  border: 1px solid var(--border, #e2e8f0) !important;
+  box-shadow: 0 4px 18px rgba(17, 24, 39, 0.04);
+  padding-top: 10px;
+}
+
+.dp-shell-with-floating-nav .main-wrapper {
+  margin-left: calc(var(--sidebar-width, 260px) + 24px);
+}
+
+.dp-page-head {
+  margin-bottom: 18px;
+}
+
+.dp-page-head h1 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--navy-dark, #083A54);
+  margin: 0 0 4px 0;
+  line-height: 1.2;
+}
+
+/* Primary CTA Win Hover Text + Looping Icon Animation */
+.dp-cta-win {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.dp-cta-win-text {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+}
+
+.dp-cta-win-default,
+.dp-cta-win-hover {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.dp-cta-win-hover {
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.dp-cta-win:hover .dp-cta-win-default,
+.dp-cta-win:focus-visible .dp-cta-win-default {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.dp-cta-win:hover .dp-cta-win-hover,
+.dp-cta-win:focus-visible .dp-cta-win-hover {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dp-cta-win-icon {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.2s ease;
+}
+
+@keyframes dpCtaIconLoop {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+.dp-cta-win:hover .dp-cta-win-icon,
+.dp-cta-win:focus-visible .dp-cta-win-icon {
+  animation: dpCtaIconLoop 0.75s ease-in-out infinite;
+}
+
+@media (max-width: 1024px) {
+  .dp-shell-floating-nav {
+    top: 8px;
+    left: 12px;
+    right: 12px;
+    min-height: 56px;
+    padding: 0 14px;
+  }
+  .dp-shell-with-floating-nav {
+    padding-top: 74px;
+  }
+  .dp-shell-with-floating-nav .sidebar {
+    top: 0 !important;
+    left: 0 !important;
+    height: 100vh !important;
+    border-radius: 0;
+  }
+  .dp-shell-with-floating-nav .main-wrapper {
+    margin-left: 0;
+  }
+}
