@@ -79,10 +79,19 @@
         <a href="#kontak" class="dp-nav-link">Kontak</a>
       </nav>
 
-      <div class="dp-nav-actions">
-        <a href="{{ url_for('auth.login') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn">
-          Masuk
-        </a>
+      <div class="dp-nav-actions" style="display: flex; align-items: center; gap: 10px;">
+        {% if current_user and dashboard_url and role_label %}
+          <a href="{{ dashboard_url }}" class="dp-btn dp-btn-caramel">
+            {{ role_label }}
+          </a>
+          <a href="{{ url_for('auth.logout') }}" class="dp-nav-link" style="font-size: 0.85rem;">
+            Keluar
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn">
+            Masuk
+          </a>
+        {% endif %}
       </div>
     </div>
   </header>

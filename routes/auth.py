@@ -71,12 +71,20 @@ def get_role_dashboard_url(role):
     }
     return url_for(mapping.get(role, "auth.login"))
 
+_ROLE_LABELS = {
+    "admin": "Admin",
+    "owner": "Owner",
+    "mentor": "Mentor",
+    "parent": "Orang Tua",
+}
+
+
 @auth_bp.route("/")
 @auth_bp.route("/landing")
 def index():
-    """Rute utama: arahkan pengguna yang sudah login ke dashboard, atau ke landing page dengan data realtime."""
-    if "user_id" in session:
-        return redirect(get_role_dashboard_url(session.get("role")))
+    role = session.get("role") if "user_id" in session else None
+    dashboard_url = get_role_dashboard_url(role) if role else None
+    role_label = _ROLE_LABELS.get(role) if role else None
 
     try:
         st_count_row = query_db("SELECT COUNT(*) as c FROM students WHERE status = 'aktif'", one=True)
@@ -101,14 +109,15 @@ def index():
         mentor_count=m_count,
         program_count=p_count,
         satisfaction_rate=satisfaction_rate,
-        programs=real_programs
+        programs=real_programs,
+        dashboard_url=dashboard_url,
+        role_label=role_label,
     )
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
-    """Halaman login profesional DESI PRIVAT."""
     if "user_id" in session:
-        return redirect(get_role_dashboard_url(session.get("role")))
+        return redirect(url_for("auth.index"))
 
     if request.method == "POST":
         # Validasi CSRF
@@ -173,7 +182,7 @@ def login():
         next_url = request.args.get("next")
         if next_url and next_url.startswith("/") and not next_url.startswith("//") and "\\" not in next_url:
             return redirect(next_url)
-        return redirect(get_role_dashboard_url(user["role"]))
+        return redirect(url_for("auth.index"))
 
     return render_template("login.html")
 

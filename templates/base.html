@@ -47,7 +47,7 @@
     <!-- SIDEBAR NAVIGASI (DESKTOP & DRAWER MOBILE) -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <a href="/" class="dp-brand-home-link" data-logout-url="{{ url_for('auth.logout') }}" aria-label="Kembali ke Beranda DESI PRIVAT" title="Kembali ke Beranda">
+        <a href="/" class="dp-brand-home-link" aria-label="Kembali ke Beranda DESI PRIVAT" title="Kembali ke Beranda">
           <img src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}" class="dp-brand-logo-photo" width="38" height="38" draggable="false" decoding="async" alt="Logo DESI PRIVAT">
           <div style="min-width: 0;">
             <div class="sidebar-brand-title"><span class="brand-desi" style="color: var(--blue-primary);">DESI</span> <span class="brand-privat" style="color: var(--caramel);">PRIVAT</span></div>
@@ -234,7 +234,7 @@
       <header class="top-navbar dp-fc-topbar">
         <div class="top-navbar-left">
           <!-- BRAND LOGO UNTUK MOBILE TOPBAR (KLIK KEMBALI KE HOME) -->
-          <a href="/" class="mobile-brand-center dp-brand-home-link" data-logout-url="{{ url_for('auth.logout') }}" style="display: none;" aria-label="Kembali ke Beranda DESI PRIVAT" title="Kembali ke Beranda">
+          <a href="/" class="mobile-brand-center dp-brand-home-link" style="display: none;" aria-label="Kembali ke Beranda DESI PRIVAT" title="Kembali ke Beranda">
             <img src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}" class="dp-brand-logo-photo dp-brand-logo-photo--sm" width="30" height="30" draggable="false" decoding="async" alt="Logo DESI PRIVAT">
             <span style="font-size: 15px; font-weight: 800;"><span style="color: #0093D6;">DESI</span> <span style="color: #A66B37;">PRIVAT</span></span>
           </a>
