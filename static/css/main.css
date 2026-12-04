@@ -10751,3 +10751,35 @@ html.dp-instant-hash body {
   justify-content: center !important;
   box-sizing: border-box !important;
 }
+
+
+/* V74 Collapsed Sidebar Visual Indicators for Open Data Master (Folder Root) & Pengaturan */
+@media (min-width: 1025px) {
+  html.dp-sidebar-collapsed .nav-group[open] > .nav-group-summary,
+  html.dp-sidebar-collapsed .nav-group:has(.nav-link.active) > .nav-group-summary {
+    background: rgba(0, 147, 214, 0.12) !important;
+    color: #0093D6 !important;
+    border: 1px solid rgba(0, 147, 214, 0.25);
+  }
+
+  html.dp-sidebar-collapsed .nav-group[open] > .nav-group-items {
+    width: 46px;
+    margin: 4px auto 0 !important;
+    padding: 4px 0 !important;
+    background: rgba(8, 58, 84, 0.035);
+    border-radius: 10px;
+    border-left: 2px solid rgba(0, 147, 214, 0.35) !important;
+  }
+
+  html.dp-sidebar-collapsed .nav-group[open] > .nav-group-items .nav-link {
+    width: 38px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+
+  html.dp-sidebar-collapsed .dp-sidebar-settings[open] > .dp-settings-summary {
+    background: rgba(0, 147, 214, 0.12) !important;
+    color: #0093D6 !important;
+    border: 1px solid rgba(0, 147, 214, 0.28);
+  }
+}
