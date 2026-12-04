@@ -10688,3 +10688,47 @@ html.dp-instant-hash body {
   border-color: #fecaca;
   color: #dc2626;
 }
+
+
+/* V72 Minimal Inline Table Search & Filter Bar (No Nested Box, Crisp 34px Controls) */
+.dp-shell-with-floating-nav .filter-bar {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 0 12px 0 !important;
+  gap: 8px !important;
+  align-items: center;
+}
+
+.dp-shell-with-floating-nav .filter-bar .form-control,
+.dp-shell-with-floating-nav .filter-bar .form-select {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 0.82rem !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+  box-shadow: none !important;
+}
+
+.dp-shell-with-floating-nav .filter-bar .form-select {
+  padding-right: 28px !important;
+  width: auto !important;
+  min-width: 132px;
+}
+
+.dp-shell-with-floating-nav .filter-bar .form-control:focus,
+.dp-shell-with-floating-nav .filter-bar .form-select:focus {
+  background-color: #ffffff !important;
+  border-color: #0093D6 !important;
+}
+
+.dp-shell-with-floating-nav .filter-bar .btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  font-size: 0.82rem !important;
+  border-radius: 8px !important;
+}
