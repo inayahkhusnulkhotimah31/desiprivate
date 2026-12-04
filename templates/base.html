@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=40">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=41">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -280,24 +280,6 @@
               <span class="dp-cmd-placeholder">Cari...</span>
               <kbd class="dp-cmd-kbd">⌘K</kbd>
             </button>
-          {% endif %}
-
-          {% if current_user %}
-            {% if current_user.role == 'admin' %}
-              <a href="{{ url_for('admin.notifications_center') }}" class="notif-bell-btn dp-fc-bell" title="Pusat Notifikasi" aria-label="Pusat Notifikasi">
-                {{ icon('bell') }}
-                {% if unread_count and unread_count > 0 %}
-                  <span class="notif-dot"></span>
-                {% endif %}
-              </a>
-            {% else %}
-              <span class="notif-bell-btn dp-fc-bell" title="Notifikasi Sistem" aria-label="Notifikasi Sistem" style="cursor: pointer;">
-                {{ icon('bell') }}
-                {% if unread_count and unread_count > 0 %}
-                  <span class="notif-dot"></span>
-                {% endif %}
-              </span>
-            {% endif %}
           {% endif %}
         </div>
       </header>

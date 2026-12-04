@@ -16,25 +16,24 @@
     <!-- 1. PRIORITAS UTAMA: RINGKASAN OPERASIONAL -->
     <section class="dp-an-sheet">
       <div class="dp-an-tiles">
-        <a href="#actionAttentionSection" class="dp-an-tile stat-card stat-card-link" title="Buka Jadwal Memerlukan Perhatian">
+        <div class="dp-an-tile stat-card">
           <div class="dp-an-tile-lbl">1. Perlu Perhatian</div>
           <div class="dp-an-tile-val dp-tabular">{{ attn_cnt }}</div>
           <div class="dp-an-tile-sub">{{ overdue_cnt }} mentor belum merespons</div>
-        </a>
+        </div>
 
-        <a href="{{ url_for('admin.schedules', day=today_dow) }}" class="dp-an-tile stat-card stat-card-link" title="Buka Sesi Hari Ini">
+        <div class="dp-an-tile stat-card">
           <div class="dp-an-tile-lbl">2. Sesi Hari Ini</div>
           <div class="dp-an-tile-val dp-tabular">{{ summary.today_schedules }}</div>
           <div class="dp-an-tile-sub">{{ summary.monthly_sessions }} sesi bulan ini</div>
-        </a>
+        </div>
 
-        <a href="{{ url_for('admin.students') }}" class="dp-an-tile stat-card stat-card-link" title="Buka Data Siswa &amp; Mentor">
+        <div class="dp-an-tile stat-card">
           <div class="dp-an-tile-lbl">3. Siswa &amp; Mentor Aktif</div>
           <div class="dp-an-tile-val dp-tabular">{{ summary.active_students }} <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-muted);">/ {{ summary.active_mentors }}</span></div>
           <div class="dp-an-tile-sub">Siswa terdaftar / pengajar</div>
-        </a>
+        </div>
       </div>
-      <a href="{{ url_for('admin.programs') }}" class="stat-card stat-card-link" style="display:none;" aria-hidden="true" title="Buka Program Les">Program Les</a>
     </section>
 
     <!-- 2. TINDAKAN SEGERA (HANYA TAB AKSI PRIORITAS) -->
@@ -48,7 +47,6 @@
             Belum Merespons ({{ overdue_cnt }})
           </button>
         </div>
-        <a href="{{ url_for('admin.schedules') }}" class="dp-an-meta-link">Semua Jadwal</a>
       </div>
 
       <div class="card-body" style="padding: 0;">
@@ -93,7 +91,7 @@
                         <button type="submit" class="btn btn-primary btn-sm">Setujui</button>
                       </form>
                     {% else %}
-                      <a href="{{ url_for('admin.schedules') }}" class="btn btn-secondary btn-sm">Buka</a>
+                      <span class="dp-an-meta-text">—</span>
                     {% endif %}
                   </td>
                 </tr>
@@ -164,9 +162,7 @@
             <div class="dp-an-eyebrow">Total Sesi Terabsen</div>
             <div class="dp-an-kpi-big">
               <span class="dp-an-kpi-num dp-tabular">{{ summary.completed_sessions }}</span>
-              <span class="dp-an-meta-text">
-                <a href="{{ url_for('admin.schedules', status='disetujui') }}" class="dp-an-meta-link">{{ summary.monthly_sessions }} sesi bulan ini</a>
-              </span>
+              <span class="dp-an-meta-text">{{ summary.monthly_sessions }} sesi bulan ini</span>
             </div>
           </div>
         </div>
@@ -284,7 +280,6 @@
             <div>
               <div class="dp-sublist-head">
                 <span>Log Aktivitas</span>
-                <a href="{{ url_for('admin.audit_logs') }}" class="dp-an-meta-link">Semua Log</a>
               </div>
               <div class="dp-sublist-stack">
                 {% for a in recent_audits %}
@@ -303,7 +298,6 @@
             <div>
               <div class="dp-sublist-head">
                 <span>Notifikasi Sistem</span>
-                <a href="{{ url_for('admin.notifications_center') }}" class="dp-an-meta-link">Semua</a>
               </div>
               <div class="dp-sublist-stack">
                 {% for n in recent_notifs %}
@@ -359,9 +353,6 @@
                   <span>{{ ts.start_time }} WIB</span>
                   <span>90 Menit</span>
                 </div>
-                <div class="dp-flight-foot">
-                  <a href="{{ url_for('admin.schedules', day=today_dow) }}" class="dp-flight-cta">Detail</a>
-                </div>
               </div>
             {% endfor %}
           {% else %}
@@ -375,8 +366,6 @@
       {% if today_schedules and today_schedules|length > 3 %}
         <div class="dp-agenda-scroll-hint">Gulir untuk melihat {{ today_schedules|length }} agenda hari ini</div>
       {% endif %}
-
-      <a href="{{ url_for('admin.schedules') }}" class="dp-flight-cta" style="margin-top: 14px; width: 100%; background: #0093D6;">+ Jadwal</a>
     </div>
   </aside>
 </div>

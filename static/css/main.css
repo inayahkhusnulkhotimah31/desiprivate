@@ -8861,3 +8861,65 @@ html.dp-scroll-lock body {
   background: rgba(220, 38, 38, 0.1);
   color: #dc2626;
 }
+
+
+/* Floating Pill Topbar on Dashboard Matching Landing Page */
+.top-navbar.dp-fc-topbar {
+  position: sticky;
+  top: 12px;
+  z-index: 60;
+  margin: 12px 24px 0;
+  padding: 0 20px;
+  min-height: 64px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--alpha-border, rgba(17, 24, 39, 0.08));
+  box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
+}
+
+.dp-dash-pill-nav {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  gap: 24px;
+  padding: 0;
+}
+
+.dp-dash-pill-link {
+  padding: 8px 2px;
+  border-radius: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-body, #334155);
+  position: relative;
+}
+
+.dp-dash-pill-link:hover {
+  background: transparent;
+  color: var(--blue-primary, #0093D6);
+}
+
+.dp-dash-pill-link.is-active {
+  background: transparent;
+  color: var(--blue-primary, #0093D6);
+}
+
+.dp-dash-pill-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--blue-primary, #0093D6);
+}
+
+@media (max-width: 768px) {
+  .top-navbar.dp-fc-topbar {
+    top: 8px;
+    margin: 8px 12px 0;
+    padding: 0 14px;
+    min-height: 56px;
+  }
+}
