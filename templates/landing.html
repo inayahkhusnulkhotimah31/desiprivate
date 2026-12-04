@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
   <link rel="prefetch" href="{{ url_for('auth.login') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=76">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=77">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -26,6 +26,23 @@
   <script>
     (function () {
       try {
+        var rawRestoreScroll = sessionStorage.getItem("dp_restore_scroll");
+        if (rawRestoreScroll !== null) {
+          sessionStorage.removeItem("dp_restore_scroll");
+          var restoreY = Number(rawRestoreScroll);
+          if (!isNaN(restoreY) && restoreY > 0) {
+            if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+            document.documentElement.classList.add("dp-instant-hash");
+            var applyRestoreScroll = function () { window.scrollTo(0, restoreY); };
+            document.addEventListener("DOMContentLoaded", applyRestoreScroll);
+            window.addEventListener("load", function () {
+              applyRestoreScroll();
+              window.setTimeout(function () {
+                document.documentElement.classList.remove("dp-instant-hash");
+              }, 120);
+            });
+          }
+        }
         var isMobile = window.matchMedia && (window.matchMedia("(max-width: 1024px)").matches || window.matchMedia("(hover: none) and (pointer: coarse)").matches);
         if (isMobile) {
           sessionStorage.removeItem("dp_gate_open");
@@ -306,6 +323,15 @@
               </div>
             </div>
           </article>
+
+          {% if current_user and current_user.role in ('admin', 'owner') %}
+          <button type="button" class="dp-sophie-card dp-achievement-add-card" id="dpAddAchievementCard" aria-label="Tambah Pencapaian Siswa">
+            <span class="dp-achievement-add-inner">
+              <span class="dp-achievement-add-plus" aria-hidden="true">+</span>
+              <span class="dp-achievement-add-label">Pencapaian</span>
+            </span>
+          </button>
+          {% endif %}
         </div>
       </div>
     </section>
@@ -436,6 +462,52 @@
     </div>
   </div>
 
+  {% if current_user and current_user.role in ('admin', 'owner') %}
+  <div class="modal-overlay" id="dpAddAchievementModal" role="dialog" aria-modal="true" aria-labelledby="dpAddAchTitle">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header">
+        <div class="modal-title" id="dpAddAchTitle">Tambah Pencapaian</div>
+        <button type="button" class="modal-close-btn" onclick="closeModal('dpAddAchievementModal')" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="dpAddAchievementForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="dpAchName">Nama Siswa / Judul</label>
+            <input type="text" id="dpAchName" class="form-control" placeholder="Contoh: Muhammad Izhar Ismed" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dpAchDesc">Deskripsi Singkat</label>
+            <textarea id="dpAchDesc" class="form-control" rows="2" placeholder="Contoh: Juara 1 Olimpiade Matematika Tingkat Kota Makassar." required></textarea>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 110px; gap: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="dpAchBadge">Kategori / Medali</label>
+              <input type="text" id="dpAchBadge" class="form-control" placeholder="Gold Medal" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dpAchYear">Tahun</label>
+              <input type="text" id="dpAchYear" class="form-control" value="2026" maxlength="10" required>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="dpAchPhoto">Foto Poster (opsional)</label>
+            <input type="file" id="dpAchPhoto" class="form-control" accept="image/*">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('dpAddAchievementModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
   <!-- FLOATING BACK TO TOP (ICON ONLY, PERFECTLY CENTERED) -->
   <div class="dp-float-bar" id="dpFloatBar" role="region" aria-label="Kembali ke atas">
     <button type="button" class="dp-float-icon-btn" id="dpFloatTopBtn" aria-label="Kembali ke atas" title="Kembali ke atas">
@@ -456,14 +528,153 @@
         });
       }
       const logoutBtn = document.getElementById("dpLandingLogoutBtn");
-      if (logoutBtn && roleLink) {
+      if (logoutBtn) {
         logoutBtn.addEventListener("click", function (e) {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          try { sessionStorage.setItem("dp_restore_scroll", String(Math.round(window.scrollY || 0))); } catch (_) {}
+          if (!roleLink) return;
           if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           e.preventDefault();
           const target = logoutBtn.getAttribute("href");
           roleLink.classList.add("is-fading-out");
           window.setTimeout(function () { window.location.href = target; }, 280);
+        });
+      }
+
+      const STORAGE_KEY = "dp_custom_achievements";
+      const grid = document.querySelector(".dp-achievement-grid");
+      const addCard = document.getElementById("dpAddAchievementCard");
+      const canManage = Boolean(addCard);
+      const fallbackImg = "{{ url_for('static', filename='images/client/pencapaian_01.webp') }}";
+
+      function loadItems() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) { return []; }
+      }
+
+      function saveItems(items) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
+      }
+
+      function openPoster(src, title) {
+        const imgEl = document.getElementById("dpPosterModalImg");
+        const ttlEl = document.getElementById("dpPosterModalTitle");
+        if (imgEl) imgEl.src = src || fallbackImg;
+        if (ttlEl) ttlEl.textContent = title || "Pencapaian Siswa";
+        if (typeof window.openModal === "function") window.openModal("dpPosterModal");
+      }
+
+      function buildCard(item) {
+        const art = document.createElement("article");
+        art.className = "dp-sophie-card dp-custom-ach-card";
+        art.setAttribute("role", "button");
+        art.setAttribute("tabindex", "0");
+        art.setAttribute("data-ach-id", item.id);
+        const imgSrc = item.img || fallbackImg;
+        art.innerHTML =
+          '<div class="dp-sophie-inner">' +
+            '<img class="dp-sophie-img" width="640" height="800" loading="lazy" decoding="async">' +
+            '<div class="dp-sophie-frost">' +
+              '<div class="dp-sophie-name-row">' +
+                '<h3 class="dp-sophie-name"></h3>' +
+                '<span class="dp-verified-badge" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#16A34A"/><path d="M8.5 12.4l2.3 2.3 4.8-5.1" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+              '</div>' +
+              '<p class="dp-sophie-desc"></p>' +
+              '<div class="dp-sophie-foot"><div class="dp-sophie-stats"><span class="dp-sophie-stat dp-ach-b"></span><span class="dp-sophie-stat dp-ach-y"></span></div></div>' +
+            '</div>' +
+          '</div>';
+        const img = art.querySelector(".dp-sophie-img");
+        img.src = imgSrc;
+        img.alt = item.name || "Pencapaian Siswa";
+        art.querySelector(".dp-sophie-name").textContent = item.name || "";
+        art.querySelector(".dp-sophie-desc").textContent = item.desc || "";
+        art.querySelector(".dp-ach-b").textContent = item.badge || "Prestasi";
+        art.querySelector(".dp-ach-y").textContent = item.year || "2026";
+
+        if (canManage) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "dp-custom-ach-del";
+          delBtn.setAttribute("aria-label", "Hapus pencapaian");
+          delBtn.title = "Hapus pencapaian";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            const next = loadItems().filter(function (x) { return x.id !== item.id; });
+            saveItems(next);
+            art.remove();
+          });
+          art.querySelector(".dp-sophie-inner").appendChild(delBtn);
+        }
+
+        const triggerOpen = function () { openPoster(imgSrc, item.name); };
+        art.addEventListener("click", triggerOpen);
+        art.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); triggerOpen(); }
+        });
+        return art;
+      }
+
+      if (grid) {
+        loadItems().forEach(function (item) {
+          const card = buildCard(item);
+          if (addCard) grid.insertBefore(card, addCard);
+          else grid.appendChild(card);
+        });
+      }
+
+      if (addCard) {
+        addCard.addEventListener("click", function () {
+          if (typeof window.openModal === "function") window.openModal("dpAddAchievementModal");
+        });
+      }
+
+      const achForm = document.getElementById("dpAddAchievementForm");
+      if (achForm && grid && addCard) {
+        function readCompressedImage(file, cb) {
+          if (!file) { cb(fallbackImg); return; }
+          const reader = new FileReader();
+          reader.onload = function () {
+            const img = new Image();
+            img.onload = function () {
+              const maxW = 720;
+              const scale = img.width > maxW ? (maxW / img.width) : 1;
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              cb(canvas.toDataURL("image/jpeg", 0.78));
+            };
+            img.onerror = function () { cb(fallbackImg); };
+            img.src = reader.result;
+          };
+          reader.onerror = function () { cb(fallbackImg); };
+          reader.readAsDataURL(file);
+        }
+
+        achForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const name = (document.getElementById("dpAchName").value || "").trim();
+          const desc = (document.getElementById("dpAchDesc").value || "").trim();
+          const badge = (document.getElementById("dpAchBadge").value || "").trim() || "Prestasi";
+          const year = (document.getElementById("dpAchYear").value || "").trim() || "2026";
+          const fileInput = document.getElementById("dpAchPhoto");
+          const file = fileInput && fileInput.files && fileInput.files[0];
+          if (!name || !desc) return;
+          readCompressedImage(file, function (imgData) {
+            const item = { id: "ach_" + Date.now(), name: name, desc: desc, badge: badge, year: year, img: imgData };
+            const items = loadItems();
+            items.push(item);
+            saveItems(items);
+            grid.insertBefore(buildCard(item), addCard);
+            achForm.reset();
+            const yearEl = document.getElementById("dpAchYear");
+            if (yearEl) yearEl.value = "2026";
+            if (typeof window.closeModal === "function") window.closeModal("dpAddAchievementModal");
+          });
         });
       }
     })();

@@ -10816,3 +10816,85 @@ html.dp-instant-hash body {
   padding-right: 0 !important;
   pointer-events: none;
 }
+
+
+/* V77 Align Brand Icon & Masuk/Kembali/Keluar Exactly Across Landing, Login, and Dashboard */
+@media (min-width: 1025px) {
+  .dp-nav-bar.dp-nav-hero,
+  .dp-nav-bar.dp-nav-hero.is-scrolled,
+  .dp-shell-floating-nav {
+    padding: 0 32px !important;
+  }
+
+  .dp-login-home-btn {
+    top: 38px !important;
+    right: 56px !important;
+  }
+
+  .dp-login-photo {
+    padding: 39px 56px 48px !important;
+  }
+}
+
+/* V77 + Pencapaian Add Card on Landing (Admin / Owner) */
+.dp-achievement-add-card {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.5px dashed #CBD5E1 !important;
+  background: #F8FAFC !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  padding: 20px;
+  color: #0093D6;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 180ms ease;
+}
+
+.dp-achievement-add-card:hover,
+.dp-achievement-add-card:focus-visible {
+  border-color: #0093D6 !important;
+  background: #F0F9FF !important;
+  color: #083A54;
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.dp-achievement-add-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.dp-achievement-add-plus {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.dp-custom-ach-del {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(8, 58, 84, 0.72);
+  color: #FFFFFF;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dp-custom-ach-del:hover {
+  background: #DC2626;
+}
