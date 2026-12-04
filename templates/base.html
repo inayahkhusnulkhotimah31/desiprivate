@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=50">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=51">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -249,10 +249,9 @@
 
       <div class="sidebar-footer dp-fc-sidebar-footer">
         {% if current_user %}
-          <button type="button" class="dp-cmd-trigger dp-cmd-trigger--sidebar" id="dpCmdTrigger" aria-label="Cari dan Aksi Cepat (Command+K)" title="Cari &amp; Aksi Cepat (⌘K)">
+          <button type="button" class="dp-cmd-trigger dp-cmd-trigger--sidebar" id="dpCmdTrigger" aria-label="Cari dan Aksi Cepat" title="Cari &amp; Aksi Cepat">
             <span class="search-icon">{{ icon('search') }}</span>
             <span class="dp-cmd-placeholder">Cari...</span>
-            <kbd class="dp-cmd-kbd">⌘K</kbd>
           </button>
         {% endif %}
       </div>

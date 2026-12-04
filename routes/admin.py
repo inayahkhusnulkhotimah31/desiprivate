@@ -21,6 +21,10 @@ from flask import (
     url_for, session, flash, jsonify, Response, current_app
 )
 from werkzeug.security import generate_password_hash
+
+
+def _title_name(value):
+    return " ".join(w if "." in w else w.capitalize() for w in str(value or "").strip().split())
 from routes.auth import login_required, role_required, validate_csrf
 from services.database_service import query_db, execute_db, get_db
 from services.audit_service import log_audit, get_audit_logs
@@ -210,7 +214,7 @@ def create_student():
     parent_id = request.form.get("parent_id")
     new_parent_name = request.form.get("new_parent_name", "").strip()
     new_parent_phone = request.form.get("new_parent_phone", "").strip()
-    full_name = request.form.get("full_name", "").strip()
+    full_name = _title_name(request.form.get("full_name", ""))
     school = request.form.get("school", "").strip()
     grade = request.form.get("grade", "").strip()
     birth_date = request.form.get("birth_date", "").strip()
@@ -472,7 +476,7 @@ def edit_student(student_id):
         return redirect(url_for("admin.students"))
 
     parent_id = request.form.get("parent_id")
-    full_name = request.form.get("full_name", "").strip()
+    full_name = _title_name(request.form.get("full_name", ""))
     school = request.form.get("school", "").strip()
     grade = request.form.get("grade", "").strip()
     birth_date = request.form.get("birth_date", "").strip()
@@ -1046,7 +1050,7 @@ def parents():
 @admin_bp.route("/parents/create", methods=["POST"])
 def create_parent():
     validate_csrf()
-    full_name = request.form.get("full_name", "").strip()
+    full_name = _title_name(request.form.get("full_name", ""))
     phone = request.form.get("phone", "").strip()
     email = request.form.get("email", "").strip()
     address = request.form.get("address", "").strip()
@@ -1118,7 +1122,7 @@ def create_parent_account(parent_id):
 @admin_bp.route("/parents/<int:parent_id>/edit", methods=["POST"])
 def edit_parent(parent_id):
     validate_csrf()
-    full_name = request.form.get("full_name", "").strip()
+    full_name = _title_name(request.form.get("full_name", ""))
     phone = request.form.get("phone", "").strip()
     email = request.form.get("email", "").strip()
     address = request.form.get("address", "").strip()
@@ -1230,7 +1234,7 @@ def mentors():
 @admin_bp.route("/mentors/create", methods=["POST"])
 def create_mentor():
     validate_csrf()
-    full_name = request.form.get("full_name", "").strip()
+    full_name = _title_name(request.form.get("full_name", ""))
     phone = request.form.get("phone", "").strip()
     email = request.form.get("email", "").strip()
     address = request.form.get("address", "").strip()
@@ -1278,7 +1282,7 @@ def create_mentor():
 @admin_bp.route("/mentors/<int:mentor_id>/edit", methods=["POST"])
 def edit_mentor(mentor_id):
     validate_csrf()
-    full_name = request.form.get("full_name", "").strip()
+    full_name = _title_name(request.form.get("full_name", ""))
     phone = request.form.get("phone", "").strip()
     email = request.form.get("email", "").strip()
     address = request.form.get("address", "").strip()
@@ -1556,7 +1560,7 @@ def create_account():
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "").strip()
     role = request.form.get("role", "").strip()
-    full_name = request.form.get("full_name", "").strip()
+    full_name = _title_name(request.form.get("full_name", ""))
     email = request.form.get("email", "").strip()
     phone = request.form.get("phone", "").strip()
 

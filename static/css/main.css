@@ -9567,3 +9567,12 @@ html.dp-instant-hash body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Title Case Display for Person Names */
+.dp-flight-title,
+.dp-flight-sub,
+.dp-sublist-top strong,
+.table-desi td strong {
+  text-transform: capitalize;
+}
