@@ -9639,3 +9639,41 @@ html.dp-instant-hash body {
   animation: none;
   mix-blend-mode: normal;
 }
+
+
+/* Strong Unreadable Top Blur Shield Behind & Above Floating Pill */
+.dp-shell-with-floating-nav::before {
+  height: 96px !important;
+  z-index: 75 !important;
+  background: linear-gradient(
+    180deg,
+    rgba(247, 247, 245, 0.94) 0%,
+    rgba(247, 247, 245, 0.78) 68%,
+    rgba(247, 247, 245, 0) 100%
+  ) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%) !important;
+}
+
+.dp-landing-body:has(.dp-nav-bar.is-scrolled)::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 96px;
+  z-index: 75;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.78) 68%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}
