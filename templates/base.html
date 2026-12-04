@@ -90,8 +90,8 @@
           {% set is_master_active = ('admin.student' in ep) or ('admin.parents' in ep) or ('admin.mentors' in ep) or ('admin.programs' in ep) %}
 
           <div class="nav-section-title">Utama</div>
-          <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if ep == 'admin.dashboard' %}active{% endif %}" title="Overview">
-            <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Overview</span>
+          <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if ep == 'admin.dashboard' %}active{% endif %}" title="Ringkasan">
+            <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Ringkasan</span>
           </a>
           <a href="{{ url_for('admin.schedules') }}" class="nav-link {% if 'admin.schedules' in ep %}active{% endif %}" title="Jadwal & Sesi">
             <span class="nav-icon">{{ icon('calendar-check') }}</span><span class="nav-text">Jadwal &amp; Sesi</span>
@@ -131,8 +131,8 @@
           {% set is_dir_active = ep in ('owner.students', 'owner.mentors', 'owner.parents', 'owner.admins') %}
 
           <div class="nav-section-title">Utama</div>
-          <a href="{{ url_for('owner.dashboard') }}" class="nav-link {% if ep == 'owner.dashboard' %}active{% endif %}" title="Overview">
-            <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Overview</span>
+          <a href="{{ url_for('owner.dashboard') }}" class="nav-link {% if ep == 'owner.dashboard' %}active{% endif %}" title="Ringkasan">
+            <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Ringkasan</span>
           </a>
           <a href="{{ url_for('owner.attendance') }}" class="nav-link {% if 'owner.attendance' in ep %}active{% endif %}" title="Absensi">
             <span class="nav-icon">{{ icon('calendar-check') }}</span><span class="nav-text">Absensi</span>
@@ -184,8 +184,8 @@
 
         {% elif current_user.role == 'mentor' %}
           <div class="nav-section-title">Mengajar</div>
-          <a href="{{ url_for('mentor.dashboard') }}" class="nav-link {% if request.endpoint == 'mentor.dashboard' %}active{% endif %}" title="Overview">
-            <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Overview</span>
+          <a href="{{ url_for('mentor.dashboard') }}" class="nav-link {% if request.endpoint == 'mentor.dashboard' %}active{% endif %}" title="Ringkasan">
+            <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Ringkasan</span>
           </a>
           <a href="{{ url_for('mentor.schedules') }}" class="nav-link {% if request.endpoint == 'mentor.schedules' %}active{% endif %}" title="Jadwal">
             <span class="nav-icon">{{ icon('calendar-check') }}</span><span class="nav-text">Jadwal</span>
@@ -207,8 +207,8 @@
 
         {% elif current_user.role == 'parent' %}
           <div class="nav-section-title">Ananda</div>
-          <a href="{{ url_for('parent.dashboard') }}" class="nav-link {% if request.endpoint == 'parent.dashboard' %}active{% endif %}" title="Overview">
-            <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Overview</span>
+          <a href="{{ url_for('parent.dashboard') }}" class="nav-link {% if request.endpoint == 'parent.dashboard' %}active{% endif %}" title="Ringkasan">
+            <span class="nav-icon">{{ icon('dashboard') }}</span><span class="nav-text">Ringkasan</span>
           </a>
           <a href="{{ url_for('parent.schedules') }}" class="nav-link {% if request.endpoint == 'parent.schedules' %}active{% endif %}" title="Jadwal">
             <span class="nav-icon">{{ icon('calendar-check') }}</span><span class="nav-text">Jadwal</span>
@@ -230,9 +230,9 @@
         {% set is_settings_active = ('admin.accounts' in ep) or ('admin.notifications' in ep) or ('admin.audit_logs' in ep) or ('admin.backups' in ep) %}
         <div class="sidebar-footer dp-fc-sidebar-footer">
           <details class="dp-sidebar-settings" {% if is_settings_active %}open{% endif %}>
-            <summary class="nav-link dp-settings-summary {% if is_settings_active %}active{% endif %}" title="Settings">
+            <summary class="nav-link dp-settings-summary {% if is_settings_active %}active{% endif %}" title="Pengaturan">
               <span class="nav-icon">{{ icon('settings') }}</span>
-              <span class="nav-text">Settings</span>
+              <span class="nav-text">Pengaturan</span>
               <span class="nav-group-chevron" aria-hidden="true">▴</span>
             </summary>
             <div class="dp-settings-menu">
@@ -253,8 +253,8 @@
         </div>
       {% elif current_user and current_user.role == 'owner' %}
         <div class="sidebar-footer dp-fc-sidebar-footer">
-          <a href="{{ url_for('owner.audit_logs') }}" class="nav-link {% if request.endpoint == 'owner.audit_logs' %}active{% endif %}" title="Settings & Audit">
-            <span class="nav-icon">{{ icon('settings') }}</span><span class="nav-text">Settings</span>
+          <a href="{{ url_for('owner.audit_logs') }}" class="nav-link {% if request.endpoint == 'owner.audit_logs' %}active{% endif %}" title="Pengaturan & Audit">
+            <span class="nav-icon">{{ icon('settings') }}</span><span class="nav-text">Pengaturan</span>
           </a>
         </div>
       {% endif %}
