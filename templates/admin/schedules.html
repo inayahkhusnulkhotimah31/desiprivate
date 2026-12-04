@@ -7,15 +7,20 @@
 <!-- ======================================================= -->
 <!-- 1. KARTU JADWAL RUTIN MINGGUAN SISWA (JADWAL UTAMA) -->
 <!-- ======================================================= -->
-<div class="card" style="margin-bottom: 24px;">
+<div class="card" id="routineCard" style="margin-bottom: 24px;">
   <div class="card-header">
     <div class="card-title">
       <span class="card-icon">{{ icon('calendar-check') }}</span> Jadwal Les Rutin Mingguan
     </div>
-    <div class="dp-selection-bar" id="routineSelectionBar" hidden>
-      <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('replace')" title="Ganti sementara">{{ icon('user-check') }} Ganti</button>
-      <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('edit')" title="Edit jadwal">{{ icon('edit') }} Edit</button>
-      <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedRoutineAction('delete')" title="Hapus slot">{{ icon('trash') }} Hapus</button>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div class="dp-selection-bar" id="routineSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('replace')" title="Ganti sementara">{{ icon('user-check') }} Ganti</button>
+        <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('edit')" title="Edit jadwal">{{ icon('edit') }} Edit</button>
+        <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedRoutineAction('delete')" title="Hapus slot">{{ icon('trash') }} Hapus</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleRoutineEdit" onclick="toggleRoutineEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
     </div>
   </div>
   <div class="card-body">
@@ -48,6 +53,7 @@
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>Jadwal</th>
             <th>Siswa</th>
             <th>Program</th>
@@ -73,6 +79,9 @@
             data-subject="{{ rs.subject_info|default('', true)|escape }}"
             data-notes="{{ rs.notes|default('', true)|escape }}"
           >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedRoutine" class="dp-row-radio" aria-label="Pilih jadwal {{ rs.student_name }}" onclick="event.stopPropagation(); selectRoutineRow(this.closest('tr'));">
+            </td>
             <td style="white-space: nowrap;">
               <div style="font-weight: 700; color: var(--navy-dark);">{{ rs.day_name }}</div>
               <div style="font-size: 12px; color: var(--text-muted);">{{ rs.start_time }}–{{ rs.end_time }}</div>
@@ -1090,24 +1099,46 @@
   }
 
   let selectedRoutineRow = null;
+  let routineEditMode = false;
+
+  function toggleRoutineEditMode() {
+    const card = document.getElementById("routineCard");
+    const bar = document.getElementById("routineSelectionBar");
+    const btn = document.getElementById("btnToggleRoutineEdit");
+    routineEditMode = !routineEditMode;
+    if (card) card.classList.toggle("is-edit-mode", routineEditMode);
+    if (bar) bar.hidden = !routineEditMode;
+    if (btn) btn.innerHTML = routineEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+    if (routineEditMode) {
+      const firstRow = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (firstRow && !selectedRoutineRow) selectRoutineRow(firstRow);
+    } else if (selectedRoutineRow) {
+      selectedRoutineRow.classList.remove("is-selected");
+      const r = selectedRoutineRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedRoutineRow = null;
+    }
+  }
 
   function selectRoutineRow(row, e) {
-    if (e && e.target.closest("a, button, input, select")) return;
-    const bar = document.getElementById("routineSelectionBar");
-    if (selectedRoutineRow === row) {
-      row.classList.remove("is-selected");
-      selectedRoutineRow = null;
-      if (bar) bar.hidden = true;
-      return;
+    if (e && e.target.closest("a, button")) return;
+    if (!routineEditMode) return;
+    if (selectedRoutineRow) {
+      selectedRoutineRow.classList.remove("is-selected");
+      const prevRadio = selectedRoutineRow.querySelector(".dp-row-radio");
+      if (prevRadio) prevRadio.checked = false;
     }
-    if (selectedRoutineRow) selectedRoutineRow.classList.remove("is-selected");
     selectedRoutineRow = row;
     row.classList.add("is-selected");
-    if (bar) bar.hidden = false;
+    const radio = row.querySelector(".dp-row-radio");
+    if (radio) radio.checked = true;
   }
 
   function runSelectedRoutineAction(action) {
-    if (!selectedRoutineRow) return;
+    if (!selectedRoutineRow) {
+      alert("Pilih baris jadwal terlebih dahulu.");
+      return;
+    }
     const d = selectedRoutineRow.dataset;
     if (action === "replace") {
       openRoutineReplacementModal(Number(d.id), d.student, d.program, d.mentor, Number(d.day));

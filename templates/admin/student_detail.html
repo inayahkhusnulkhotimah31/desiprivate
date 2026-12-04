@@ -4,15 +4,11 @@
 {% block page_subtitle %}Profil lengkap, riwayat program, jadwal, dan perkembangan belajar{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
-  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-    <a href="{{ url_for('admin.students') }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
-      &larr; Kembali ke Daftar Siswa
-    </a>
-    <span style="color: var(--text-muted); font-size: 13px;">/</span>
-    <span style="font-weight: 700; color: var(--navy-dark); font-size: 14px;">Profil Siswa #{{ student.id }}</span>
-  </div>
-  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;">
+  <a href="{{ url_for('admin.students') }}" class="btn btn-secondary btn-sm">
+    {{ icon('arrow-left') }} Daftar Siswa
+  </a>
+  <div style="display: flex; align-items: center; gap: 8px;">
     {{ student.status|status_badge|safe }}
     <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addStudentProgramModal')">
       {{ icon('plus') }} Tambah Program
@@ -20,53 +16,41 @@
   </div>
 </div>
 
-<!-- KARTU RINGKASAN PROFIL SISWA (OVERVIEW CARD) -->
-<div class="card" style="margin-bottom: 22px; background: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(240,249,255,0.95) 100%); border: 1.5px solid var(--border-blue);">
-  <div class="card-body" style="padding: 18px 22px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-      <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
-        <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--blue-brand) 0%, var(--navy-dark) 100%); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25); flex-shrink: 0;">
-          {{ student.full_name[:1].upper() if student.full_name else 'S' }}
-        </div>
-        <div style="min-width: 0;">
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <h2 style="font-size: 19px; font-weight: 800; color: var(--navy-dark); margin: 0;">{{ student.full_name }}</h2>
-            <span class="badge" style="background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 11px;">ID #{{ student.id }}</span>
-          </div>
-          <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <span>{{ icon('school') }} {{ student.school or 'Sekolah belum diisi' }} (Kelas {{ student.grade or '-' }})</span>
-            <span>-</span>
-            <span>{{ icon('family') }} Wali: <strong>{{ student.parent_name }}</strong> (<a href="tel:{{ student.parent_phone }}" style="color: var(--blue-brand); text-decoration: none;">{{ student.parent_phone }}</a>)</span>
-          </div>
+<div class="card">
+  <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
+      <div style="width: 44px; height: 44px; border-radius: 10px; background: #083A54; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex-shrink: 0;">
+        {{ student.full_name[:1].upper() if student.full_name else 'S' }}
+      </div>
+      <div style="min-width: 0;">
+        <h2 style="font-size: 17px; font-weight: 700; color: var(--navy-dark); margin: 0; text-transform: capitalize;">{{ student.full_name }}</h2>
+        <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
+          {{ student.school or 'Sekolah belum diisi' }} ({{ student.grade or '-' }}) · Wali: <strong style="text-transform: capitalize;">{{ student.parent_name }}</strong>
         </div>
       </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <div style="background: rgba(2, 132, 199, 0.08); border: 1px solid var(--border-blue); border-radius: var(--radius-sm); padding: 6px 12px; text-align: center;">
-          <div style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--blue-brand); letter-spacing: 0.5px;">Program Aktif</div>
-          <strong style="font-size: 14px; color: var(--navy-dark);">{{ programs|length }} Program</strong>
-        </div>
-        <div style="background: rgba(5, 150, 105, 0.08); border: 1px solid var(--success-border); border-radius: var(--radius-sm); padding: 6px 12px; text-align: center;">
-          <div style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--success); letter-spacing: 0.5px;">Total Selesai</div>
-          <strong style="font-size: 14px; color: var(--navy-dark);">{{ meeting_stats.total_completed }} Sesi</strong>
-        </div>
+    </div>
+    <div style="display: flex; gap: 16px; align-items: center;">
+      <div style="text-align: right;">
+        <div style="font-size: 11.5px; color: var(--text-muted);">Program aktif</div>
+        <strong class="dp-tabular" style="font-size: 15px; color: var(--navy-dark);">{{ programs|length }}</strong>
+      </div>
+      <div style="width: 1px; height: 28px; background: rgba(15, 23, 42, 0.1);"></div>
+      <div style="text-align: right;">
+        <div style="font-size: 11.5px; color: var(--text-muted);">Sesi selesai</div>
+        <strong class="dp-tabular" style="font-size: 15px; color: var(--navy-dark);">{{ meeting_stats.total_completed }}</strong>
       </div>
     </div>
   </div>
 </div>
 
 <div class="grid-profile-layout">
-  <!-- KOLOM KANAN (OPERASIONAL UTAMA): PROGRAM, JADWAL, DAN PERKEMBANGAN BELAJAR -->
   <div class="profile-col-right">
-    <!-- PROGRAM LES YANG DIIKUTI -->
-    <div class="card" style="margin-bottom: 22px;">
-      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <div class="card-title"><span>{{ icon('book') }}</span> Program Les Diikuti ({{ programs|length }})</div>
-        <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addStudentProgramModal')" style="white-space: nowrap;">
-          {{ icon('plus') }} Tambah Program
-        </button>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Program Les ({{ programs|length }})</div>
       </div>
-      <div class="card-body" style="padding: 0;">
-        <div class="table-responsive">
+      <div class="card-body" style="padding: 0 !important;">
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Program Les Siswa">
           <table class="table-desi">
             <thead>
               <tr>

@@ -10497,3 +10497,97 @@ html.dp-instant-hash body {
 .dp-table-add-btn:hover {
   color: #075B8E;
 }
+
+
+/* V68 Fix Collapsed Data Master Visibility, Edit-Mode Row Select Box & Tagihan 3-KPI Hierarchy */
+@media (min-width: 1025px) {
+  html.dp-sidebar-collapsed .nav-group-summary {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    padding: 9px 0 !important;
+    margin: 2px auto;
+    border-radius: 10px;
+  }
+
+  html.dp-sidebar-collapsed .nav-group-summary .nav-group-chevron {
+    display: none !important;
+  }
+}
+
+.dp-sel-col {
+  display: none;
+  width: 36px;
+  text-align: center;
+  padding-right: 0 !important;
+}
+
+.card.is-edit-mode .dp-sel-col {
+  display: table-cell;
+}
+
+.dp-row-radio {
+  width: 16px;
+  height: 16px;
+  accent-color: #0093D6;
+  cursor: pointer;
+}
+
+.dp-bill-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dp-bill-kpi {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dp-bill-kpi--primary {
+  border-color: rgba(8, 58, 84, 0.18);
+  background: #f8fafc;
+}
+
+.dp-bill-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dp-bill-kpi-lbl {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.dp-bill-kpi-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #64748b;
+  background: rgba(15, 23, 42, 0.05);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.dp-bill-kpi-val {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #083A54;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+@media (max-width: 768px) {
+  .dp-bill-kpis {
+    grid-template-columns: 1fr;
+  }
+}

@@ -4,25 +4,34 @@
 {% block page_subtitle %}Pencatatan tagihan periode belajar, pembayaran bertahap/cicilan, dan kuitansi resmi{% endblock %}
 
 {% block content %}
-<div class="stats-grid">
-  <div class="stat-card">
-    <div class="stat-info">
-      <div class="stat-label">Total tagihan ({{ overview.total_bills_count }} periode)</div>
-      <div class="stat-value">Rp {{ "{:,.0f}".format(overview.total_billed).replace(",", ".") }}</div>
+<div class="dp-bill-kpis">
+  <div class="dp-bill-kpi dp-bill-kpi--primary">
+    <div class="dp-bill-kpi-top">
+      <span class="dp-bill-kpi-lbl">Sisa tunggakan</span>
+      <span class="dp-bill-kpi-count">{{ overview.unpaid_count }} siswa</span>
+    </div>
+    <div class="dp-bill-kpi-val dp-tabular" style="color: {% if overview.total_outstanding > 0 %}#dc2626{% else %}#083A54{% endif %};">
+      Rp {{ "{:,.0f}".format(overview.total_outstanding).replace(",", ".") }}
     </div>
   </div>
 
-  <div class="stat-card">
-    <div class="stat-info">
-      <div class="stat-label">Dana diterima ({{ overview.fully_paid_count }} lunas)</div>
-      <div class="stat-value" style="color: var(--green-success);">Rp {{ "{:,.0f}".format(overview.total_collected).replace(",", ".") }}</div>
+  <div class="dp-bill-kpi">
+    <div class="dp-bill-kpi-top">
+      <span class="dp-bill-kpi-lbl">Dana diterima</span>
+      <span class="dp-bill-kpi-count">{{ overview.fully_paid_count }} lunas</span>
+    </div>
+    <div class="dp-bill-kpi-val dp-tabular" style="color: #059669;">
+      Rp {{ "{:,.0f}".format(overview.total_collected).replace(",", ".") }}
     </div>
   </div>
 
-  <div class="stat-card">
-    <div class="stat-info">
-      <div class="stat-label">Sisa tunggakan ({{ overview.unpaid_count }} siswa)</div>
-      <div class="stat-value" style="color: var(--danger-color);">Rp {{ "{:,.0f}".format(overview.total_outstanding).replace(",", ".") }}</div>
+  <div class="dp-bill-kpi">
+    <div class="dp-bill-kpi-top">
+      <span class="dp-bill-kpi-lbl">Total tagihan</span>
+      <span class="dp-bill-kpi-count">{{ overview.total_bills_count }} periode</span>
+    </div>
+    <div class="dp-bill-kpi-val dp-tabular">
+      Rp {{ "{:,.0f}".format(overview.total_billed).replace(",", ".") }}
     </div>
   </div>
 </div>
@@ -75,16 +84,19 @@
   </div>
 </details>
 
-<div class="card">
+<div class="card" id="billsCard">
   <div class="card-header">
     <div class="card-title">Daftar Tagihan Siswa</div>
-    <div style="display: flex; align-items: center; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
       <div class="dp-selection-bar" id="billSelectionBar" hidden>
         <button type="button" class="dp-sel-action" onclick="runSelectedBillAction('receipt')" title="Lihat kuitansi">{{ icon('receipt') }} Kuitansi</button>
         <button type="button" class="dp-sel-action" id="billSelPayBtn" onclick="runSelectedBillAction('pay')" title="Catat bayar">{{ icon('plus') }} Bayar</button>
         <button type="button" class="dp-sel-action" id="billSelWaBtn" onclick="runSelectedBillAction('wa')" title="Tagih via WA">{{ icon('phone') }} WA</button>
       </div>
-      <a href="{{ url_for('admin.payments') }}" class="btn btn-secondary btn-sm">Riwayat Pembayaran</a>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleBillEdit" onclick="toggleBillEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+      <a href="{{ url_for('admin.payments') }}" class="btn btn-secondary btn-sm">Riwayat</a>
       <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addBillModal')">
         {{ icon('plus') }} Buat Tagihan
       </button>
@@ -128,6 +140,7 @@
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>Kode</th>
             <th>Siswa</th>
             <th>Wali</th>
@@ -152,6 +165,9 @@
             data-receipt-url="{{ url_for('admin.payments', bill_id=b.id) }}"
             data-wa-url="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) if (b.status != 'lunas' and b.parent_phone) else '' }}"
           >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedBill" class="dp-row-radio" aria-label="Pilih tagihan {{ b.bill_code }}" onclick="event.stopPropagation(); selectBillRow(this.closest('tr'));">
+            </td>
             <td style="white-space: nowrap;">
               <div style="font-weight: 600; color: var(--navy-dark);">{{ b.bill_code }}</div>
               <div style="font-size: 11.5px; color: var(--text-muted);">Periode {{ b.period_number }}</div>
@@ -321,34 +337,54 @@
   }
 
   let selectedBillRow = null;
+  let billEditMode = false;
+
+  function toggleBillEditMode() {
+    const card = document.getElementById("billsCard");
+    const bar = document.getElementById("billSelectionBar");
+    const btn = document.getElementById("btnToggleBillEdit");
+    billEditMode = !billEditMode;
+    if (card) card.classList.toggle("is-edit-mode", billEditMode);
+    if (bar) bar.hidden = !billEditMode;
+    if (btn) btn.innerHTML = billEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+    if (billEditMode) {
+      const firstRow = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (firstRow && !selectedBillRow) selectBillRow(firstRow);
+    } else if (selectedBillRow) {
+      selectedBillRow.classList.remove("is-selected");
+      const r = selectedBillRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedBillRow = null;
+    }
+  }
 
   function selectBillRow(row, e) {
-    if (e && e.target.closest("a, button, input, select")) return;
-    const bar = document.getElementById("billSelectionBar");
-    if (selectedBillRow === row) {
-      row.classList.remove("is-selected");
-      selectedBillRow = null;
-      if (bar) bar.hidden = true;
-      return;
+    if (e && e.target.closest("a, button")) return;
+    if (!billEditMode) return;
+    if (selectedBillRow) {
+      selectedBillRow.classList.remove("is-selected");
+      const prevRadio = selectedBillRow.querySelector(".dp-row-radio");
+      if (prevRadio) prevRadio.checked = false;
     }
-    if (selectedBillRow) selectedBillRow.classList.remove("is-selected");
     selectedBillRow = row;
     row.classList.add("is-selected");
-    const payBtn = document.getElementById("billSelPayBtn");
-    const waBtn = document.getElementById("billSelWaBtn");
-    if (payBtn) payBtn.hidden = row.dataset.status === "lunas";
-    if (waBtn) waBtn.hidden = !row.dataset.waUrl;
-    if (bar) bar.hidden = false;
+    const radio = row.querySelector(".dp-row-radio");
+    if (radio) radio.checked = true;
   }
 
   function runSelectedBillAction(action) {
-    if (!selectedBillRow) return;
+    if (!selectedBillRow) {
+      alert("Pilih baris tagihan terlebih dahulu.");
+      return;
+    }
     const d = selectedBillRow.dataset;
     if (action === "receipt" && d.receiptUrl) {
       window.location.href = d.receiptUrl;
     } else if (action === "pay") {
+      if (d.status === "lunas") { alert("Tagihan ini sudah lunas."); return; }
       openPayModal(Number(d.id), d.code, d.student, Number(d.remaining));
-    } else if (action === "wa" && d.waUrl) {
+    } else if (action === "wa") {
+      if (!d.waUrl) { alert("Nomor WhatsApp wali belum tersedia atau tagihan sudah lunas."); return; }
       window.open(d.waUrl, "_blank", "noopener,noreferrer");
     }
   }
