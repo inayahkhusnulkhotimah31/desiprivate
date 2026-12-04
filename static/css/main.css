@@ -9286,3 +9286,115 @@ html.dp-scroll-lock body {
 .dp-dash-accordion-summary {
   padding: 12px 16px;
 }
+
+
+/* Taste-Skill Editorial Polish for Admin Dashboard & Left-to-Right Ease-In-Out Transition */
+.dp-shell-with-floating-nav .content-body {
+  padding: 0 24px 24px 16px !important;
+}
+
+.dp-att-hero {
+  background: #083A54 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.dp-an-sheet--tight,
+.dp-ops-card,
+.dp-agenda-card,
+.dp-dash-accordion {
+  background: #FFFFFF;
+  border: 1px solid rgba(8, 58, 84, 0.08) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(8, 58, 84, 0.04) !important;
+}
+
+.dp-an-sheet--tight .dp-an-tile {
+  background: #F8FAFC;
+  border: 1px solid rgba(8, 58, 84, 0.07);
+  border-radius: 10px;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.dp-an-sheet--tight .dp-an-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 147, 214, 0.28);
+  background: #FFFFFF;
+}
+
+.dp-ops-card .dp-ops-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(8, 58, 84, 0.07);
+}
+
+.dp-ops-card .dash-tab-pill {
+  border-radius: 8px;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.dp-ops-card .dash-tab-pill:active,
+.btn:active {
+  transform: scale(0.98);
+}
+
+.dp-agenda-item {
+  border-left: 3px solid #0093D6 !important;
+  border-radius: 10px !important;
+  padding: 12px !important;
+  background: #F8FAFC !important;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.dp-agenda-item:hover {
+  transform: translateY(-2px);
+  background: #FFFFFF !important;
+}
+
+.dp-dash-accordion {
+  transition: border-color 0.18s ease;
+}
+
+.dp-dash-accordion:hover {
+  border-color: rgba(0, 147, 214, 0.25) !important;
+}
+
+/* Landing -> Role Dashboard Left-to-Right Ease-In-Out Slide */
+html.dp-slide-out-ltr body {
+  transform: translateX(48px);
+  opacity: 0;
+  transition: transform 260ms ease-in-out, opacity 220ms ease-in-out;
+  will-change: transform, opacity;
+}
+
+@keyframes dpSlideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+html.dp-slide-in-ltr .dp-shell-with-floating-nav,
+html.dp-slide-in-ltr .dp-shell-floating-nav {
+  animation: dpSlideInFromLeft 380ms ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.dp-slide-out-ltr body,
+  html.dp-slide-in-ltr .dp-shell-with-floating-nav,
+  html.dp-slide-in-ltr .dp-shell-floating-nav {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .dp-shell-with-floating-nav .content-body {
+    padding: 0 12px 24px 12px !important;
+  }
+}
