@@ -4,136 +4,111 @@
 {% block page_subtitle %}Pencatatan tagihan periode belajar, pembayaran bertahap/cicilan, dan kuitansi resmi{% endblock %}
 
 {% block content %}
-<!-- RINGKASAN METRIK KEUANGAN -->
-<div class="stats-grid" style="margin-bottom: 24px;">
+<div class="stats-grid">
   <div class="stat-card">
-    <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--blue-brand);">
-      {{ icon('credit-card') }}
-    </div>
     <div class="stat-info">
+      <div class="stat-label">Total tagihan ({{ overview.total_bills_count }} periode)</div>
       <div class="stat-value">Rp {{ "{:,.0f}".format(overview.total_billed).replace(",", ".") }}</div>
-      <div class="stat-label">Total Tagihan Dibuat ({{ overview.total_bills_count }} Periode)</div>
     </div>
   </div>
 
   <div class="stat-card">
-    <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--green-success);">
-      {{ icon('check-circle') }}
-    </div>
     <div class="stat-info">
+      <div class="stat-label">Dana diterima ({{ overview.fully_paid_count }} lunas)</div>
       <div class="stat-value" style="color: var(--green-success);">Rp {{ "{:,.0f}".format(overview.total_collected).replace(",", ".") }}</div>
-      <div class="stat-label">Total Dana Diterima ({{ overview.fully_paid_count }} Lunas)</div>
     </div>
   </div>
 
   <div class="stat-card">
-    <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger-color);">
-      {{ icon('alert-circle') }}
-    </div>
     <div class="stat-info">
+      <div class="stat-label">Sisa tunggakan ({{ overview.unpaid_count }} siswa)</div>
       <div class="stat-value" style="color: var(--danger-color);">Rp {{ "{:,.0f}".format(overview.total_outstanding).replace(",", ".") }}</div>
-      <div class="stat-label">Sisa Tagihan / Tunggakan ({{ overview.unpaid_count }} Siswa)</div>
     </div>
   </div>
 </div>
 
-<!-- PERINGATAN 1: SISWA BARU MENUNGGU VALIDASI PEMILIK -->
 {% if pending_new_students %}
-<div class="card" style="margin-bottom: 20px; background: #fffbeb; border: 1.5px solid #fde68a; border-left: 5px solid #f59e0b;">
-  <div class="card-body" style="padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-    <div style="display: flex; align-items: center; gap: 12px;">
-      <div style="font-size: 24px; color: #d97706;">{{ icon('alert-circle') }}</div>
-      <div>
-        <div style="font-size: 14px; font-weight: 700; color: #92400e;">
-          Perhatian: {{ pending_new_students|length }} Jadwal Siswa Baru Menunggu Validasi Pembayaran oleh Pemilik
-        </div>
-        <p style="margin: 2px 0 0 0; font-size: 12px; color: #b45309;">
-          Jadwal belajar telah berhasil ditetapkan oleh Admin. Notifikasi validasi pembayaran paket telah dikirimkan ke akun Pemilik.
-        </p>
-      </div>
+<div class="card" style="background: #fffbeb; border-color: #fde68a !important;">
+  <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+    <div style="font-size: 13.5px; font-weight: 600; color: #92400e;">
+      {{ pending_new_students|length }} jadwal siswa baru menunggu validasi pembayaran Pemilik.
     </div>
-    <span class="badge badge-warning" style="font-size: 11px;">Menunggu Validasi Pemilik</span>
+    <span class="badge badge-warning">Menunggu validasi</span>
   </div>
 </div>
 {% endif %}
 
-<!-- PERINGATAN 2: PENAGIHAN KE WALI MURID (FEE TELAH DITRANSFER PEMILIK) -->
 {% if billing_alerts %}
-<div class="card" style="margin-bottom: 20px; background: #f0fdf4; border: 1.5px solid #bbf7d0; border-left: 5px solid #16a34a;">
-  <div class="card-body" style="padding: 14px 20px;">
-    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
-      <div style="font-size: 24px; color: #16a34a;">{{ icon('bell') }}</div>
-      <div>
-        <div style="font-size: 14.5px; font-weight: 700; color: #166534;">
-          Peringatan Penagihan: Fee Mentor Telah Dibagikan, Segera Tagih Wali Murid!
+<details class="dp-dash-accordion" open style="margin-bottom: 16px;">
+  <summary class="dp-dash-accordion-summary">
+    <span>Siap ditagihkan ke wali murid</span>
+    <span class="dp-dash-accordion-meta">{{ billing_alerts|length }} tagihan ▾</span>
+  </summary>
+  <div class="card-body" style="display: flex; flex-direction: column; gap: 8px;">
+    {% for ba in billing_alerts %}
+      <div style="background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div>
+          <strong style="color: var(--navy-dark); font-size: 13px; text-transform: capitalize;">{{ ba.student_name }}</strong>
+          <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px;">{{ ba.program_name }}</span>
         </div>
-        <p style="margin: 2px 0 0 0; font-size: 12px; color: #15803d;">
-          Pemilik telah menyelesaikan transfer fee mentor untuk siklus 8 pertemuan sebelumnya. Tagihan periode berikutnya perlu segera dikonfirmasi ke wali murid:
-        </p>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span class="badge badge-info">Periode {{ ba.period_number + 1 }}</span>
+          {% if ba.parent_phone %}
+            <a href="{{ wa_billing_url(ba.parent_phone, ba.student_name, ba.total_amount or 800000, bill_type='periode_berikutnya', period_number=ba.period_number + 1, program_name=ba.program_name, parent_name=ba.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" title="Kirim penagihan via WhatsApp">
+              Tagih WA
+            </a>
+          {% endif %}
+        </div>
       </div>
-    </div>
-    <div style="display: flex; flex-direction: column; gap: 6px;">
-      {% for ba in billing_alerts %}
-        <div style="background: #ffffff; border: 1px solid #dcfce7; border-radius: 6px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-          <div>
-            <strong style="color: var(--navy-dark); font-size: 13px;">{{ ba.student_name }}</strong> ({{ ba.program_name }})
-            <span style="font-size: 11.5px; color: var(--text-muted); margin-left: 6px;">Wali: {{ ba.parent_name or '-' }} ({{ ba.parent_phone or '-' }})</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="badge badge-info" style="font-size: 11px;">Periode {{ ba.period_number + 1 }}</span>
-            <span class="badge badge-warning" style="font-size: 11px; background: #fef08a; color: #854d0e;">Siap Ditagihkan</span>
-            {% if ba.parent_phone %}
-              <a href="{{ wa_billing_url(ba.parent_phone, ba.student_name, ba.total_amount or 800000, bill_type='periode_berikutnya', period_number=ba.period_number + 1, program_name=ba.program_name, parent_name=ba.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" style="background: #22c55e; border-color: #22c55e; font-size: 11.5px; padding: 4px 10px; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" title="Kirim Pesan Penagihan ke WhatsApp Wali Murid">
-                {{ icon('phone') }} Tagih via WA
-              </a>
-            {% endif %}
-          </div>
-        </div>
-      {% endfor %}
-    </div>
+    {% endfor %}
   </div>
-</div>
+</details>
 {% endif %}
 
-{% include 'partials/owner_bank_card.html' %}
+<details class="dp-dash-accordion" style="margin-bottom: 16px;">
+  <summary class="dp-dash-accordion-summary">
+    <span>Rekening Pembayaran Resmi</span>
+    <span class="dp-dash-accordion-meta">Lihat detail ▾</span>
+  </summary>
+  <div class="card-body">
+    {% include 'partials/owner_bank_card.html' %}
+  </div>
+</details>
 
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span>{{ icon('clipboard') }}</span> Daftar Tagihan Periode Belajar Siswa</div>
+    <div class="card-title">Daftar Tagihan Siswa</div>
     <div style="display: flex; gap: 8px;">
-      <a href="{{ url_for('admin.payments') }}" class="btn btn-secondary btn-sm">
-        {{ icon('receipt') }} Riwayat Pembayaran
-      </a>
+      <a href="{{ url_for('admin.payments') }}" class="btn btn-secondary btn-sm">Riwayat Pembayaran</a>
       <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addBillModal')">
-        {{ icon('plus') }} Buat Tagihan Baru
+        {{ icon('plus') }} Buat Tagihan
       </button>
     </div>
   </div>
   <div class="card-body">
-    <!-- FILTER -->
     <form method="GET" action="{{ url_for('admin.bills') }}" class="filter-bar">
       <input
         type="text"
         name="q"
         value="{{ search }}"
-        placeholder="Cari nama siswa, kode, atau wali..."
+        placeholder="Cari siswa, kode, atau wali..."
         class="form-control"
-        style="max-width: 260px;"
+        style="max-width: 240px;"
       >
-      <select name="status" class="form-select" style="max-width: 170px;">
-        <option value="">-- Semua Status --</option>
-        <option value="belum_lunas" {% if status_filter == 'belum_lunas' %}selected{% endif %}>Belum Lunas</option>
-        <option value="sebagian" {% if status_filter == 'sebagian' %}selected{% endif %}>Sebagian / Cicilan</option>
+      <select name="status" class="form-select" style="max-width: 160px;">
+        <option value="">Semua status</option>
+        <option value="belum_lunas" {% if status_filter == 'belum_lunas' %}selected{% endif %}>Belum lunas</option>
+        <option value="sebagian" {% if status_filter == 'sebagian' %}selected{% endif %}>Cicilan</option>
         <option value="lunas" {% if status_filter == 'lunas' %}selected{% endif %}>Lunas</option>
       </select>
-      <select name="student_id" class="form-select" style="max-width: 200px;">
-        <option value="">-- Semua Siswa --</option>
+      <select name="student_id" class="form-select" style="max-width: 180px;">
+        <option value="">Semua siswa</option>
         {% for s in students %}
           <option value="{{ s.id }}" {% if student_filter == s.id|string %}selected{% endif %}>{{ s.full_name }}</option>
         {% endfor %}
       </select>
-      <select name="program_id" class="form-select" style="max-width: 180px;">
-        <option value="">-- Semua Program --</option>
+      <select name="program_id" class="form-select" style="max-width: 170px;">
+        <option value="">Semua program</option>
         {% for pr in programs %}
           <option value="{{ pr.id }}" {% if program_filter == pr.id|string %}selected{% endif %}>{{ pr.name }}</option>
         {% endfor %}
@@ -148,73 +123,70 @@
       <table class="table-desi">
         <thead>
           <tr>
-            <th>Kode Tagihan</th>
-            <th>Siswa &amp; Program</th>
-            <th>Wali Murid</th>
-            <th>Total Tagihan</th>
-            <th>Sudah Dibayar</th>
-            <th>Sisa Tagihan</th>
+            <th>Kode</th>
+            <th>Siswa</th>
+            <th>Wali</th>
+            <th class="dp-num">Total</th>
+            <th class="dp-num">Dibayar</th>
+            <th class="dp-num">Sisa</th>
             <th>Status</th>
-            <th>Aksi Pembayaran</th>
+            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for b in bills %}
           <tr>
-            <td>
-              <strong style="color: var(--navy-dark); font-size: 13px;">{{ b.bill_code }}</strong>
-              <div style="font-size: 11px; color: var(--gray-500);">Periode ke-{{ b.period_number }}</div>
+            <td style="white-space: nowrap;">
+              <div style="font-weight: 600; color: var(--navy-dark);">{{ b.bill_code }}</div>
+              <div style="font-size: 11.5px; color: var(--text-muted);">Periode {{ b.period_number }}</div>
             </td>
             <td>
-              <strong style="color: var(--blue-brand);">{{ b.student_name }}</strong>
-              <div style="font-size: 11.5px; color: var(--gray-600);">{{ b.program_name }}</div>
+              <div style="font-weight: 600; color: var(--navy-dark); text-transform: capitalize;">{{ b.student_name }}</div>
+              <div style="font-size: 11.5px; color: var(--text-muted);">{{ b.program_name }}</div>
             </td>
-            <td>
-              <div>{{ b.parent_name or '-' }}</div>
-              <div style="font-size: 11px; color: var(--gray-500);">{{ b.parent_phone or '-' }}</div>
+            <td style="text-transform: capitalize; color: var(--text-muted);">
+              {{ b.parent_name or '—' }}
             </td>
-            <td>Rp {{ "{:,.0f}".format(b.total_amount).replace(",", ".") }}</td>
-            <td style="color: var(--green-success); font-weight: 600;">Rp {{ "{:,.0f}".format(b.paid_amount).replace(",", ".") }}</td>
-            <td style="color: var(--danger-color); font-weight: 700;">Rp {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</td>
+            <td class="dp-num">Rp {{ "{:,.0f}".format(b.total_amount).replace(",", ".") }}</td>
+            <td class="dp-num" style="color: var(--green-success); font-weight: 600;">Rp {{ "{:,.0f}".format(b.paid_amount).replace(",", ".") }}</td>
+            <td class="dp-num" style="color: {% if b.remaining_amount > 0 %}var(--danger-color){% else %}var(--text-muted){% endif %}; font-weight: 600;">Rp {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</td>
             <td>
               {% if b.status == 'lunas' %}
                 <span class="badge badge-success">Lunas</span>
               {% elif b.status == 'sebagian' %}
-                <span class="badge badge-warning">Sebagian / Cicilan</span>
+                <span class="badge badge-warning">Cicilan</span>
               {% else %}
-                <span class="badge badge-danger">Belum Lunas</span>
+                <span class="badge badge-danger">Belum lunas</span>
               {% endif %}
             </td>
             <td>
-              <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
-                <a href="{{ url_for('admin.payments', bill_id=b.id) }}" class="btn btn-secondary btn-sm" title="Lihat Riwayat Pembayaran, Kuitansi & Koreksi Nominal">
-                  {{ icon('receipt') }} Kuitansi
+              <div style="display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: nowrap;">
+                <a href="{{ url_for('admin.payments', bill_id=b.id) }}" class="btn btn-secondary btn-sm" title="Riwayat & kuitansi">
+                  Kuitansi
                 </a>
-              {% if b.status != 'lunas' %}
-                <button
-                  type="button"
-                  class="btn btn-primary btn-sm"
-                  onclick="openPayModal({{ b.id }}, '{{ b.bill_code }}', '{{ b.student_name }}', {{ b.remaining_amount }})"
-                >
-                  {{ icon('plus') }} Catat Bayar
-                </button>
-                {% if b.parent_phone %}
-                  {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
-                  {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
-                  <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" style="background: #22c55e; border-color: #22c55e; font-size: 11.5px; padding: 4px 10px; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;" title="{{ 'Kirim Pesan Validasi Siswa Baru ke WhatsApp' if is_new_val else 'Kirim Pesan Penagihan Lanjutan Periode ke WhatsApp' }}">
-                    {{ icon('phone') }} {{ 'Tagih Validasi WA' if is_new_val else 'Tagih WA' }}
-                  </a>
+                {% if b.status != 'lunas' %}
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    onclick="openPayModal({{ b.id }}, '{{ b.bill_code }}', '{{ b.student_name }}', {{ b.remaining_amount }})"
+                  >
+                    Bayar
+                  </button>
+                  {% if b.parent_phone %}
+                    {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
+                    {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
+                    <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" title="Kirim pengingat via WhatsApp">
+                      WA
+                    </a>
+                  {% endif %}
                 {% endif %}
-              {% else %}
-                <span style="font-size: 12px; color: var(--green-success); font-weight: 600;">{{ icon('check-circle') }} Lunas</span>
-              {% endif %}
               </div>
             </td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="8" style="text-align: center; padding: 24px; color: var(--gray-500);">
-              Belum ada data tagihan. Klik "Buat Tagihan Baru" untuk membuat tagihan periode siswa.
+            <td colspan="8" style="text-align: center; padding: 28px; color: var(--text-muted);">
+              Belum ada data tagihan.
             </td>
           </tr>
           {% endfor %}

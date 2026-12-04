@@ -10117,3 +10117,34 @@ html.dp-instant-hash body {
   outline: 2px solid var(--blue-primary, #0093D6);
   outline-offset: 2px;
 }
+
+
+/* V60 Consistent Numeric Alignment, Calm Action Buttons & Balanced Table Whitespace */
+.dp-shell-with-floating-nav .dp-num {
+  text-align: right !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-success.btn-sm {
+  background: #ecfdf5 !important;
+  color: #065f46 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-success.btn-sm:hover {
+  background: #d1fae5 !important;
+  border-color: #6ee7b7 !important;
+}
+
+.dp-shell-with-floating-nav .table-desi .btn-primary.btn-sm {
+  background: var(--blue-primary, #0093D6) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--blue-primary, #0093D6) !important;
+}
+
+.dp-shell-with-floating-nav .table-desi th,
+.dp-shell-with-floating-nav .table-desi td {
+  padding: 11px 14px !important;
+  line-height: 1.45;
+}

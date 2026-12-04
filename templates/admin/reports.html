@@ -6,73 +6,54 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span>{{ icon('report') }}</span> Konfigurasi & Filter Laporan</div>
+    <div class="card-title">Laporan Operasional</div>
     <div style="display: flex; gap: 8px;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
+        {{ icon('printer') }} Cetak
+      </button>
       <a
         href="{{ url_for('admin.export_report_csv', type=report_type, start_date=start_date, end_date=end_date, student_id=student_id, mentor_id=mentor_id, program_id=program_id, status=status) }}"
-        class="btn btn-success btn-sm"
+        class="btn btn-primary btn-sm"
       >
-        {{ icon('download') }} Ekspor Data ke CSV
+        {{ icon('download') }} Ekspor CSV
       </a>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
-        {{ icon('printer') }} Cetak Laporan
-      </button>
     </div>
   </div>
   <div class="card-body">
-    <!-- PILIHAN TIPE LAPORAN & FILTER -->
     <form method="GET" action="{{ url_for('admin.reports') }}" class="filter-bar">
-      <div style="display: flex; flex-direction: column; gap: 4px;">
-        <label class="form-label" style="margin: 0; font-size: 12px;">Jenis Laporan</label>
-        <select name="type" class="form-select" style="min-width: 220px;" onchange="this.form.submit()">
-          <option value="schedules" {% if report_type == 'schedules' %}selected{% endif %}>Rekap Sesi Jadwal</option>
-          <option value="attendance" {% if report_type == 'attendance' %}selected{% endif %}>Rekap Kehadiran (Absensi)</option>
-          <option value="progress" {% if report_type == 'progress' %}selected{% endif %}>Rekap Perkembangan Siswa</option>
-          <option value="replacements" {% if report_type == 'replacements' %}selected{% endif %}>Riwayat Pergantian Mentor</option>
-          <option value="students" {% if report_type == 'students' %}selected{% endif %}>Daftar Siswa Lengkap</option>
-          <option value="mentors" {% if report_type == 'mentors' %}selected{% endif %}>Daftar Beban Mentor</option>
-        </select>
-      </div>
+      <select name="type" class="form-select" style="max-width: 210px;" onchange="this.form.submit()" aria-label="Jenis laporan">
+        <option value="schedules" {% if report_type == 'schedules' %}selected{% endif %}>Rekap sesi jadwal</option>
+        <option value="attendance" {% if report_type == 'attendance' %}selected{% endif %}>Rekap kehadiran</option>
+        <option value="progress" {% if report_type == 'progress' %}selected{% endif %}>Perkembangan siswa</option>
+        <option value="replacements" {% if report_type == 'replacements' %}selected{% endif %}>Pergantian mentor</option>
+        <option value="students" {% if report_type == 'students' %}selected{% endif %}>Daftar siswa</option>
+        <option value="mentors" {% if report_type == 'mentors' %}selected{% endif %}>Beban mentor</option>
+      </select>
 
       {% if report_type in ('schedules', 'attendance') %}
-      <div style="display: flex; flex-direction: column; gap: 4px;">
-        <label class="form-label" style="margin: 0; font-size: 12px;">Dari Tanggal</label>
-        <input type="date" name="start_date" value="{{ start_date or '' }}" class="form-control" style="max-width: 160px;">
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 4px;">
-        <label class="form-label" style="margin: 0; font-size: 12px;">Sampai Tanggal</label>
-        <input type="date" name="end_date" value="{{ end_date or '' }}" class="form-control" style="max-width: 160px;">
-      </div>
+        <input type="date" name="start_date" value="{{ start_date or '' }}" class="form-control" style="max-width: 150px;" aria-label="Dari tanggal">
+        <input type="date" name="end_date" value="{{ end_date or '' }}" class="form-control" style="max-width: 150px;" aria-label="Sampai tanggal">
       {% endif %}
 
       {% if report_type in ('schedules', 'attendance', 'progress') %}
-      <div style="display: flex; flex-direction: column; gap: 4px;">
-        <label class="form-label" style="margin: 0; font-size: 12px;">Filter Siswa</label>
-        <select name="student_id" class="form-select" style="max-width: 180px;">
-          <option value="">-- Semua Siswa --</option>
+        <select name="student_id" class="form-select" style="max-width: 170px;" aria-label="Filter siswa">
+          <option value="">Semua siswa</option>
           {% for st in students %}
             <option value="{{ st.id }}" {% if student_id == st.id|string %}selected{% endif %}>{{ st.full_name }}</option>
           {% endfor %}
         </select>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 4px;">
-        <label class="form-label" style="margin: 0; font-size: 12px;">Filter Mentor</label>
-        <select name="mentor_id" class="form-select" style="max-width: 180px;">
-          <option value="">-- Semua Mentor --</option>
+        <select name="mentor_id" class="form-select" style="max-width: 170px;" aria-label="Filter mentor">
+          <option value="">Semua mentor</option>
           {% for m in mentors %}
             <option value="{{ m.id }}" {% if mentor_id == m.id|string %}selected{% endif %}>{{ m.full_name }}</option>
           {% endfor %}
         </select>
-      </div>
       {% endif %}
 
-      <div style="align-self: flex-end;">
-        <button type="submit" class="btn btn-primary">Terapkan Filter</button>
-      </div>
+      <button type="submit" class="btn btn-secondary">Filter</button>
     </form>
 
-    <!-- DATA TABEL LAPORAN -->
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Tabel Laporan Operasional">
       {% if report_type == 'schedules' %}
         <table class="table-desi">
           <thead>
