@@ -6,7 +6,7 @@
   if (!mainEl || !sidebarEl) return;
 
   const DASH_PREFIXES = ["/admin/", "/owner/", "/mentor/", "/parent/", "/developer/"];
-  const EXCLUDE_RE = /(\/logout\b|\/login\b|\/uploads\/|export|download|backup|\.csv\b|\.pdf\b|\.zip\b)/i;
+  const EXCLUDE_RE = /(\/logout\b|\/login\b|\/uploads\/|export|download|\/backups\/(create|restore|download)|\.csv\b|\.pdf\b|\.zip\b)/i;
   const CACHE_TTL_MS = 15000;
   const MAX_CACHE = 12;
 
@@ -117,6 +117,9 @@
   }
 
   function syncShell(doc) {
+    const oldSettingsEl = document.querySelector("#dpSettingsDropup .dp-settings-summary .nav-text");
+    const oldSettingsLabel = oldSettingsEl ? oldSettingsEl.textContent.trim() : "";
+
     const newSidebar = doc.querySelector("aside.sidebar");
     if (newSidebar) {
       sidebarEl.innerHTML = newSidebar.innerHTML;
@@ -135,7 +138,18 @@
     }
 
     const settingsDropup = document.getElementById("dpSettingsDropup");
-    if (settingsDropup) settingsDropup.open = false;
+    if (settingsDropup) {
+      settingsDropup.open = false;
+      const newSummary = settingsDropup.querySelector(".dp-settings-summary");
+      const newLabelEl = newSummary ? newSummary.querySelector(".nav-text") : null;
+      const newLabel = newLabelEl ? newLabelEl.textContent.trim() : "";
+      if (newSummary && oldSettingsLabel && newLabel && oldSettingsLabel !== newLabel) {
+        newSummary.classList.remove("is-settings-morph");
+        void newSummary.offsetWidth;
+        newSummary.classList.add("is-settings-morph");
+        window.setTimeout(() => newSummary.classList.remove("is-settings-morph"), 380);
+      }
+    }
   }
 
   function setOptimisticActive(link) {

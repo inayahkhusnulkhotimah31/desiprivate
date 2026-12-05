@@ -107,9 +107,14 @@ def index():
         role_label=role_label,
     )
 
+def _is_android_request():
+    return "android" in (request.headers.get("User-Agent") or "").lower()
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if "user_id" in session:
+        if _is_android_request():
+            return redirect(get_role_dashboard_url(session.get("role")))
         return redirect(url_for("auth.index"))
 
     if request.method == "POST":
@@ -170,6 +175,8 @@ def login():
         next_url = request.args.get("next")
         if next_url and next_url.startswith("/") and not next_url.startswith("//") and "\\" not in next_url:
             return redirect(next_url)
+        if _is_android_request():
+            return redirect(get_role_dashboard_url(user["role"]))
         return redirect(url_for("auth.index"))
 
     return render_template("login.html")
