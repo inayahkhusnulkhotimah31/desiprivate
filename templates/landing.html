@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=83">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=84">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -476,6 +476,11 @@
   </aside>
 
   <div class="modal-overlay" id="dpPosterModal" role="dialog" aria-modal="true" aria-labelledby="dpPosterModalTitle">
+    <button type="button" class="dp-poster-nav-btn dp-poster-nav-btn--prev" id="dpPosterPrevBtn" aria-label="Pencapaian sebelumnya">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </button>
     <div class="modal-dialog dp-poster-modal-dialog">
       <div class="modal-body dp-poster-modal-body">
         <div class="dp-poster-modal-frame">
@@ -489,6 +494,11 @@
         </div>
       </div>
     </div>
+    <button type="button" class="dp-poster-nav-btn dp-poster-nav-btn--next" id="dpPosterNextBtn" aria-label="Pencapaian berikutnya">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </button>
   </div>
 
   {% if current_user and current_user.role in ('admin', 'owner') %}
@@ -626,6 +636,31 @@
         if (ttlEl) ttlEl.textContent = title;
         if (typeof window.openModal === "function") window.openModal("dpPosterModal");
       }
+
+      function stepPoster(delta) {
+        if (!grid) return;
+        const cards = Array.from(grid.querySelectorAll("article.dp-sophie-card"));
+        if (cards.length < 2) return;
+        const curIdx = cards.indexOf(window.__dpActivePosterCard);
+        const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + cards.length) % cards.length;
+        const nextCard = cards[nextIdx];
+        window.__dpActivePosterCard = nextCard;
+        const imgEl = document.getElementById("dpPosterModalImg");
+        const ttlEl = document.getElementById("dpPosterModalTitle");
+        if (imgEl) imgEl.src = nextCard.getAttribute("data-poster-src") || fallbackImg;
+        if (ttlEl) ttlEl.textContent = nextCard.getAttribute("data-poster-title") || "Pencapaian Siswa";
+      }
+
+      const prevBtn = document.getElementById("dpPosterPrevBtn");
+      const nextBtn = document.getElementById("dpPosterNextBtn");
+      if (prevBtn) prevBtn.addEventListener("click", function (ev) { ev.stopPropagation(); stepPoster(-1); });
+      if (nextBtn) nextBtn.addEventListener("click", function (ev) { ev.stopPropagation(); stepPoster(1); });
+      document.addEventListener("keydown", function (ev) {
+        const posterModal = document.getElementById("dpPosterModal");
+        if (!posterModal || !posterModal.classList.contains("active")) return;
+        if (ev.key === "ArrowLeft") { ev.preventDefault(); stepPoster(-1); }
+        else if (ev.key === "ArrowRight") { ev.preventDefault(); stepPoster(1); }
+      });
 
       function buildCard(item) {
         const art = document.createElement("article");
