@@ -7329,17 +7329,36 @@ img,
 }
 
 .dp-poster-stage {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 24px;
   max-width: calc(100vw - 120px);
+  perspective: 1100px;
+}
+
+.dp-poster-center-slot {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 3;
 }
 
 #dpPosterModal .dp-poster-modal-dialog {
   margin: 0 !important;
   flex-shrink: 0;
+  position: relative;
   z-index: 2;
+  will-change: transform, opacity;
+}
+
+.dp-poster-ghost {
+  position: absolute !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  will-change: transform, opacity;
 }
 
 .dp-poster-side-card {
@@ -7347,15 +7366,22 @@ img,
   aspect-ratio: 4 / 5;
   padding: 8px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.92);
-  opacity: 0.46;
-  transform: scale(0.92);
+  opacity: 0.52;
   cursor: pointer;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 16px 36px rgba(8, 58, 84, 0.22);
-  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 18px 40px rgba(8, 58, 84, 0.24);
+  transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dp-poster-side-card--prev {
+  transform: scale(0.9) rotate(-5.5deg) translateY(8px);
+}
+
+.dp-poster-side-card--next {
+  transform: scale(0.9) rotate(5.5deg) translateY(8px);
 }
 
 .dp-poster-side-card img {
@@ -7367,39 +7393,74 @@ img,
   border-radius: 13px;
 }
 
-.dp-poster-side-card:hover {
-  opacity: 0.78;
-  transform: scale(0.96);
+.dp-poster-side-card--prev:hover {
+  opacity: 0.85;
+  transform: scale(0.95) rotate(-2deg) translateY(2px);
 }
 
-@keyframes dpPosterSlideNext {
-  from {
-    opacity: 0.35;
-    transform: translateX(42px) scale(0.96);
+.dp-poster-side-card--next:hover {
+  opacity: 0.85;
+  transform: scale(0.95) rotate(2deg) translateY(2px);
+}
+
+@keyframes dpPosterInNext {
+  0% {
+    opacity: 0.25;
+    transform: translateX(150px) rotate(5.5deg) scale(0.88);
   }
-  to {
+  100% {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateX(0) rotate(0deg) scale(1);
   }
 }
 
-@keyframes dpPosterSlidePrev {
-  from {
-    opacity: 0.35;
-    transform: translateX(-42px) scale(0.96);
-  }
-  to {
+@keyframes dpPosterOutNext {
+  0% {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-165px) rotate(-6.5deg) scale(0.82);
+  }
+}
+
+@keyframes dpPosterInPrev {
+  0% {
+    opacity: 0.25;
+    transform: translateX(-150px) rotate(-5.5deg) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes dpPosterOutPrev {
+  0% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(165px) rotate(6.5deg) scale(0.82);
   }
 }
 
 .dp-poster-modal-dialog.is-slide-next {
-  animation: dpPosterSlideNext 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: dpPosterInNext 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .dp-poster-modal-dialog.is-slide-prev {
-  animation: dpPosterSlidePrev 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: dpPosterInPrev 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dp-poster-ghost.is-out-next {
+  animation: dpPosterOutNext 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dp-poster-ghost.is-out-prev {
+  animation: dpPosterOutPrev 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .dp-poster-nav-btn {

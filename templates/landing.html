@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=87">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=88">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -485,22 +485,24 @@
       <button type="button" class="dp-poster-side-card dp-poster-side-card--prev" id="dpPosterPreviewPrev" aria-label="Lihat pencapaian sebelumnya">
         <img id="dpPosterPreviewPrevImg" src="" alt="" draggable="false">
       </button>
-      <div class="modal-dialog dp-poster-modal-dialog" id="dpPosterDialog">
-        <div class="modal-body dp-poster-modal-body">
-          <div class="dp-poster-modal-frame">
-            <img id="dpPosterModalImg" src="" alt="Poster Pencapaian DESI PRIVAT" class="dp-poster-modal-img" draggable="false">
-          </div>
-          <div class="dp-poster-modal-caption{% if current_user and current_user.role in ('admin', 'owner') %} has-actions{% endif %}">
-            <div class="dp-poster-modal-title" id="dpPosterModalTitle">Pencapaian Siswa</div>
-            {% if current_user and current_user.role in ('admin', 'owner') %}
-            <button type="button" class="dp-poster-edit-btn" id="dpPosterEditBtn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 20h9"/>
-                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
-              </svg>
-              <span>Sunting</span>
-            </button>
-            {% endif %}
+      <div class="dp-poster-center-slot" id="dpPosterCenterSlot">
+        <div class="modal-dialog dp-poster-modal-dialog" id="dpPosterDialog">
+          <div class="modal-body dp-poster-modal-body">
+            <div class="dp-poster-modal-frame">
+              <img id="dpPosterModalImg" src="" alt="Poster Pencapaian DESI PRIVAT" class="dp-poster-modal-img" draggable="false">
+            </div>
+            <div class="dp-poster-modal-caption{% if current_user and current_user.role in ('admin', 'owner') %} has-actions{% endif %}">
+              <div class="dp-poster-modal-title" id="dpPosterModalTitle">Pencapaian Siswa</div>
+              {% if current_user and current_user.role in ('admin', 'owner') %}
+              <button type="button" class="dp-poster-edit-btn" id="dpPosterEditBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                </svg>
+                <span>Sunting</span>
+              </button>
+              {% endif %}
+            </div>
           </div>
         </div>
       </div>
@@ -680,6 +682,18 @@
         const curIdx = cards.indexOf(window.__dpActivePosterCard);
         const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + cards.length) % cards.length;
         const nextCard = cards[nextIdx];
+        const slot = document.getElementById("dpPosterCenterSlot");
+        const dialog = document.getElementById("dpPosterDialog");
+        if (slot && dialog) {
+          slot.querySelectorAll(".dp-poster-ghost").forEach(function (g) { g.remove(); });
+          const ghost = dialog.cloneNode(true);
+          ghost.removeAttribute("id");
+          ghost.querySelectorAll("[id]").forEach(function (el) { el.removeAttribute("id"); });
+          ghost.classList.remove("is-slide-next", "is-slide-prev");
+          ghost.classList.add("dp-poster-ghost", delta > 0 ? "is-out-next" : "is-out-prev");
+          ghost.addEventListener("animationend", function () { ghost.remove(); });
+          slot.appendChild(ghost);
+        }
         window.__dpActivePosterCard = nextCard;
         const imgEl = document.getElementById("dpPosterModalImg");
         const ttlEl = document.getElementById("dpPosterModalTitle");
