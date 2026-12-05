@@ -854,6 +854,9 @@
             ev.stopImmediatePropagation();
             return;
           }
+          if (ev.target === posterModalEl || ev.target === deckEl) {
+            if (typeof window.closeModal === "function") window.closeModal("dpPosterModal");
+          }
         }, true);
 
         posterModalEl.addEventListener("wheel", function (ev) {
