@@ -7,7 +7,8 @@ from config import Config, config_by_name
 from services.cloud_sync_service import download_session_photo, sync_from_cloud, sync_to_cloud
 from services.database_service import close_db, init_db, is_postgres, query_db, seed_initial_data
 from services.icon_service import render_icon
-from services.notification_service import get_unread_count
+from services.notification_service import get_unread_count, invalidate_unread_cache
+from services.report_service import invalidate_dashboard_cache
 from services.whatsapp_service import create_whatsapp_link, format_billing_wa_message
 from routes.admin import admin_bp
 from routes.auth import auth_bp, generate_csrf_token
@@ -88,11 +89,14 @@ def create_app(config_class=None):
         if request.endpoint == "static" or request.path.startswith("/static/"):
             response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
             return response
-        if request.method != "GET" and getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
-            try:
-                sync_to_cloud()
-            except Exception as e:
-                app.logger.debug(f"Cloud sync push skipped: {e}")
+        if request.method != "GET":
+            invalidate_dashboard_cache()
+            invalidate_unread_cache()
+            if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
+                try:
+                    sync_to_cloud()
+                except Exception as e:
+                    app.logger.debug(f"Cloud sync push skipped: {e}")
         return response
 
     for bp in (auth_bp, admin_bp, owner_bp, mentor_bp, parent_bp, developer_bp):

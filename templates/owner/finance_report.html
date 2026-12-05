@@ -355,14 +355,19 @@
   }
 
   // Inisialisasi tanggal hari ini & kategori default
-  document.addEventListener("DOMContentLoaded", function() {
+  function initFinanceReportPage() {
     const today = new Date().toISOString().split("T")[0];
     const dateInput = document.getElementById("opTxDate");
     if (dateInput && !dateInput.value) {
       dateInput.value = today;
     }
     handleOpTypeChange("keluar");
-  });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFinanceReportPage);
+  } else {
+    initFinanceReportPage();
+  }
 
   function filterFinanceType(type) {
     const rows = document.querySelectorAll(".tx-row");

@@ -29,18 +29,27 @@
         },
         "eagerness": "eager"
       }],
-      "prerender": [{
-        "tag": "dp-landing-prerender",
-        "where": {
-          "and": [
-            { "href_matches": "/*" },
-            { "not": { "href_matches": "/logout" } },
-            { "not": { "href_matches": "/logout/*" } },
-            { "not": { "selector_matches": "[target=_blank], .no-speculate" } }
-          ]
+      "prerender": [
+        {% if current_user and dashboard_url %}
+        {
+          "tag": "dp-landing-dashboard-immediate",
+          "urls": ["{{ dashboard_url }}"],
+          "eagerness": "immediate"
         },
-        "eagerness": "moderate"
-      }]
+        {% endif %}
+        {
+          "tag": "dp-landing-prerender",
+          "where": {
+            "and": [
+              { "href_matches": "/*" },
+              { "not": { "href_matches": "/logout" } },
+              { "not": { "href_matches": "/logout/*" } },
+              { "not": { "selector_matches": "[target=_blank], .no-speculate" } }
+            ]
+          },
+          "eagerness": "moderate"
+        }
+      ]
     }
   </script>
   <style>

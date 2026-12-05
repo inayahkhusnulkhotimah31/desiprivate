@@ -5,63 +5,59 @@ Semua data rahasia seperti hash password dan token disaring keluar dari laporan.
 """
 import csv
 import io
+import time
 import datetime
 from services.database_service import query_db
 
-def get_dashboard_summary():
-    """Mengambil kartu ringkasan untuk dashboard Admin dan Pemilik."""
-    # 1. Siswa Aktif
-    st_active = query_db("SELECT COUNT(*) as c FROM students WHERE status = 'aktif'", one=True)["c"]
-    # 2. Mentor Aktif
-    m_active = query_db("SELECT COUNT(*) as c FROM mentors WHERE status = 'aktif'", one=True)["c"]
-    # 3. Program Aktif
-    p_active = query_db("SELECT COUNT(*) as c FROM programs WHERE status = 'aktif'", one=True)["c"]
-    # 4. Jadwal / Sesi Hari Ini:
-    # Menghitung sesi spesifik hari ini di schedules DAN jadwal rutin mingguan aktif yang jatuh pada hari ini
-    today_dow = datetime.date.today().weekday()
-    today_str = datetime.date.today().strftime("%Y-%m-%d")
-    routine_today_cnt = query_db("""
-        SELECT COUNT(*) as c
-        FROM routine_schedules rs
-        JOIN students st ON rs.student_id = st.id AND st.status = 'aktif'
-        WHERE rs.day_of_week = ? AND rs.status = 'aktif'
-    """, (today_dow,), one=True)["c"]
-    
-    specific_today_cnt = query_db("""
-        SELECT COUNT(*) as c
-        FROM schedules s
-        WHERE s.schedule_date = ? AND s.status NOT IN ('dibatalkan', 'ditolak')
-    """, (today_str,), one=True)["c"]
-    
-    today_schedules = routine_today_cnt + specific_today_cnt
-    # 5. Jadwal Menunggu Konfirmasi / Persetujuan
-    pending_approval = query_db("SELECT COUNT(*) as c FROM schedules WHERE status IN ('menunggu_persetujuan_admin', 'menunggu_konfirmasi_siswa')", one=True)["c"]
-    # 6. Jadwal Bermasalah / Butuh Mentor Pengganti
-    needs_replacement = query_db("SELECT COUNT(*) as c FROM schedules WHERE mentor_response_status = 'perlu_mentor_pengganti'", one=True)["c"]
-    # 7. Sesi Selesai (Memiliki absensi tercatat)
-    completed_sessions = query_db("SELECT COUNT(*) as c FROM attendance", one=True)["c"]
-    # 8. Sesi Valid Bulan Ini
-    monthly_sessions = query_db("""
-        SELECT COUNT(*) as c FROM attendance
-        WHERE status = 'hadir' AND strftime('%Y-%m', recorded_at) = strftime('%Y-%m', 'now')
-    """, one=True)["c"]
-    # 9. Total Pergantian Mentor
-    total_replacements = query_db("SELECT COUNT(*) as c FROM mentor_replacements", one=True)["c"]
-    # 10. Total Orang Tua & Admin
-    total_parents = query_db("SELECT COUNT(*) as c FROM parents WHERE status = 'aktif'", one=True)["c"]
-    total_admins = query_db("SELECT COUNT(*) as c FROM users WHERE role = 'admin' AND is_active = 1", one=True)["c"]
+_SUMMARY_CACHE = {"data": None, "ts": 0.0, "day": None}
+_SUMMARY_TTL_SECONDS = 5.0
 
-    # 11. Statistik Rasio Kehadiran Realtime
-    att_ratio_row = query_db("""
-        SELECT 
-            COUNT(*) as total,
-            SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END) as hadir,
-            SUM(CASE WHEN status != 'hadir' THEN 1 ELSE 0 END) as belum_hadir
-        FROM attendance
-    """, one=True)
-    total_att = (att_ratio_row["total"] or 0) if att_ratio_row else 0
-    hadir_att = (att_ratio_row["hadir"] or 0) if att_ratio_row else 0
-    belum_att = (att_ratio_row["belum_hadir"] or 0) if att_ratio_row else 0
+
+def invalidate_dashboard_cache():
+    _SUMMARY_CACHE["data"] = None
+    _SUMMARY_CACHE["ts"] = 0.0
+    _SUMMARY_CACHE["day"] = None
+
+
+def get_dashboard_summary():
+    """Mengambil kartu ringkasan untuk dashboard Admin dan Pemilik (1 query agregasi + micro-cache 5 detik)."""
+    today = datetime.date.today()
+    today_str = today.strftime("%Y-%m-%d")
+    now = time.monotonic()
+    if (
+        _SUMMARY_CACHE["data"] is not None
+        and _SUMMARY_CACHE["day"] == today_str
+        and (now - _SUMMARY_CACHE["ts"]) < _SUMMARY_TTL_SECONDS
+    ):
+        return dict(_SUMMARY_CACHE["data"])
+
+    today_dow = today.weekday()
+    raw_row = query_db(
+        """
+        SELECT
+            (SELECT COUNT(*) FROM students WHERE status = 'aktif') AS active_students,
+            (SELECT COUNT(*) FROM mentors WHERE status = 'aktif') AS active_mentors,
+            (SELECT COUNT(*) FROM programs WHERE status = 'aktif') AS active_programs,
+            (SELECT COUNT(*) FROM routine_schedules rs JOIN students st ON rs.student_id = st.id AND st.status = 'aktif' WHERE rs.day_of_week = ? AND rs.status = 'aktif') AS routine_today,
+            (SELECT COUNT(*) FROM schedules s WHERE s.schedule_date = ? AND s.status NOT IN ('dibatalkan', 'ditolak')) AS specific_today,
+            (SELECT COUNT(*) FROM schedules WHERE status IN ('menunggu_persetujuan_admin', 'menunggu_konfirmasi_siswa')) AS pending_approval,
+            (SELECT COUNT(*) FROM schedules WHERE mentor_response_status = 'perlu_mentor_pengganti') AS needs_replacement,
+            (SELECT COUNT(*) FROM attendance) AS completed_sessions,
+            (SELECT COUNT(*) FROM attendance WHERE status = 'hadir' AND strftime('%Y-%m', recorded_at) = strftime('%Y-%m', 'now')) AS monthly_sessions,
+            (SELECT COUNT(*) FROM mentor_replacements) AS total_replacements,
+            (SELECT COUNT(*) FROM parents WHERE status = 'aktif') AS total_parents,
+            (SELECT COUNT(*) FROM users WHERE role = 'admin' AND is_active = 1) AS total_admins,
+            (SELECT SUM(CASE WHEN status = 'hadir' THEN 1 ELSE 0 END) FROM attendance) AS hadir_att,
+            (SELECT SUM(CASE WHEN status != 'hadir' THEN 1 ELSE 0 END) FROM attendance) AS belum_att
+        """,
+        (today_dow, today_str),
+        one=True,
+    )
+    row = dict(raw_row) if raw_row else {}
+
+    total_att = int(row.get("completed_sessions") or 0)
+    hadir_att = int(row.get("hadir_att") or 0)
+    belum_att = int(row.get("belum_att") or 0)
 
     if total_att > 0:
         attendance_attended_pct = round((hadir_att / total_att) * 100)
@@ -70,24 +66,28 @@ def get_dashboard_summary():
         attendance_attended_pct = 0
         attendance_absent_pct = 0
 
-    return {
-        "active_students": st_active,
-        "active_mentors": m_active,
-        "active_programs": p_active,
-        "today_schedules": today_schedules,
-        "pending_schedules": pending_approval,
-        "needs_replacement": needs_replacement,
-        "completed_sessions": completed_sessions,
-        "monthly_sessions": monthly_sessions,
-        "total_replacements": total_replacements,
-        "total_parents": total_parents,
-        "total_admins": total_admins,
+    result = {
+        "active_students": int(row.get("active_students") or 0),
+        "active_mentors": int(row.get("active_mentors") or 0),
+        "active_programs": int(row.get("active_programs") or 0),
+        "today_schedules": int(row.get("routine_today") or 0) + int(row.get("specific_today") or 0),
+        "pending_schedules": int(row.get("pending_approval") or 0),
+        "needs_replacement": int(row.get("needs_replacement") or 0),
+        "completed_sessions": total_att,
+        "monthly_sessions": int(row.get("monthly_sessions") or 0),
+        "total_replacements": int(row.get("total_replacements") or 0),
+        "total_parents": int(row.get("total_parents") or 0),
+        "total_admins": int(row.get("total_admins") or 0),
         "attendance_attended_pct": attendance_attended_pct,
         "attendance_absent_pct": attendance_absent_pct,
         "attendance_attended_count": hadir_att,
         "attendance_absent_count": belum_att,
-        "total_attendance_records": total_att
+        "total_attendance_records": total_att,
     }
+    _SUMMARY_CACHE["data"] = result
+    _SUMMARY_CACHE["ts"] = now
+    _SUMMARY_CACHE["day"] = today_str
+    return dict(result)
 
 def get_students_report(status_filter=None, program_filter=None, search=None):
     """Laporan data siswa dengan filter."""
