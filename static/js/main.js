@@ -381,6 +381,7 @@ function initMain() {
 
   const openPosterModal = (trigger) => {
     if (!trigger) return;
+    window.__dpActivePosterCard = trigger.closest(".dp-sophie-card") || trigger;
     const src = trigger.getAttribute("data-poster-src") || "";
     const ttl = trigger.getAttribute("data-poster-title") || "Pencapaian Siswa";
     const imgEl = document.getElementById("dpPosterModalImg");

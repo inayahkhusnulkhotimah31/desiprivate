@@ -7280,6 +7280,15 @@ img,
   text-align: center;
 }
 
+.dp-poster-modal-caption.has-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 6px 4px 10px;
+}
+
 .dp-poster-modal-title {
   font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
   font-size: 15.5px;
@@ -7287,6 +7296,26 @@ img,
   line-height: 1.35;
   letter-spacing: -0.01em;
   color: #0F172A;
+}
+
+.dp-poster-edit-btn {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.dp-poster-edit-btn:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
 }
 
 .dp-sophie-frost {

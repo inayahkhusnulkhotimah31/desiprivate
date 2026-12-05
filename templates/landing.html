@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=82">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=83">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -481,8 +481,11 @@
         <div class="dp-poster-modal-frame">
           <img id="dpPosterModalImg" src="" alt="Poster Pencapaian DESI PRIVAT" class="dp-poster-modal-img" draggable="false">
         </div>
-        <div class="dp-poster-modal-caption">
+        <div class="dp-poster-modal-caption{% if current_user and current_user.role in ('admin', 'owner') %} has-actions{% endif %}">
           <div class="dp-poster-modal-title" id="dpPosterModalTitle">Pencapaian Siswa</div>
+          {% if current_user and current_user.role in ('admin', 'owner') %}
+          <button type="button" class="dp-poster-edit-btn" id="dpPosterEditBtn">Sunting</button>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -526,6 +529,7 @@
           </div>
         </div>
         <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="dpAchDeleteBtn" style="margin-right: auto; color: #DC2626; border-color: #FECACA; display: none;">Hapus</button>
           <button type="button" class="btn btn-outline" onclick="closeModal('dpAddAchievementModal')">Batal</button>
           <button type="submit" class="btn btn-primary">Simpan</button>
         </div>
@@ -543,7 +547,7 @@
     </button>
   </div>
 
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=40" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=41" defer></script>
   <script>
 (function () {
       const roleLink = document.querySelector("a.dp-nav-role-link");
@@ -567,10 +571,12 @@
       }
 
       const STORAGE_KEY = "dp_custom_achievements";
+      const OVERRIDE_KEY = "dp_ach_overrides";
       const grid = document.querySelector(".dp-achievement-grid");
       const addCard = document.getElementById("dpAddAchievementCard");
       const canManage = Boolean(addCard);
       const fallbackImg = "{{ url_for('static', filename='images/client/pencapaian_01.webp') }}";
+      let editingCard = null;
 
       function loadItems() {
         try {
@@ -583,11 +589,41 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
       }
 
-      function openPoster(src, title) {
+      function loadOverrides() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) { return {}; }
+      }
+
+      function saveOverrides(map) {
+        try { localStorage.setItem(OVERRIDE_KEY, JSON.stringify(map)); } catch (_) {}
+      }
+
+      function applyCardData(card, data) {
+        const img = card.querySelector(".dp-sophie-img");
+        const nameEl = card.querySelector(".dp-sophie-name");
+        const descEl = card.querySelector(".dp-sophie-desc");
+        const stats = card.querySelectorAll(".dp-sophie-stat");
+        if (img && data.img) { img.src = data.img; img.alt = data.name || img.alt; }
+        if (data.img) card.setAttribute("data-poster-src", data.img);
+        if (data.name) {
+          card.setAttribute("data-poster-title", data.name);
+          if (nameEl) nameEl.textContent = data.name;
+        }
+        if (descEl && data.desc !== undefined) descEl.textContent = data.desc;
+        if (stats[0] && data.badge !== undefined) stats[0].textContent = data.badge;
+        if (stats[1] && data.year !== undefined) stats[1].textContent = data.year;
+      }
+
+      function openPoster(card) {
+        window.__dpActivePosterCard = card;
+        const src = card.getAttribute("data-poster-src") || fallbackImg;
+        const title = card.getAttribute("data-poster-title") || "Pencapaian Siswa";
         const imgEl = document.getElementById("dpPosterModalImg");
         const ttlEl = document.getElementById("dpPosterModalTitle");
-        if (imgEl) imgEl.src = src || fallbackImg;
-        if (ttlEl) ttlEl.textContent = title || "Pencapaian Siswa";
+        if (imgEl) imgEl.src = src;
+        if (ttlEl) ttlEl.textContent = title;
         if (typeof window.openModal === "function") window.openModal("dpPosterModal");
       }
 
@@ -597,7 +633,8 @@
         art.setAttribute("role", "button");
         art.setAttribute("tabindex", "0");
         art.setAttribute("data-ach-id", item.id);
-        const imgSrc = item.img || fallbackImg;
+        art.setAttribute("data-poster-src", item.img || fallbackImg);
+        art.setAttribute("data-poster-title", item.name || "Pencapaian Siswa");
         art.innerHTML =
           '<div class="dp-sophie-inner">' +
             '<img class="dp-sophie-img" width="640" height="800" loading="lazy" decoding="async">' +
@@ -607,34 +644,18 @@
                 '<span class="dp-verified-badge" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#16A34A"/><path d="M8.5 12.4l2.3 2.3 4.8-5.1" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '</div>' +
               '<p class="dp-sophie-desc"></p>' +
-              '<div class="dp-sophie-foot"><div class="dp-sophie-stats"><span class="dp-sophie-stat dp-ach-b"></span><span class="dp-sophie-stat dp-ach-y"></span></div></div>' +
+              '<div class="dp-sophie-foot"><div class="dp-sophie-stats"><span class="dp-sophie-stat"></span><span class="dp-sophie-stat"></span></div></div>' +
             '</div>' +
           '</div>';
-        const img = art.querySelector(".dp-sophie-img");
-        img.src = imgSrc;
-        img.alt = item.name || "Pencapaian Siswa";
-        art.querySelector(".dp-sophie-name").textContent = item.name || "";
-        art.querySelector(".dp-sophie-desc").textContent = item.desc || "";
-        art.querySelector(".dp-ach-b").textContent = item.badge || "Prestasi";
-        art.querySelector(".dp-ach-y").textContent = item.year || "2026";
+        applyCardData(art, {
+          name: item.name || "",
+          desc: item.desc || "",
+          badge: item.badge || "Prestasi",
+          year: item.year || "2026",
+          img: item.img || fallbackImg
+        });
 
-        if (canManage) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "dp-custom-ach-del";
-          delBtn.setAttribute("aria-label", "Hapus pencapaian");
-          delBtn.title = "Hapus pencapaian";
-          delBtn.textContent = "×";
-          delBtn.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            const next = loadItems().filter(function (x) { return x.id !== item.id; });
-            saveItems(next);
-            art.remove();
-          });
-          art.querySelector(".dp-sophie-inner").appendChild(delBtn);
-        }
-
-        const triggerOpen = function () { openPoster(imgSrc, item.name); };
+        const triggerOpen = function () { openPoster(art); };
         art.addEventListener("click", triggerOpen);
         art.addEventListener("keydown", function (ev) {
           if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); triggerOpen(); }
@@ -643,6 +664,12 @@
       }
 
       if (grid) {
+        const overrides = loadOverrides();
+        grid.querySelectorAll("article.dp-sophie-card:not(.dp-custom-ach-card)").forEach(function (card, idx) {
+          const key = "builtin_" + idx;
+          card.setAttribute("data-ach-key", key);
+          if (overrides[key]) applyCardData(card, overrides[key]);
+        });
         loadItems().forEach(function (item) {
           const card = buildCard(item);
           if (addCard) grid.insertBefore(card, addCard);
@@ -650,16 +677,56 @@
         });
       }
 
-      if (addCard) {
+      const modalTitleEl = document.getElementById("dpAddAchTitle");
+      const delBtn = document.getElementById("dpAchDeleteBtn");
+      const achForm = document.getElementById("dpAddAchievementForm");
+
+      if (addCard && achForm) {
         addCard.addEventListener("click", function () {
+          editingCard = null;
+          achForm.reset();
+          const yearEl = document.getElementById("dpAchYear");
+          if (yearEl) yearEl.value = "2026";
+          if (modalTitleEl) modalTitleEl.textContent = "Tambah Pencapaian";
+          if (delBtn) delBtn.style.display = "none";
           if (typeof window.openModal === "function") window.openModal("dpAddAchievementModal");
         });
       }
 
-      const achForm = document.getElementById("dpAddAchievementForm");
+      const editBtn = document.getElementById("dpPosterEditBtn");
+      if (editBtn && achForm) {
+        editBtn.addEventListener("click", function () {
+          const card = window.__dpActivePosterCard;
+          if (!card) return;
+          editingCard = card;
+          const stats = card.querySelectorAll(".dp-sophie-stat");
+          document.getElementById("dpAchName").value = (card.querySelector(".dp-sophie-name") && card.querySelector(".dp-sophie-name").textContent.trim()) || card.getAttribute("data-poster-title") || "";
+          document.getElementById("dpAchDesc").value = (card.querySelector(".dp-sophie-desc") && card.querySelector(".dp-sophie-desc").textContent.trim()) || "";
+          document.getElementById("dpAchBadge").value = (stats[0] && stats[0].textContent.trim()) || "Prestasi";
+          document.getElementById("dpAchYear").value = (stats[1] && stats[1].textContent.trim()) || "2026";
+          const photoEl = document.getElementById("dpAchPhoto");
+          if (photoEl) photoEl.value = "";
+          if (modalTitleEl) modalTitleEl.textContent = "Sunting Pencapaian";
+          if (delBtn) delBtn.style.display = card.hasAttribute("data-ach-id") ? "inline-flex" : "none";
+          if (typeof window.closeModal === "function") window.closeModal("dpPosterModal");
+          if (typeof window.openModal === "function") window.openModal("dpAddAchievementModal");
+        });
+      }
+
+      if (delBtn) {
+        delBtn.addEventListener("click", function () {
+          if (!editingCard || !editingCard.hasAttribute("data-ach-id")) return;
+          const id = editingCard.getAttribute("data-ach-id");
+          saveItems(loadItems().filter(function (x) { return x.id !== id; }));
+          editingCard.remove();
+          editingCard = null;
+          if (typeof window.closeModal === "function") window.closeModal("dpAddAchievementModal");
+        });
+      }
+
       if (achForm && grid && addCard) {
-        function readCompressedImage(file, cb) {
-          if (!file) { cb(fallbackImg); return; }
+        function readCompressedImage(file, existingSrc, cb) {
+          if (!file) { cb(existingSrc || fallbackImg); return; }
           const reader = new FileReader();
           reader.onload = function () {
             const img = new Image();
@@ -673,10 +740,10 @@
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
               cb(canvas.toDataURL("image/jpeg", 0.78));
             };
-            img.onerror = function () { cb(fallbackImg); };
+            img.onerror = function () { cb(existingSrc || fallbackImg); };
             img.src = reader.result;
           };
-          reader.onerror = function () { cb(fallbackImg); };
+          reader.onerror = function () { cb(existingSrc || fallbackImg); };
           reader.readAsDataURL(file);
         }
 
@@ -689,12 +756,28 @@
           const fileInput = document.getElementById("dpAchPhoto");
           const file = fileInput && fileInput.files && fileInput.files[0];
           if (!name || !desc) return;
-          readCompressedImage(file, function (imgData) {
-            const item = { id: "ach_" + Date.now(), name: name, desc: desc, badge: badge, year: year, img: imgData };
-            const items = loadItems();
-            items.push(item);
-            saveItems(items);
-            grid.insertBefore(buildCard(item), addCard);
+          const existingSrc = editingCard ? (editingCard.getAttribute("data-poster-src") || fallbackImg) : fallbackImg;
+          readCompressedImage(file, existingSrc, function (imgData) {
+            if (editingCard) {
+              const updated = { name: name, desc: desc, badge: badge, year: year, img: imgData };
+              applyCardData(editingCard, updated);
+              if (editingCard.hasAttribute("data-ach-id")) {
+                const id = editingCard.getAttribute("data-ach-id");
+                const items = loadItems().map(function (x) { return x.id === id ? Object.assign({}, x, updated) : x; });
+                saveItems(items);
+              } else if (editingCard.hasAttribute("data-ach-key")) {
+                const overrides = loadOverrides();
+                overrides[editingCard.getAttribute("data-ach-key")] = updated;
+                saveOverrides(overrides);
+              }
+              editingCard = null;
+            } else {
+              const item = { id: "ach_" + Date.now(), name: name, desc: desc, badge: badge, year: year, img: imgData };
+              const items = loadItems();
+              items.push(item);
+              saveItems(items);
+              grid.insertBefore(buildCard(item), addCard);
+            }
             achForm.reset();
             const yearEl = document.getElementById("dpAchYear");
             if (yearEl) yearEl.value = "2026";
