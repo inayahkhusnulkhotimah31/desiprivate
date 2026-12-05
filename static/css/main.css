@@ -11436,19 +11436,12 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 }
 
 .dp-shell-floating-nav .dp-brand-version {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: #F1F5F9;
-  border: 1px solid #E2E8F0;
-  color: #475569;
+  display: inline-block;
+  color: #64748B;
   font-family: 'DM Sans', system-ui, sans-serif;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -11480,9 +11473,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
     gap: 5px;
   }
   .dp-shell-floating-nav .dp-brand-version {
-    height: 17px;
-    padding: 0 5px;
-    font-size: 0.6rem;
+    font-size: 0.66rem;
   }
   .dp-shell-floating-nav .navbar-actions {
     gap: 6px;
