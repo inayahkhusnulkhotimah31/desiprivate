@@ -5875,13 +5875,6 @@ body.dp-page-leaving .dp-login-shell {
     opacity var(--dur-enter) ease;
 }
 
-@media (hover: hover) {
-  .dp-achievement-grid:has(.dp-sophie-card:hover) .dp-sophie-card:not(:hover) {
-    opacity: 0.91;
-    transform: scale(0.992);
-  }
-}
-
 .dp-sophie-card:hover {
   transform: translateY(-4px);
   border-color: rgba(0, 147, 214, 0.35);

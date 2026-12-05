@@ -4,6 +4,7 @@ let dpIsScrollLocked = false;
 function lockPageScroll() {
   if (dpIsScrollLocked) return;
   dpLockedScrollY = window.scrollY || window.pageYOffset || 0;
+  const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
   dpIsScrollLocked = true;
   document.documentElement.classList.add("dp-scroll-lock");
   document.body.style.position = "fixed";
@@ -12,6 +13,9 @@ function lockPageScroll() {
   document.body.style.right = "0";
   document.body.style.width = "100%";
   document.body.style.overflow = "hidden";
+  if (scrollbarWidth > 0) {
+    document.body.style.paddingRight = `${scrollbarWidth}px`;
+  }
 }
 
 function unlockPageScroll() {
@@ -21,6 +25,7 @@ function unlockPageScroll() {
   if (!dpIsScrollLocked) {
     document.documentElement.classList.remove("dp-scroll-lock");
     document.body.style.overflow = "";
+    document.body.style.paddingRight = "";
     return;
   }
   dpIsScrollLocked = false;
@@ -33,6 +38,7 @@ function unlockPageScroll() {
   document.body.style.right = "";
   document.body.style.width = "";
   document.body.style.overflow = "";
+  document.body.style.paddingRight = "";
   window.scrollTo(0, dpLockedScrollY);
   document.documentElement.style.scrollBehavior = prevBehavior;
 }
