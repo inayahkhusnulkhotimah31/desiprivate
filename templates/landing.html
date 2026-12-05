@@ -805,7 +805,7 @@
         deckEl.addEventListener("pointerdown", function (ev) {
           if (ev.button !== 0 && ev.pointerType === "mouse") return;
           if (ev.target && ev.target.closest && ev.target.closest(".dp-poster-edit-btn, .dp-poster-close-btn")) return;
-          if (!ev.target || !ev.target.closest || !ev.target.closest(".dp-poster-slide.is-center")) return;
+          if (!ev.target || !ev.target.closest || !ev.target.closest(".dp-poster-slide")) return;
           isDragging = true;
           dragMoved = false;
           dragStartX = ev.clientX;
