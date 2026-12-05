@@ -10886,6 +10886,48 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
   .dp-poster-close-btn {
     display: none !important;
   }
+
+  #dpPosterModal {
+    align-items: flex-end !important;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px !important;
+    gap: 0 !important;
+  }
+
+  .dp-poster-deck {
+    width: 100% !important;
+    height: 82dvh !important;
+    max-height: 82dvh !important;
+    align-items: flex-end !important;
+  }
+
+  .dp-poster-slide {
+    --r-poster-outer: 22px;
+    --r-poster-pad: 10px;
+    bottom: 0;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: 82dvh !important;
+    border-radius: 22px !important;
+  }
+
+  .dp-poster-slide::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #D1D5DB;
+    margin: 10px auto 4px auto;
+    flex-shrink: 0;
+  }
+
+  .dp-poster-slide .dp-poster-modal-body {
+    padding: 4px 10px 12px 10px !important;
+  }
+
+  .dp-poster-slide .dp-poster-modal-frame {
+    max-height: calc(82dvh - 116px);
+  }
 }
 
 .dp-nav-login-btn,
