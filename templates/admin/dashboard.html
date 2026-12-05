@@ -292,7 +292,7 @@
                     <strong>{{ n.title }}</strong>
                     <span>{{ n.created_at|date_indo }}</span>
                   </div>
-                  <div class="dp-sublist-body">{{ n.message }}</div>
+                  <div class="dp-sublist-body">{% if '@ghulamramadhan_' in (n.message or '') %}{% set parts = n.message.split('@ghulamramadhan_') %}{{ parts[0] }}<a href="https://www.instagram.com/ghulamramadhan_" target="_blank" rel="noopener noreferrer" style="color: var(--blue-primary); font-weight: 600; text-decoration: none;">@ghulamramadhan_</a>{{ parts[1:]|join('@ghulamramadhan_') }}{% else %}{{ n.message }}{% endif %}</div>
                 </div>
                 {% else %}
                 <div class="dp-empty-row">Tidak ada notifikasi baru.</div>

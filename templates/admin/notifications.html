@@ -26,7 +26,12 @@
             {% endif %}
           </div>
           <p style="font-size: 13px; color: var(--text-body); margin: 0 0 6px 0; line-height: 1.45;">
-            {{ n.message }}
+            {% if '@ghulamramadhan_' in (n.message or '') %}
+              {% set parts = n.message.split('@ghulamramadhan_') %}
+              {{ parts[0] }}<a href="https://www.instagram.com/ghulamramadhan_" target="_blank" rel="noopener noreferrer" style="color: var(--blue-primary); font-weight: 600; text-decoration: none;">@ghulamramadhan_</a>{{ parts[1:]|join('@ghulamramadhan_') }}
+            {% else %}
+              {{ n.message }}
+            {% endif %}
           </p>
           <div style="display: flex; align-items: center; gap: 12px;">
             <span style="font-size: 11.5px; color: var(--text-muted);">{{ n.created_at|date_indo }}</span>
