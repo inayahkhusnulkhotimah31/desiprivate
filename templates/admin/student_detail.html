@@ -18,27 +18,35 @@
 
 <div class="card">
   <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-    <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
-      <div style="width: 44px; height: 44px; border-radius: 10px; background: #083A54; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex-shrink: 0;">
+    <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+      <div style="width: 42px; height: 42px; border-radius: 10px; background: #083A54; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex-shrink: 0;">
         {{ student.full_name[:1].upper() if student.full_name else 'S' }}
       </div>
       <div style="min-width: 0;">
         <h2 style="font-size: 1.15rem; font-weight: 800; color: #083A54; margin: 0; text-transform: capitalize;">{{ student.full_name }}</h2>
         <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
-          {{ student.school or 'Sekolah belum diisi' }} ({{ student.grade or '-' }}) · Wali: <strong style="text-transform: capitalize;">{{ student.parent_name }}</strong>
+          {{ student.school or 'Sekolah belum diisi' }}{% if student.grade %} · {{ student.grade }}{% endif %} · Wali: <strong style="text-transform: capitalize; color: #334155;">{{ student.parent_name }}</strong>
         </div>
       </div>
     </div>
-    <div style="display: flex; gap: 16px; align-items: center;">
+    <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
       <div style="text-align: right;">
-        <div style="font-size: 11.5px; color: var(--text-muted);">Program aktif</div>
-        <strong class="dp-tabular" style="font-size: 15px; color: var(--navy-dark);">{{ programs|length }}</strong>
+        <div style="font-size: 11px; color: var(--text-muted);">Program aktif</div>
+        <strong class="dp-tabular" style="font-size: 14.5px; color: #083A54;">{{ programs|length }}</strong>
       </div>
-      <div style="width: 1px; height: 28px; background: rgba(15, 23, 42, 0.1);"></div>
+      <div style="width: 1px; height: 26px; background: rgba(15, 23, 42, 0.1);"></div>
       <div style="text-align: right;">
-        <div style="font-size: 11.5px; color: var(--text-muted);">Sesi selesai</div>
-        <strong class="dp-tabular" style="font-size: 15px; color: var(--navy-dark);">{{ meeting_stats.total_completed }}</strong>
+        <div style="font-size: 11px; color: var(--text-muted);">Sesi selesai</div>
+        <strong class="dp-tabular" style="font-size: 14.5px; color: #083A54;">{{ meeting_stats.total_completed }}</strong>
       </div>
+      <div style="width: 1px; height: 26px; background: rgba(15, 23, 42, 0.1);"></div>
+      <div style="text-align: right;">
+        <div style="font-size: 11px; color: var(--text-muted);">Sesi berikutnya</div>
+        <strong class="dp-tabular" style="font-size: 13.5px; color: #0369A1;">{{ meeting_stats.next_meeting_str }}</strong>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openInitialMeetingModal()">
+        Baseline
+      </button>
     </div>
   </div>
 </div>
@@ -54,52 +62,34 @@
           <table class="table-desi">
             <thead>
               <tr>
-                <th>Program Les</th>
-                <th>Siklus Periode & Pertemuan</th>
-                <th>Mentor Pengampu</th>
-                <th>Mulai / Selesai</th>
+                <th>Program</th>
+                <th>Siklus &amp; Sesi</th>
+                <th>Mentor</th>
                 <th>Status</th>
-                <th style="text-align: right; min-width: 140px;">Aksi</th>
+                <th style="text-align: right;">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {% for pr in programs %}
               <tr>
                 <td>
-                  <strong>{{ pr.program_name }}</strong>
-                  {% if pr.notes %}
-                    <div style="font-size: 11.5px; color: var(--gray-500); margin-top: 2px;">{{ pr.notes }}</div>
-                  {% endif %}
+                  <strong style="color: #083A54;">{{ pr.program_name }}</strong>
+                  <div style="font-size: 11.5px; color: var(--text-muted);">{{ pr.start_date|date_indo }}{% if pr.notes %} · {{ pr.notes }}{% endif %}</div>
                 </td>
                 <td>
-                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                    <span class="badge badge-period" style="font-size: 12px; padding: 4px 8px;">
-                      {{ pr.meeting_stats.next_meeting_bracket }}
-                    </span>
-                    <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 11px; padding: 3px 7px; font-weight: 600;">
-                      {{ pr.meetings_per_period or 8 }} Pertemuan / Periode
-                    </span>
-                  </div>
-                  <div style="font-size: 11.5px; color: var(--gray-600); margin-top: 4px;">
-                    Total: <strong>{{ pr.meeting_stats.total_completed }} sesi</strong>
-                    (Sistem: {{ pr.meeting_stats.valid_attendance_count }}{% if pr.meeting_stats.initial_offset > 0 %}, Awal: P{{ pr.meeting_stats.initial_period }}/M{{ pr.meeting_stats.initial_meeting }}{% endif %})
+                  <div style="font-weight: 600; color: #0369A1; font-size: 12.5px;">{{ pr.meeting_stats.next_meeting_bracket }}</div>
+                  <div style="font-size: 11.5px; color: var(--text-muted);">
+                    {{ pr.meeting_stats.total_completed }} sesi · {{ pr.meetings_per_period or 8 }}/periode
                   </div>
                 </td>
-                <td>{{ pr.mentor_name or 'Belum ditentukan' }}</td>
-                <td>
-                  <div>{{ pr.start_date|date_indo }}</div>
-                  {% if pr.end_date %}
-                  <div style="font-size: 11px; color: var(--gray-500);">s/d {{ pr.end_date|date_indo }}</div>
-                  {% endif %}
-                </td>
+                <td>{{ pr.mentor_name or '—' }}</td>
                 <td>{{ pr.status|status_badge|safe }}</td>
                 <td style="text-align: right;">
                   <div style="display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; flex-wrap: nowrap;">
                     <button
                       type="button"
-                      class="btn btn-primary btn-sm"
-                      style="padding: 4px 8px; font-size: 11.5px; white-space: nowrap;"
-                      title="Atur Riwayat Periode Awal Program Ini (Siswa Lama)"
+                      class="btn btn-outline-primary btn-sm"
+                      title="Atur Riwayat Periode Awal"
                       data-sp-id="{{ pr.id }}"
                       data-program-id="{{ pr.program_id }}"
                       data-program-name="{{ pr.program_name }}"
@@ -108,12 +98,11 @@
                       data-notes="{{ pr.meeting_stats.offset_notes or '' }}"
                       onclick="btnOpenProgramInitialModal(this)"
                     >
-                      {{ icon('settings') }} Periode
+                      Periode
                     </button>
                     <button
                       type="button"
                       class="btn btn-secondary btn-sm"
-                      style="padding: 4px 8px; font-size: 11.5px; white-space: nowrap;"
                       data-sp-id="{{ pr.id }}"
                       data-program-id="{{ pr.program_id }}"
                       data-mentor-id="{{ pr.mentor_id or '' }}"
@@ -124,7 +113,7 @@
                       data-mpp="{{ pr.meetings_per_period or 8 }}"
                       onclick="btnOpenEditStudentProgramModal(this)"
                     >
-                      {{ icon('edit') }} Edit
+                      Edit
                     </button>
                     <form
                       method="POST"
@@ -133,7 +122,7 @@
                       onsubmit="return confirm('Apakah Anda yakin ingin menghapus program {{ pr.program_name }} dari siswa ini? Riwayat jadwal lama tidak akan terhapus.');"
                     >
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                      <button type="submit" class="btn btn-danger btn-sm" style="padding: 4px 8px; font-size: 11.5px;" title="Hapus Program">
+                      <button type="submit" class="btn btn-danger btn-sm" title="Hapus Program">
                         {{ icon('trash') }}
                       </button>
                     </form>
@@ -142,8 +131,8 @@
               </tr>
               {% else %}
               <tr>
-                <td colspan="6" style="text-align: center; color: var(--gray-500); padding: 16px;">
-                  Belum ada program yang terdaftar untuk siswa ini. Silakan klik tombol <strong>{{ icon('plus') }} Tambah Program</strong>.
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                  Belum ada program yang terdaftar untuk siswa ini.
                 </td>
               </tr>
               {% endfor %}
@@ -155,124 +144,61 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Riwayat Laporan Perkembangan Siswa</div>
-      </div>
-      <div class="card-body">
-        {% for prog in progress_list %}
-        <div class="progress-card">
-          <div class="progress-header" style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <strong style="color: var(--navy-primary); font-size: 15px;">{{ prog.program_name }}</strong>
-              <div style="font-size: 12px; color: var(--gray-500);">Mentor: {{ prog.mentor_name }} - Tanggal Sesi: {{ prog.session_date|date_indo }}</div>
-            </div>
-            {% if prog.documentation_photo %}
-              <a href="{{ url_for('serve_session_photo', filename=prog.documentation_photo) }}" target="_blank" class="btn btn-sm btn-outline-primary" style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 8px;">
-                {{ icon('camera') }} Lihat Dokumentasi Foto
-              </a>
-            {% elif prog.documentation_status == 'menunggu' %}
-              <span class="badge badge-warning" style="font-size: 11px;">{{ icon('alert') }} Foto Menunggu Verifikasi</span>
-            {% endif %}
-          </div>
-          <div class="progress-grid">
-            <div class="progress-item-box">
-              <div class="progress-item-label">Materi yang Dipelajari</div>
-              <div class="progress-item-text">{{ prog.topics_covered }}</div>
-            </div>
-            <div class="progress-item-box success">
-              <div class="progress-item-label">Kemampuan Telah Dikuasai</div>
-              <div class="progress-item-text">{{ prog.skills_mastered or '-' }}</div>
-            </div>
-            <div class="progress-item-box warning">
-              <div class="progress-item-label">Kesulitan yang Dialami</div>
-              <div class="progress-item-text">{{ prog.difficulties or '-' }}</div>
-            </div>
-            <div class="progress-item-box info">
-              <div class="progress-item-label">Rekomendasi Sesi Berikutnya</div>
-              <div class="progress-item-text">{{ prog.recommendations or '-' }}</div>
-            </div>
-          </div>
-          {% if prog.additional_notes %}
-          <div style="margin-top: 10px; font-size: 12px; color: var(--gray-500); font-style: italic;">
-            Catatan Tambahan: {{ prog.additional_notes }}
-          </div>
-          {% endif %}
-        </div>
-        {% else %}
-        <div style="text-align: center; color: var(--gray-500); padding: 24px;">
-          Belum ada laporan perkembangan belajar yang tercatat.
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom: 12px;">
-      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <div>
-          <div class="card-title">Jadwal Les Rutin Mingguan</div>
-          <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Jadwal berulang setiap minggu untuk siswa ini.</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="openModal('addStudentRoutineModal')" style="white-space: nowrap;">
-          {{ icon('plus') }} Tambah Jadwal
+        <div class="card-title">Jadwal Les Rutin Mingguan</div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('addStudentRoutineModal')">
+          {{ icon('plus') }} Jadwal
         </button>
       </div>
-      <div class="card-body" style="padding: 0;">
+      <div class="card-body" style="padding: 0 !important;">
         <div class="table-responsive">
           <table class="table-desi">
             <thead>
               <tr>
-                <th>Hari & Jam</th>
-                <th>Program & Fokus Materi</th>
-                <th>Mentor Pengampu</th>
-                <th>Catatan</th>
-                <th style="text-align: right; min-width: 130px;">Aksi</th>
+                <th>Jadwal</th>
+                <th>Program</th>
+                <th>Mentor</th>
+                <th style="text-align: right;">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {% for rs in routine_schedules %}
               <tr>
                 <td>
-                  <strong style="color: var(--navy-dark); font-size: 13px;">{{ icon('calendar') }} {{ rs.day_name }}</strong>
-                  <div style="font-size: 12px; color: var(--blue-brand); font-weight: 600;">
-                    {{ icon('clock') }} {{ rs.start_time }} - {{ rs.end_time }} WIB
-                  </div>
+                  <strong style="color: #083A54;">{{ rs.day_name }}</strong>
+                  <div class="dp-tabular" style="font-size: 11.5px; color: var(--text-muted);">{{ rs.start_time }}–{{ rs.end_time }}</div>
                 </td>
                 <td>
                   <div style="font-weight: 600;">{{ rs.program_name }}</div>
-                  {% if rs.subject_info %}
-                    <div style="font-size: 11px; color: var(--blue-brand);">{{ icon('target') }} {{ rs.subject_info }}</div>
+                  {% if rs.subject_info or rs.notes %}
+                    <div style="font-size: 11.5px; color: var(--text-muted);">{{ rs.subject_info or rs.notes }}</div>
                   {% endif %}
                 </td>
                 <td>
-                  <div style="font-weight: 600;">{{ icon('mentor') }} {{ rs.mentor_name }}</div>
+                  <div style="font-weight: 500;">{{ rs.mentor_name }}</div>
                   {% if rs.mentor_phone %}
-                    <div style="font-size: 11px; color: var(--text-muted);">{{ icon('phone') }} {{ rs.mentor_phone }}</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">{{ rs.mentor_phone }}</div>
                   {% endif %}
-                </td>
-                <td>
-                  <div style="font-size: 11.5px; color: var(--text-muted);">{{ rs.notes or '-' }}</div>
                 </td>
                 <td style="text-align: right;">
-                  <div style="display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; white-space: nowrap;">
+                  <div style="display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; flex-wrap: nowrap;">
                     <button
                       type="button"
                       class="btn btn-secondary btn-sm"
-                      style="padding: 4px 8px; font-size: 11.5px;"
                       onclick="openEditStudentRoutineModal({{ rs.id }}, {{ rs.day_of_week }}, '{{ rs.start_time }}', '{{ rs.end_time }}', {{ rs.mentor_id }}, '{{ rs.subject_info|default('', true) }}', '{{ rs.notes|default('', true) }}')"
-                      title="Edit Jadwal"
                     >
-                      {{ icon('edit') }} Edit
+                      Edit
                     </button>
                     <form method="POST" action="{{ url_for('admin.admin_delete_routine_schedule', routine_id=rs.id) }}" onsubmit="return confirm('Hapus slot jadwal rutin hari {{ rs.day_name }} ini?');" style="display:inline; margin: 0;">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                      <button type="submit" class="btn btn-danger btn-sm" style="padding: 4px 8px; font-size: 11.5px;" title="Hapus">{{ icon('trash') }}</button>
+                      <button type="submit" class="btn btn-danger btn-sm" title="Hapus">{{ icon('trash') }}</button>
                     </form>
                   </div>
                 </td>
               </tr>
               {% else %}
               <tr>
-                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 22px;">
-                  Belum ada jadwal les rutin mingguan untuk siswa ini. Klik tombol <strong>{{ icon('plus') }} Tambah Jadwal</strong> di atas untuk menetapkan jadwal.
+                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                  Belum ada jadwal rutin mingguan untuk siswa ini.
                 </td>
               </tr>
               {% endfor %}
@@ -282,20 +208,74 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 12px;">
-      <div class="card-header">
-        <div class="card-title">Riwayat Sesi Jadwal, Pertemuan & Kehadiran</div>
+    <details class="dp-dash-accordion" style="margin-bottom: 12px;">
+      <summary class="dp-dash-accordion-summary">
+        <span>Riwayat Laporan Perkembangan</span>
+        <span class="dp-dash-accordion-meta">{{ progress_list|length }} laporan ▾</span>
+      </summary>
+      <div class="card-body">
+        {% for prog in progress_list %}
+        <div class="progress-card">
+          <div class="progress-header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <div>
+              <strong style="color: #083A54; font-size: 14px;">{{ prog.program_name }}</strong>
+              <div style="font-size: 12px; color: var(--text-muted);">Mentor: {{ prog.mentor_name }} · {{ prog.session_date|date_indo }}</div>
+            </div>
+            {% if prog.documentation_photo %}
+              <a href="{{ url_for('serve_session_photo', filename=prog.documentation_photo) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                Lihat Foto
+              </a>
+            {% elif prog.documentation_status == 'menunggu' %}
+              <span class="badge badge-warning">Menunggu Foto</span>
+            {% endif %}
+          </div>
+          <div class="progress-grid">
+            <div class="progress-item-box">
+              <div class="progress-item-label">Materi</div>
+              <div class="progress-item-text">{{ prog.topics_covered }}</div>
+            </div>
+            <div class="progress-item-box success">
+              <div class="progress-item-label">Dikuasai</div>
+              <div class="progress-item-text">{{ prog.skills_mastered or '—' }}</div>
+            </div>
+            <div class="progress-item-box warning">
+              <div class="progress-item-label">Kesulitan</div>
+              <div class="progress-item-text">{{ prog.difficulties or '—' }}</div>
+            </div>
+            <div class="progress-item-box info">
+              <div class="progress-item-label">Rekomendasi</div>
+              <div class="progress-item-text">{{ prog.recommendations or '—' }}</div>
+            </div>
+          </div>
+          {% if prog.additional_notes %}
+          <div style="margin-top: 8px; font-size: 12px; color: var(--text-muted);">
+            Catatan: {{ prog.additional_notes }}
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div style="text-align: center; color: var(--text-muted); padding: 18px;">
+          Belum ada laporan perkembangan belajar yang tercatat.
+        </div>
+        {% endfor %}
       </div>
-      <div class="card-body" style="padding: 0;">
+    </details>
+
+    <details class="dp-dash-accordion">
+      <summary class="dp-dash-accordion-summary">
+        <span>Riwayat Sesi &amp; Kehadiran</span>
+        <span class="dp-dash-accordion-meta">{{ schedules|length }} sesi ▾</span>
+      </summary>
+      <div class="card-body" style="padding: 0 !important;">
         <div class="table-responsive">
           <table class="table-desi">
             <thead>
               <tr>
-                <th>Tanggal & Waktu</th>
-                <th>Program & Mentor</th>
-                <th>Nomor Pertemuan (Periode)</th>
-                <th>Kehadiran & Materi</th>
-                <th>Status Jadwal</th>
+                <th>Tanggal</th>
+                <th>Program &amp; Mentor</th>
+                <th>Pertemuan</th>
+                <th>Kehadiran</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -303,32 +283,24 @@
               <tr>
                 <td>
                   <strong>{{ sc.schedule_date|date_indo }}</strong>
-                  <div style="font-size: 11px; color: var(--text-muted);">{{ sc.start_time }} - {{ sc.end_time }} WIB</div>
+                  <div class="dp-tabular" style="font-size: 11px; color: var(--text-muted);">{{ sc.start_time }}–{{ sc.end_time }}</div>
                 </td>
                 <td>
                   <div style="font-weight: 600;">{{ sc.program_name }}</div>
-                  <div style="font-size: 11px; color: var(--blue-brand);">Mentor: {{ sc.mentor_name }}</div>
+                  <div style="font-size: 11.5px; color: var(--text-muted);">{{ sc.mentor_name }}</div>
                 </td>
                 <td>
                   {% if sc.attendance_status == 'hadir' and sc.meeting_number and sc.period_number %}
-                    <span class="badge badge-period" style="font-size: 12px;">
-                      Pertemuan {{ sc.meeting_number }} ({{ sc.period_number }})
-                    </span>
-                    <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">Kumulatif ke-{{ sc.cumulative_meeting }}</div>
+                    <span class="badge badge-info">P{{ sc.period_number }} · M{{ sc.meeting_number }}</span>
                   {% elif sc.attendance_status in ('izin', 'tidak_hadir') %}
                     <span class="badge badge-warning">Tidak Dihitung</span>
                   {% else %}
-                    <span class="badge badge-secondary">Belum Terlaksana</span>
+                    <span class="badge badge-secondary">Belum</span>
                   {% endif %}
                 </td>
                 <td>
                   {% if sc.attendance_status %}
-                    <div>{{ sc.attendance_status|status_badge|safe }}</div>
-                    {% if sc.att_topics %}
-                      <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; max-width: 220px;">
-                        {{ icon('book') }} {{ sc.att_topics }}
-                      </div>
-                    {% endif %}
+                    {{ sc.attendance_status|status_badge|safe }}
                   {% else %}
                     <span class="badge badge-secondary">Belum Absen</span>
                   {% endif %}
@@ -337,7 +309,7 @@
               </tr>
               {% else %}
               <tr>
-                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 18px;">
                   Belum ada sesi jadwal yang tercatat untuk siswa ini.
                 </td>
               </tr>
@@ -346,22 +318,21 @@
           </table>
         </div>
       </div>
-    </div>
+    </details>
   </div>
 
   <div class="profile-col-left">
-
-    <div class="card" style="margin-bottom: 12px;">
+    <div class="card">
       <div class="card-header">
-        <div class="card-title">Informasi Profil Siswa</div>
+        <div class="card-title">Profil Siswa</div>
       </div>
       <div class="card-body">
         <form method="POST" action="{{ url_for('admin.edit_student', student_id=student.id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
           <div class="form-group">
-            <label class="form-label">Orang Tua / Wali Murid</label>
-            <select class="form-select" name="parent_id" required>
+            <label class="form-label" for="sdParentId">Orang Tua / Wali</label>
+            <select class="form-select" id="sdParentId" name="parent_id" required>
               {% for p in parents %}
                 <option value="{{ p.id }}" {% if student.parent_id == p.id %}selected{% endif %}>{{ p.full_name }}</option>
               {% endfor %}
@@ -369,29 +340,29 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Nama Lengkap Siswa</label>
-            <input type="text" class="form-control" name="full_name" value="{{ student.full_name }}" required>
+            <label class="form-label" for="sdFullName">Nama Lengkap</label>
+            <input type="text" class="form-control" id="sdFullName" name="full_name" value="{{ student.full_name }}" required>
           </div>
 
           <div class="grid-form-2">
             <div class="form-group">
-              <label class="form-label">Asal Sekolah</label>
-              <input type="text" class="form-control" name="school" value="{{ student.school or '' }}">
+              <label class="form-label" for="sdSchool">Sekolah</label>
+              <input type="text" class="form-control" id="sdSchool" name="school" value="{{ student.school or '' }}">
             </div>
             <div class="form-group">
-              <label class="form-label">Tingkat / Kelas</label>
-              <input type="text" class="form-control" name="grade" value="{{ student.grade or '' }}">
+              <label class="form-label" for="sdGrade">Kelas</label>
+              <input type="text" class="form-control" id="sdGrade" name="grade" value="{{ student.grade or '' }}">
             </div>
           </div>
 
           <div class="grid-form-2">
             <div class="form-group">
-              <label class="form-label">Tanggal Lahir</label>
-              <input type="date" class="form-control" name="birth_date" value="{{ student.birth_date or '' }}">
+              <label class="form-label" for="sdBirth">Tanggal Lahir</label>
+              <input type="date" class="form-control" id="sdBirth" name="birth_date" value="{{ student.birth_date or '' }}">
             </div>
             <div class="form-group">
-              <label class="form-label">Status Siswa</label>
-              <select class="form-select" name="status">
+              <label class="form-label" for="sdStatus">Status</label>
+              <select class="form-select" id="sdStatus" name="status">
                 <option value="aktif" {% if student.status == 'aktif' %}selected{% endif %}>Aktif</option>
                 <option value="nonaktif" {% if student.status == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
                 <option value="berhenti" {% if student.status == 'berhenti' %}selected{% endif %}>Berhenti (Arsip)</option>
@@ -400,91 +371,51 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Alamat Pelaksanaan Les</label>
-            <textarea class="form-control" name="address" style="min-height: 60px;">{{ student.address or '' }}</textarea>
+            <label class="form-label" for="sdAddress">Alamat Les</label>
+            <textarea class="form-control" id="sdAddress" name="address" style="min-height: 54px;">{{ student.address or '' }}</textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Catatan Kebutuhan Belajar</label>
-            <textarea class="form-control" name="notes" style="min-height: 60px;">{{ student.notes or '' }}</textarea>
+            <label class="form-label" for="sdNotes">Catatan Belajar</label>
+            <textarea class="form-control" id="sdNotes" name="notes" style="min-height: 54px;">{{ student.notes or '' }}</textarea>
           </div>
 
           <button type="submit" class="btn btn-primary" style="width: 100%;">
-            {{ icon('backup') }} Simpan Perubahan Profil
+            Simpan Profil
           </button>
         </form>
 
-        <div style="display: flex; gap: 8px; margin-top: 12px;">
-          <form method="POST" action="{{ url_for('admin.archive_student', student_id=student.id) }}" style="flex: 1;" onsubmit="return confirm('Ubah status arsip siswa ini?');">
+        <div style="display: flex; gap: 8px; margin-top: 10px;">
+          <form method="POST" action="{{ url_for('admin.archive_student', student_id=student.id) }}" style="flex: 1; margin: 0;" onsubmit="return confirm('Ubah status arsip siswa ini?');">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             {% if student.status == 'aktif' %}
               <input type="hidden" name="action" value="berhenti">
-              <button type="submit" class="btn btn-warning btn-sm" style="width: 100%;" title="Arsipkan / Set Berhenti">
-                {{ icon('package') }} Arsipkan
-              </button>
+              <button type="submit" class="btn btn-warning btn-sm" style="width: 100%;">Arsipkan</button>
             {% else %}
               <input type="hidden" name="action" value="aktif">
-              <button type="submit" class="btn btn-success btn-sm" style="width: 100%;" title="Aktifkan Kembali">
-                {{ icon('check-circle') }} Aktifkan
-              </button>
+              <button type="submit" class="btn btn-outline-success btn-sm" style="width: 100%;">Aktifkan</button>
             {% endif %}
           </form>
-          <button type="button" class="btn btn-danger btn-sm" style="flex: 1;" onclick="openModal('deleteStudentModal')" title="Kelola / Hapus Siswa">
-            {{ icon('trash') }} Hapus...
+          <button type="button" class="btn btn-danger btn-sm" style="flex: 1;" onclick="openModal('deleteStudentModal')">
+            Hapus
           </button>
         </div>
       </div>
     </div>
 
-    <div class="card" style="border: 1px solid var(--border-lavender); background: var(--white-glass-strong); margin-bottom: 12px;">
-      <div class="card-header" style="background: linear-gradient(135deg, var(--blue-ultra-soft) 0%, var(--lavender-soft) 100%);">
-        <div class="card-title" style="color: var(--text-heading); font-size: 14px;">Baseline Pertemuan Siswa
-        </div>
-      </div>
-      <div class="card-body">
-        <div style="margin-bottom: 12px;">
-          <div style="font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Status Sesi Berikutnya</div>
-          <div style="margin-top: 4px;">
-            <span class="badge badge-period" style="font-size: 13.5px; padding: 5px 12px;">
-              {{ icon('arrow-right') }} {{ meeting_stats.next_meeting_str }}
-            </span>
-          </div>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; border-top: 1px dashed var(--border-subtle); padding-top: 10px; margin-bottom: 12px;">
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--text-muted);">Pertemuan Terakhir:</span>
-            <strong>{{ meeting_stats.last_meeting_str }}</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--text-muted);">Total Pertemuan Selesai:</span>
-            <strong>{{ meeting_stats.total_completed }} sesi</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--text-muted);">Baseline Awal (Siswa Lama):</span>
-            <span class="badge badge-secondary">{{ meeting_stats.initial_offset }} manual</span>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--text-muted);">Absensi Hadir Sistem:</span>
-            <span class="badge badge-success">{{ meeting_stats.valid_attendance_count }} valid</span>
-          </div>
-        </div>
-
-        <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; border-color: var(--lavender); font-size: 11.5px;" onclick="openInitialMeetingModal()">
-          {{ icon('settings') }} Atur Baseline Siswa Lama
-        </button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom: 12px;">
+    <div class="card">
       <div class="card-header">
-        <div class="card-title">Data Orang Tua / Wali</div>
+        <div class="card-title">Orang Tua / Wali</div>
       </div>
       <div class="card-body">
-        <div style="font-weight: 700; font-size: 14.5px; color: var(--navy-dark);">{{ student.parent_name }}</div>
-        <div style="font-size: 12.5px; color: var(--text-body); margin-top: 6px;">{{ icon('phone') }} Telepon: <strong><a href="tel:{{ student.parent_phone }}" style="color: var(--blue-brand); text-decoration: none;">{{ student.parent_phone }}</a></strong></div>
-        <div style="font-size: 12.5px; color: var(--text-body); margin-top: 4px;">{{ icon('mail') }} Email: {{ student.parent_email or '-' }}</div>
-        <div style="font-size: 12.5px; color: var(--text-body); margin-top: 4px;">{{ icon('school') }} Alamat: {{ student.parent_address or '-' }}</div>
+        <div style="font-weight: 700; font-size: 14px; color: #083A54; text-transform: capitalize;">{{ student.parent_name }}</div>
+        <div style="font-size: 12.5px; color: var(--text-body); margin-top: 6px;">
+          <a href="tel:{{ student.parent_phone }}" style="color: #0369A1; font-weight: 600;">{{ student.parent_phone or '—' }}</a>
+        </div>
+        {% if student.parent_email %}
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">{{ student.parent_email }}</div>
+        {% endif %}
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">{{ student.parent_address or '—' }}</div>
       </div>
     </div>
   </div>

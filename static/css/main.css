@@ -11145,14 +11145,25 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 }
 
 .dp-shell-with-floating-nav .grid-profile-layout {
+  grid-template-columns: minmax(0, 1fr) 340px !important;
   gap: 12px !important;
+  align-items: start !important;
 }
 
-.dp-shell-with-floating-nav .grid-profile-layout .card {
+@media (max-width: 1100px) {
+  .dp-shell-with-floating-nav .grid-profile-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+}
+
+.dp-shell-with-floating-nav .grid-profile-layout .card,
+.dp-shell-with-floating-nav .grid-profile-layout .dp-dash-accordion {
   margin-bottom: 12px !important;
 }
 
-.dp-shell-with-floating-nav .grid-profile-layout > div > .card:last-child {
+.dp-shell-with-floating-nav .grid-profile-layout > div > :last-child {
   margin-bottom: 0 !important;
 }
 
