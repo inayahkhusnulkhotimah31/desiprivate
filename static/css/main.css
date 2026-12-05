@@ -10900,33 +10900,33 @@ html.dp-instant-hash body {
 }
 
 
-/* V78 Viewport-Only Rendering & Zero-Lag Landing/Login -> Dashboard Transitions */
-.dp-shell-with-floating-nav .card,
-.dp-shell-with-floating-nav .dp-ops-card,
+/* V79 Below-the-Fold Only content-visibility & Zero-Lag Dashboard Entry */
 .dp-shell-with-floating-nav .dp-accordion-row,
 .dp-shell-with-floating-nav .dp-dash-accordion {
   content-visibility: auto;
-  contain-intrinsic-size: auto 240px;
+  contain-intrinsic-size: auto none auto 240px;
 }
 
-.dp-shell-with-floating-nav .table-desi tbody tr {
+.dp-shell-with-floating-nav .table-desi tbody tr:nth-child(n+16) {
   content-visibility: auto;
-  contain-intrinsic-size: auto 52px;
+  contain-intrinsic-size: auto none auto 52px;
 }
 
-.dp-sophie-card {
+.dp-sophie-card:nth-child(n+4) {
   content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
+  contain-intrinsic-size: auto none auto 420px;
 }
 
-.modal-overlay:not(.active),
-.dp-dash-accordion:not([open]) > .dp-dash-accordion-body {
-  content-visibility: hidden;
-}
+@supports (content-visibility: hidden) {
+  .modal-overlay:not(.active),
+  .dp-dash-accordion:not([open]) > .dp-dash-accordion-body {
+    content-visibility: hidden;
+  }
 
-html.dp-defer-offscreen .dp-offscreen-defer {
-  content-visibility: hidden !important;
-  contain-intrinsic-size: auto 240px;
+  html.dp-defer-offscreen .dp-offscreen-defer {
+    content-visibility: hidden !important;
+    contain-intrinsic-size: auto none auto 240px;
+  }
 }
 
 html.dp-slide-in-ltr .dp-shell-with-floating-nav {

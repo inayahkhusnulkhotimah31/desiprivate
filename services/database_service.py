@@ -19,6 +19,25 @@ class RowDict(dict):
         return super().__getitem__(key)
 
 _pg_connection_failed = False
+_pg_conn = None
+
+def _reset_pg_conn():
+    global _pg_conn
+    if _pg_conn is not None:
+        try:
+            _pg_conn.close()
+        except Exception:
+            pass
+        _pg_conn = None
+
+def _get_warm_pg_conn():
+    global _pg_conn
+    if _pg_conn is not None and not getattr(_pg_conn, "closed", True):
+        return _pg_conn
+    import psycopg
+    from psycopg.rows import dict_row
+    _pg_conn = psycopg.connect(Config.DATABASE_URL, row_factory=dict_row, connect_timeout=4)
+    return _pg_conn
 
 def is_postgres(db_path=None):
     """Mengecek apakah database yang aktif adalah PostgreSQL (Supabase)."""
@@ -85,13 +104,12 @@ def get_db(db_path=None):
     if is_postgres(db_path):
         if 'db' not in g or g.get('is_pg') is not True or getattr(g.get('db'), 'closed', True):
             try:
-                import psycopg
-                from psycopg.rows import dict_row
-                conn = psycopg.connect(Config.DATABASE_URL, row_factory=dict_row, connect_timeout=4)
+                conn = _get_warm_pg_conn()
                 g.db = conn
                 g.is_pg = True
                 return g.db
             except Exception as e:
+                _reset_pg_conn()
                 _handle_pg_error(e)
                 # Lanjut fallback ke SQLite di bawah
 
@@ -153,45 +171,58 @@ def get_direct_connection(db_path=None):
     return conn
 
 def close_db(e=None):
-    """Menutup koneksi database pada akhir request."""
+    """Menutup koneksi SQLite atau mengembalikan koneksi PostgreSQL hangat ke kondisi bersih."""
     db = g.pop('db', None)
-    g.pop('is_pg', None)
+    is_pg = g.pop('is_pg', False)
     g.pop('db_path', None)
     if db is not None:
-        try:
-            db.close()
-        except Exception:
-            pass
+        if is_pg:
+            try:
+                if not getattr(db, "closed", True):
+                    db.rollback()
+            except Exception:
+                _reset_pg_conn()
+        else:
+            try:
+                db.close()
+            except Exception:
+                pass
 
 def query_db(query, args=(), one=False, db_path=None):
     """Menjalankan query SELECT dan mengembalikan hasil (kompatibel SQLite & PostgreSQL)."""
     if is_postgres(db_path):
-        try:
-            pg_query = _prepare_postgres_sql(query)
-            is_direct = False
+        pg_query = _prepare_postgres_sql(query)
+        for attempt in range(2):
             try:
-                db = get_db(db_path)
-                if not g.get('is_pg'):
-                    raise RuntimeError("Beralih ke SQLite")
-                cur = db.cursor()
-                cur.execute(pg_query, args)
-                raw_rows = cur.fetchall()
-                cur.close()
-            except RuntimeError:
-                db = get_direct_connection(db_path)
-                if not is_postgres():
-                    raise RuntimeError("Beralih ke SQLite")
-                cur = db.cursor()
-                cur.execute(pg_query, args)
-                raw_rows = cur.fetchall()
-                cur.close()
-                db.close()
+                try:
+                    db = get_db(db_path)
+                    if not g.get('is_pg'):
+                        raise RuntimeError("Beralih ke SQLite")
+                    cur = db.cursor()
+                    cur.execute(pg_query, args)
+                    raw_rows = cur.fetchall()
+                    cur.close()
+                except RuntimeError:
+                    db = get_direct_connection(db_path)
+                    if not is_postgres():
+                        raise RuntimeError("Beralih ke SQLite")
+                    cur = db.cursor()
+                    cur.execute(pg_query, args)
+                    raw_rows = cur.fetchall()
+                    cur.close()
+                    db.close()
 
-            rows = [RowDict(r) for r in raw_rows]
-            return (rows[0] if rows else None) if one else rows
-        except Exception as e:
-            _handle_pg_error(e)
-            # Lanjut eksekusi SQLite di bawah
+                rows = [RowDict(r) for r in raw_rows]
+                return (rows[0] if rows else None) if one else rows
+            except Exception as e:
+                _reset_pg_conn()
+                if has_request_context():
+                    g.pop('db', None)
+                    g.pop('is_pg', None)
+                if attempt == 0:
+                    continue
+                _handle_pg_error(e)
+                # Lanjut eksekusi SQLite di bawah
 
     # Fallback SQLite
     try:
@@ -211,43 +242,50 @@ def query_db(query, args=(), one=False, db_path=None):
 def execute_db(query, args=(), commit=True, db_path=None):
     """Menjalankan query INSERT/UPDATE/DELETE dan mengembalikan lastrowid atau affected rows."""
     if is_postgres(db_path):
-        try:
-            pg_query = _prepare_postgres_sql(query)
-            is_insert = pg_query.strip().upper().startswith("INSERT INTO")
-            if is_insert and "RETURNING" not in pg_query.upper():
-                pg_query = pg_query.rstrip("; ") + " RETURNING id"
+        pg_query = _prepare_postgres_sql(query)
+        is_insert = pg_query.strip().upper().startswith("INSERT INTO")
+        if is_insert and "RETURNING" not in pg_query.upper():
+            pg_query = pg_query.rstrip("; ") + " RETURNING id"
 
-            is_direct = False
+        for attempt in range(2):
             try:
-                db = get_db(db_path)
-                if not g.get('is_pg'):
-                    raise RuntimeError("Beralih ke SQLite")
-            except RuntimeError:
-                db = get_direct_connection(db_path)
-                if not is_postgres():
-                    raise RuntimeError("Beralih ke SQLite")
-                is_direct = True
-
-            cur = db.cursor()
-            cur.execute(pg_query, args)
-            last_id = None
-            if is_insert:
+                is_direct = False
                 try:
-                    ret = cur.fetchone()
-                    if ret:
-                        last_id = ret.get("id") if isinstance(ret, dict) else ret[0]
-                except Exception:
-                    pass
-            row_count = cur.rowcount
-            if commit:
-                db.commit()
-            cur.close()
-            if is_direct:
-                db.close()
-            return last_id if last_id is not None else row_count
-        except Exception as e:
-            _handle_pg_error(e)
-            # Lanjut eksekusi SQLite di bawah
+                    db = get_db(db_path)
+                    if not g.get('is_pg'):
+                        raise RuntimeError("Beralih ke SQLite")
+                except RuntimeError:
+                    db = get_direct_connection(db_path)
+                    if not is_postgres():
+                        raise RuntimeError("Beralih ke SQLite")
+                    is_direct = True
+
+                cur = db.cursor()
+                cur.execute(pg_query, args)
+                last_id = None
+                if is_insert:
+                    try:
+                        ret = cur.fetchone()
+                        if ret:
+                            last_id = ret.get("id") if isinstance(ret, dict) else ret[0]
+                    except Exception:
+                        pass
+                row_count = cur.rowcount
+                if commit:
+                    db.commit()
+                cur.close()
+                if is_direct:
+                    db.close()
+                return last_id if last_id is not None else row_count
+            except Exception as e:
+                _reset_pg_conn()
+                if has_request_context():
+                    g.pop('db', None)
+                    g.pop('is_pg', None)
+                if attempt == 0:
+                    continue
+                _handle_pg_error(e)
+                # Lanjut eksekusi SQLite di bawah
 
     # Fallback SQLite
     is_direct = False

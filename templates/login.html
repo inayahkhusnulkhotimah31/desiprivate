@@ -6,10 +6,20 @@
   <title>Masuk: DESI PRIVAT</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/client/favicon_rounded.png') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}" fetchpriority="high">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=78">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=79">
+  <script type="speculationrules">
+    {
+      "prerender": [{
+        "tag": "dp-login-back-prerender",
+        "where": { "href_matches": "/" },
+        "eagerness": "moderate"
+      }]
+    }
+  </script>
   <style>
     @view-transition { navigation: none; }
     @media (min-width: 1025px) {
