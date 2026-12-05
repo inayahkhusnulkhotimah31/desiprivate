@@ -7366,22 +7366,22 @@ img,
   aspect-ratio: 4 / 5;
   padding: 8px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.92);
-  opacity: 0.52;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.82);
+  opacity: 0.42;
   cursor: pointer;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 18px 40px rgba(8, 58, 84, 0.24);
+  box-shadow: 0 18px 40px rgba(8, 58, 84, 0.22);
   transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dp-poster-side-card--prev {
-  transform: scale(0.9) rotate(-5.5deg) translateY(8px);
+  transform: scale(0.88) rotate(-5.5deg) translateY(8px);
 }
 
 .dp-poster-side-card--next {
-  transform: scale(0.9) rotate(5.5deg) translateY(8px);
+  transform: scale(0.88) rotate(5.5deg) translateY(8px);
 }
 
 .dp-poster-side-card img {
@@ -7391,16 +7391,24 @@ img,
   object-fit: cover;
   object-position: center top;
   border-radius: 13px;
+  filter: blur(3.5px) saturate(0.75) brightness(0.88);
+  transform: scale(1.04);
+  transition: filter 220ms ease, transform 260ms ease;
 }
 
 .dp-poster-side-card--prev:hover {
-  opacity: 0.85;
-  transform: scale(0.95) rotate(-2deg) translateY(2px);
+  opacity: 0.78;
+  transform: scale(0.93) rotate(-2deg) translateY(2px);
 }
 
 .dp-poster-side-card--next:hover {
-  opacity: 0.85;
-  transform: scale(0.95) rotate(2deg) translateY(2px);
+  opacity: 0.78;
+  transform: scale(0.93) rotate(2deg) translateY(2px);
+}
+
+.dp-poster-side-card:hover img {
+  filter: blur(1px) saturate(0.95) brightness(0.96);
+  transform: scale(1.01);
 }
 
 @keyframes dpPosterInNext {
