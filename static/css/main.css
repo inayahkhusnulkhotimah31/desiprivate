@@ -7300,8 +7300,11 @@ img,
 
 .dp-poster-edit-btn {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 32px;
-  padding: 0 14px;
+  padding: 0 12px;
   border-radius: 8px;
   border: 1px solid #E2E8F0;
   background: #FFFFFF;
