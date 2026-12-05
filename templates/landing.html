@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=90">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=91">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -718,6 +718,17 @@
           body.className = "dp-poster-modal-body";
           const frame = document.createElement("div");
           frame.className = "dp-poster-modal-frame";
+          const closeBtn = document.createElement("button");
+          closeBtn.type = "button";
+          closeBtn.className = "dp-poster-close-btn";
+          closeBtn.setAttribute("aria-label", "Tutup");
+          closeBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+          closeBtn.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+          closeBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (typeof window.closeModal === "function") window.closeModal("dpPosterModal");
+          });
+          frame.appendChild(closeBtn);
           const img = document.createElement("img");
           img.className = "dp-poster-modal-img";
           img.src = card.getAttribute("data-poster-src") || fallbackImg;
@@ -781,7 +792,7 @@
       if (deckEl) {
         deckEl.addEventListener("pointerdown", function (ev) {
           if (ev.button !== 0 && ev.pointerType === "mouse") return;
-          if (ev.target && ev.target.closest && ev.target.closest(".dp-poster-edit-btn")) return;
+          if (ev.target && ev.target.closest && ev.target.closest(".dp-poster-edit-btn, .dp-poster-close-btn")) return;
           isDragging = true;
           dragMoved = false;
           dragStartX = ev.clientX;

@@ -7254,6 +7254,7 @@ img,
 }
 
 .dp-poster-modal-frame {
+  position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
   max-height: calc(100dvh - 140px);
@@ -7261,6 +7262,35 @@ img,
   overflow: hidden;
   background: #F7F7F5;
   border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.dp-poster-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.9);
+  color: #0F172A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(8, 58, 84, 0.14);
+  transition: opacity 180ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.dp-poster-close-btn:hover {
+  background: #FFFFFF;
+  transform: scale(1.06);
+}
+
+.dp-poster-slide:not(.is-center) .dp-poster-close-btn {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .dp-poster-modal-img {
