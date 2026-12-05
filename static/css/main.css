@@ -10928,6 +10928,35 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
   .dp-poster-slide .dp-poster-modal-frame {
     max-height: calc(82dvh - 116px);
   }
+
+  .dp-poster-nav-btn {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 36dvh !important;
+    transform: none !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 999px !important;
+    background: rgba(9, 18, 30, 0.56) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+    filter: none !important;
+  }
+
+  .dp-poster-nav-btn svg {
+    width: 22px !important;
+    height: 22px !important;
+    stroke-width: 2.4 !important;
+  }
+
+  .dp-poster-nav-btn--prev {
+    left: 18px !important;
+  }
+
+  .dp-poster-nav-btn--next {
+    right: 18px !important;
+  }
 }
 
 .dp-nav-login-btn,
