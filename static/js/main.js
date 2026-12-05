@@ -1,3 +1,13 @@
+function dpPreventBackgroundScroll(e) {
+  if (!document.documentElement.classList.contains("dp-scroll-lock")) return;
+  const scrollable = e.target && e.target.closest ? e.target.closest(".modal-body, .dp-drawer-body, .dp-mobile-menu-sheet-body, .dp-cmd-list") : null;
+  if (scrollable && scrollable.scrollHeight > scrollable.clientHeight) return;
+  e.preventDefault();
+}
+
+window.addEventListener("wheel", dpPreventBackgroundScroll, { passive: false });
+window.addEventListener("touchmove", dpPreventBackgroundScroll, { passive: false });
+
 function lockPageScroll() {
   document.documentElement.classList.add("dp-scroll-lock");
 }
