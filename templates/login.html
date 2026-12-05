@@ -10,7 +10,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/client/favicon_rounded.png') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}" fetchpriority="high">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=106">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=107">
   <script type="speculationrules">
     {
       "prerender": [{
@@ -97,6 +97,7 @@
 
           <form method="POST" action="{{ url_for('auth.login') }}" id="dpLoginForm" class="dp-login-fb-form" onsubmit="try{sessionStorage.setItem('dp_auth_btn_flip','to_logout')}catch(_){}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="client_platform" id="dpClientPlatform" value="">
 
             <div class="dp-login-fb-field dp-gate-stagger" style="--stagger-i: 2;">
               <label class="dp-sr-only" for="usernameInput">ID Pengguna</label>
@@ -181,6 +182,19 @@
     </div>
   </div>
 
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=36" defer></script>
+  <script>
+(function () {
+      try {
+        var ua = (navigator.userAgent || "").toLowerCase();
+        var uadPlat = (navigator.userAgentData && navigator.userAgentData.platform || "").toLowerCase();
+        var plat = (navigator.platform || "").toLowerCase();
+        var isTouchLinux = plat.indexOf("linux") !== -1 && (navigator.maxTouchPoints > 0 || "ontouchstart" in window);
+        var isAndroid = ua.indexOf("android") !== -1 || uadPlat.indexOf("android") !== -1 || isTouchLinux;
+        var el = document.getElementById("dpClientPlatform");
+        if (el && isAndroid) el.value = "android";
+      } catch (_) {}
+    })();
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=44" defer></script>
 </body>
 </html>

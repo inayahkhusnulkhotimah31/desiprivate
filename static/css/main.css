@@ -11423,6 +11423,81 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   font-weight: 700 !important;
 }
 
+.dp-shell-floating-nav .dp-brand-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 240px;
+}
+
+.dp-shell-floating-nav .dp-brand-title {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.dp-shell-floating-nav .dp-brand-version {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: #475569;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1025px) {
+  html.dp-sidebar-collapsed .dp-shell-floating-nav .dp-brand-name {
+    display: inline-flex !important;
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-10px);
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .dp-shell-floating-nav {
+    padding: 0 10px !important;
+  }
+  .dp-shell-floating-nav .dp-brand {
+    gap: 7px;
+  }
+  .dp-shell-floating-nav .dp-brand-logo-photo {
+    width: 32px;
+    height: 32px;
+  }
+  .dp-shell-floating-nav .dp-brand-name {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .dp-shell-floating-nav .dp-brand-version {
+    height: 17px;
+    padding: 0 5px;
+    font-size: 0.6rem;
+  }
+  .dp-shell-floating-nav .navbar-actions {
+    gap: 6px;
+  }
+  .dp-shell-floating-nav .dp-cmd-trigger,
+  .dp-shell-floating-nav .dp-fc-bell {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dp-nav-login-btn::after,
   .dp-login-home-btn::after,

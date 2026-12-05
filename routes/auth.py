@@ -108,7 +108,10 @@ def index():
     )
 
 def _is_android_request():
-    return "android" in (request.headers.get("User-Agent") or "").lower()
+    ua = (request.headers.get("User-Agent") or "").lower()
+    ch_platform = (request.headers.get("Sec-CH-UA-Platform") or "").lower()
+    client_platform = (request.form.get("client_platform") or request.args.get("client_platform") or "").strip().lower()
+    return "android" in ua or "android" in ch_platform or client_platform == "android"
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -172,10 +175,12 @@ def login():
             request.remote_addr
         )
 
+        is_android = _is_android_request()
         next_url = request.args.get("next")
         if next_url and next_url.startswith("/") and not next_url.startswith("//") and "\\" not in next_url:
-            return redirect(next_url)
-        if _is_android_request():
+            if not (is_android and next_url in ("/", "/landing")):
+                return redirect(next_url)
+        if is_android:
             return redirect(get_role_dashboard_url(user["role"]))
         return redirect(url_for("auth.index"))
 

@@ -5,14 +5,14 @@ _UNREAD_CACHE = {}
 _UNREAD_TTL_SECONDS = 5.0
 _PATCH_SEEDED_USERS = set()
 _PATCH_TITLE = "Update Patch 1.1 Website DESI PRIVAT"
-_PATCH_MESSAGE = "Seluruh design sudah di update, update patch 1.1 website desi private"
+_PATCH_MESSAGE = "Seluruh design sudah di update, update patch 1.1 website desi private. Developer UI/UX IG: @ghulamramadhan_"
 
 def ensure_release_notification(user_id):
     if not user_id or user_id in _PATCH_SEEDED_USERS:
         return
     try:
         existing = query_db(
-            "SELECT id FROM notifications WHERE user_id = ? AND title = ? LIMIT 1",
+            "SELECT id, message FROM notifications WHERE user_id = ? AND title = ? LIMIT 1",
             (user_id, _PATCH_TITLE),
             one=True
         )
@@ -22,6 +22,11 @@ def ensure_release_notification(user_id):
                 (user_id, _PATCH_TITLE, _PATCH_MESSAGE, "info", None)
             )
             invalidate_unread_cache(user_id)
+        elif existing["message"] != _PATCH_MESSAGE:
+            execute_db(
+                "UPDATE notifications SET message = ? WHERE id = ?",
+                (_PATCH_MESSAGE, existing["id"])
+            )
         _PATCH_SEEDED_USERS.add(user_id)
     except Exception:
         pass
