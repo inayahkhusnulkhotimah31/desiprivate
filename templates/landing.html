@@ -620,17 +620,44 @@
       const logoutBtn = document.getElementById("dpLandingLogoutBtn");
       if (logoutBtn) {
         logoutBtn.addEventListener("click", function (e) {
+          if (logoutBtn.getAttribute("href") === "{{ url_for('auth.login') }}") return;
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-          try {
-            sessionStorage.setItem("dp_restore_scroll", String(Math.round(window.scrollY || 0)));
-            sessionStorage.setItem("dp_auth_btn_flip", "to_login");
-          } catch (_) {}
-          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           e.preventDefault();
-          const target = logoutBtn.getAttribute("href");
+          if (logoutBtn.dataset.loggingOut === "1") return;
+          logoutBtn.dataset.loggingOut = "1";
+          const target = logoutBtn.getAttribute("href") || "/logout";
+          fetch(target, { credentials: "same-origin", redirect: "follow" }).catch(function () {});
+
+          const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const finishMorph = function () {
+            if (roleLink && roleLink.parentNode) roleLink.parentNode.removeChild(roleLink);
+            const label = logoutBtn.querySelector(".dp-auth-btn-label");
+            if (label) label.textContent = "Masuk";
+            else logoutBtn.textContent = "Masuk";
+            logoutBtn.setAttribute("href", "{{ url_for('auth.login') }}");
+            logoutBtn.removeAttribute("id");
+            logoutBtn.classList.remove("is-morphing-out");
+            delete logoutBtn.dataset.loggingOut;
+            canManage = false;
+            ["dpAddAchievementCard", "dpAddAchievementModal", "dpProgEditBtn", "dpEditProgramModal"].forEach(function (elId) {
+              const el = document.getElementById(elId);
+              if (el && el.parentNode) el.parentNode.removeChild(el);
+            });
+            if (!reduced) {
+              document.documentElement.classList.add("dp-auth-flip-in");
+              window.setTimeout(function () {
+                document.documentElement.classList.remove("dp-auth-flip-in");
+              }, 420);
+            }
+          };
+
+          if (reduced) {
+            finishMorph();
+            return;
+          }
           logoutBtn.classList.add("is-morphing-out");
           if (roleLink) roleLink.classList.add("is-fading-out");
-          window.setTimeout(function () { window.location.href = target; }, 260);
+          window.setTimeout(finishMorph, 240);
         });
       }
 
@@ -638,7 +665,7 @@
       const OVERRIDE_KEY = "dp_ach_overrides";
       const grid = document.querySelector(".dp-achievement-grid");
       const addCard = document.getElementById("dpAddAchievementCard");
-      const canManage = Boolean(addCard);
+      let canManage = Boolean(addCard);
       const fallbackImg = "{{ url_for('static', filename='images/client/pencapaian_01.webp') }}";
       let editingCard = null;
 
