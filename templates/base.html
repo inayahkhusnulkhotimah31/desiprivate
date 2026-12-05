@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=104">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=105">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -145,13 +145,6 @@
               <span class="notif-dot"></span>
             {% endif %}
           </a>
-        {% else %}
-          <span class="notif-bell-btn dp-fc-bell" title="Notifikasi" aria-label="Notifikasi">
-            {{ icon('bell') }}
-            {% if unread_count and unread_count > 0 %}
-              <span class="notif-dot"></span>
-            {% endif %}
-          </span>
         {% endif %}
         <a href="{{ url_for('auth.logout') }}" class="dp-dash-logout-btn" title="Keluar dari sistem">
           Keluar
@@ -205,7 +198,7 @@
 
         {% elif current_user.role == 'owner' %}
           {% set ep = request.endpoint or '' %}
-          {% set is_fin_active = ('owner.bills' in ep) or ('owner.honor' in ep) or ('owner.finance' in ep) or (ep == 'owner.schedules') %}
+          {% set is_fin_active = ('owner.bills' in ep) or ('owner.honor' in ep) or ('owner.finance' in ep) %}
           {% set is_dir_active = ep in ('owner.students', 'owner.mentors', 'owner.parents', 'owner.admins') %}
 
           <div class="nav-section-title">Utama</div>
@@ -214,6 +207,9 @@
           </a>
           <a href="{{ url_for('owner.attendance') }}" class="nav-link {% if 'owner.attendance' in ep %}active{% endif %}" title="Absensi">
             <span class="nav-icon">{{ icon('calendar-check') }}</span><span class="nav-text">Absensi</span>
+          </a>
+          <a href="{{ url_for('owner.schedules') }}" class="nav-link {% if ep == 'owner.schedules' %}active{% endif %}" title="Jadwal">
+            <span class="nav-icon">{{ icon('calendar') }}</span><span class="nav-text">Jadwal</span>
           </a>
 
           <div class="nav-section-title">Keuangan</div>
@@ -231,9 +227,6 @@
               </a>
               <a href="{{ url_for('owner.finance_report') }}" class="nav-link {% if 'owner.finance' in ep %}active{% endif %}" title="Kas">
                 <span class="nav-icon">{{ icon('trending-up') }}</span><span class="nav-text">Kas</span>
-              </a>
-              <a href="{{ url_for('owner.schedules') }}" class="nav-link {% if ep == 'owner.schedules' %}active{% endif %}" title="Jadwal">
-                <span class="nav-icon">{{ icon('calendar') }}</span><span class="nav-text">Jadwal</span>
               </a>
             </div>
           </details>
@@ -578,7 +571,7 @@
   {% endif %}
 
   <script src="{{ url_for('static', filename='js/main.js') }}?v=44" defer></script>
-  <script src="{{ url_for('static', filename='js/dp-spa.js') }}?v=2" defer></script>
+  <script src="{{ url_for('static', filename='js/dp-spa.js') }}?v=3" defer></script>
   <div id="dpPageScripts" hidden>{% block extra_js %}{% endblock %}</div>
 </body>
 </html>

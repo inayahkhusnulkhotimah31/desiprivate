@@ -121,7 +121,7 @@
   <div class="modal-dialog" style="max-width: 640px;">
     <div class="modal-header">
       <div class="modal-title">Pendaftaran Siswa Baru</div>
-      <button class="modal-close-btn" onclick="closeModal('addStudentModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('addStudentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('admin.create_student') }}" id="createStudentForm" onsubmit="return handleCreateStudentSubmit(event);">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -253,7 +253,7 @@
   <div class="modal-dialog" style="max-width: 500px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('trash') }} Hapus atau Arsipkan Siswa</div>
-      <button class="modal-close-btn" onclick="closeModal('deleteStudentModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('deleteStudentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="deleteStudentForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

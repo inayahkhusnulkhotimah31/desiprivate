@@ -205,19 +205,19 @@
           <td style="text-align: right;">
             <div style="display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;">
               {% if st.parent_phone %}
-                <a href="{{ wa_billing_url(st.parent_phone, st.full_name, st.initial_remaining or st.initial_bill_amount or 0, bill_type='siswa_baru', program_name=st.enrolled_programs, parent_name=st.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" style="background: #22c55e; border-color: #22c55e; color: #fff; font-size: 11.5px; padding: 5px 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; text-decoration: none;" title="Kirim Pesan WA Validasi Pendaftaran Siswa Baru">
-                  {{ icon('phone') }} Tagih Validasi WA
+                <a href="{{ wa_billing_url(st.parent_phone, st.full_name, st.initial_remaining or st.initial_bill_amount or 0, bill_type='siswa_baru', program_name=st.enrolled_programs, parent_name=st.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm" title="Kirim Pesan WA Validasi Pendaftaran Siswa Baru">
+                  {{ icon('phone') }} Tagih WA
                 </a>
               {% endif %}
               {% if st.initial_bill_id %}
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="openPaymentModal({{ st.initial_bill_id }}, 'INV-AWAL', '{{ st.full_name|escape }}', '{{ st.enrolled_programs|escape }}', {{ st.initial_bill_amount or 800000 }}, {{ st.initial_paid_amount or 0 }}, {{ st.initial_remaining or (st.initial_bill_amount or 800000) }})" style="font-size: 11.5px; padding: 5px 10px;">
-                  {{ icon('credit-card') }} Input Pembayaran
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="openPaymentModal({{ st.initial_bill_id }}, 'INV-AWAL', '{{ st.full_name|escape }}', '{{ st.enrolled_programs|escape }}', {{ st.initial_bill_amount or 800000 }}, {{ st.initial_paid_amount or 0 }}, {{ st.initial_remaining or (st.initial_bill_amount or 800000) }})">
+                  {{ icon('credit-card') }} Bayar
                 </button>
               {% endif %}
               <form method="POST" action="{{ url_for('owner.validate_student_payment', student_id=st.id) }}" onsubmit="return confirm('Validasi pembayaran {{ st.full_name }} dan izinkan pembelajaran dimulai?');" style="display: inline; margin: 0;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-success btn-sm" style="font-size: 11.5px; padding: 5px 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                  {{ icon('check-circle') }} Buka Belajar
+                <button type="submit" class="btn btn-primary btn-sm">
+                  {{ icon('check-circle') }} Validasi
                 </button>
               </form>
             </div>
@@ -231,27 +231,20 @@
 {% endif %}
 
 <div class="card">
-  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title">
-      <span>{{ icon('receipt') }}</span> Daftar Tagihan Periode, Pembayaran Cicilan &amp; Sisa Tunggakan
-    </div>
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <a href="{{ url_for('owner.payments') }}" class="btn btn-secondary btn-sm">
-        {{ icon('receipt') }} Riwayat Pembayaran &amp; Kuitansi
-      </a>
-      <div style="font-size: 12px; color: var(--text-muted);">
-        Sisa tunggakan wajib dipantau hingga lunas sebelum siklus 8 pertemuan berikutnya
-      </div>
-    </div>
+  <div class="card-header">
+    <div class="card-title">Daftar Tagihan Siswa</div>
+    <a href="{{ url_for('owner.payments') }}" class="btn btn-secondary btn-sm">
+      {{ icon('receipt') }} Riwayat Pembayaran
+    </a>
   </div>
   <div class="card-body">
 
-    <form method="GET" action="{{ url_for('owner.bills') }}" class="filter-bar" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
-      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama siswa, wali, kode tagihan..." class="form-control" style="max-width: 280px;">
-      <select name="status" class="form-select" style="max-width: 170px;">
-        <option value="">Semua Status</option>
+    <form method="GET" action="{{ url_for('owner.bills') }}" class="filter-bar">
+      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama siswa, wali, atau kode..." aria-label="Cari tagihan" class="form-control" style="max-width: 260px;">
+      <select name="status" aria-label="Filter status tagihan" class="form-select" style="max-width: 170px;">
+        <option value="">Semua status</option>
         <option value="belum_lunas" {% if status_filter == 'belum_lunas' %}selected{% endif %}>Belum Lunas</option>
-        <option value="sebagian" {% if status_filter == 'sebagian' %}selected{% endif %}>Sebagian (Mencicil)</option>
+        <option value="sebagian" {% if status_filter == 'sebagian' %}selected{% endif %}>Sebagian</option>
         <option value="lunas" {% if status_filter == 'lunas' %}selected{% endif %}>Lunas</option>
       </select>
       <button type="submit" class="btn btn-secondary">Filter</button>
@@ -264,87 +257,69 @@
       <table class="table-desi">
         <thead>
           <tr>
-            <th>Kode Tagihan</th>
+            <th>Kode</th>
             <th>Siswa &amp; Program</th>
             <th>Periode</th>
-            <th>Total Biaya Les</th>
-            <th>Sudah Dicicil / Dibayar</th>
-            <th>Sisa Tunggakan</th>
+            <th>Total</th>
+            <th>Dibayar</th>
+            <th>Sisa</th>
             <th>Status</th>
-            <th style="text-align: right;">Aksi Pembayaran (Pemilik)</th>
+            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for b in bills %}
           <tr class="bill-row" data-status="{{ b.status }}">
             <td>
-              <strong style="color: var(--blue-brand); font-size: 13px;">{{ b.bill_code }}</strong>
+              <strong class="dp-tabular" style="color: var(--blue-brand);">{{ b.bill_code }}</strong>
               <div style="font-size: 11px; color: var(--text-muted);">{{ b.created_at|date_indo if b.created_at else '-' }}</div>
             </td>
             <td>
-              <strong style="color: var(--navy-dark); font-size: 13.5px;">{{ b.student_name }}</strong>
-              <div style="font-size: 11.5px; color: var(--navy-primary);">{{ b.program_name }}</div>
-              <div style="font-size: 11px; color: var(--text-muted);">Wali: {{ b.parent_name or '-' }}</div>
+              <strong style="color: var(--navy-dark); text-transform: capitalize;">{{ b.student_name }}</strong>
+              <div style="font-size: 11.5px; color: var(--text-muted);">{{ b.program_name }}{% if b.parent_name %} · <span style="text-transform: capitalize;">{{ b.parent_name }}</span>{% endif %}</div>
             </td>
-            <td>
-              <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 11.5px; font-weight: 700;">
-                Periode {{ b.period_number }}
-              </span>
+            <td class="dp-tabular">P{{ b.period_number }}</td>
+            <td class="dp-tabular" style="font-weight: 600; color: var(--navy-dark);">
+              Rp {{ "{:,.0f}".format(b.total_amount).replace(",", ".") }}
             </td>
-            <td>
-              <strong style="font-size: 13.5px; color: var(--navy-dark);">
-                Rp {{ "{:,.0f}".format(b.total_amount).replace(",", ".") }}
-              </strong>
+            <td class="dp-tabular" style="font-weight: 600; color: var(--green-success);">
+              Rp {{ "{:,.0f}".format(b.paid_amount or 0).replace(",", ".") }}
             </td>
-            <td>
-              <span style="font-size: 13px; font-weight: 700; color: var(--green-success);">
-                Rp {{ "{:,.0f}".format(b.paid_amount or 0).replace(",", ".") }}
-              </span>
-            </td>
-            <td>
+            <td class="dp-tabular">
               {% if b.remaining_amount and b.remaining_amount > 0 %}
-                <span class="badge badge-danger" style="font-size: 12px; font-weight: 700;">
-                  Tunggakan: Rp {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}
-                </span>
-                <div style="font-size: 10.5px; color: #b91c1c; margin-top: 2px;">
-                  Harap lunas sbl 8 sesi berikutnya
-                </div>
+                <span style="font-weight: 700; color: #B91C1C;">Rp {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</span>
               {% else %}
-                <span class="badge badge-success" style="font-size: 11.5px;">
-                  Lunas (Tidak Ada Tunggakan)
-                </span>
+                <span style="color: var(--text-muted);">—</span>
               {% endif %}
             </td>
             <td>
               {% if b.status == 'lunas' %}
                 <span class="badge badge-success">Lunas</span>
               {% elif b.status == 'sebagian' %}
-                <span class="badge badge-warning" style="background: #fef08a; color: #854d0e;">Sedang Mencicil</span>
+                <span class="badge badge-warning">Cicilan</span>
               {% else %}
                 <span class="badge badge-danger">Belum Lunas</span>
               {% endif %}
             </td>
             <td style="text-align: right;">
-              <div style="display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; flex-wrap: wrap;">
-                <a href="{{ url_for('owner.payments', bill_id=b.id) }}" class="btn btn-secondary btn-sm" title="Lihat Kuitansi & Koreksi Nominal" style="font-size: 11px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 3px;">
-                  {{ icon('receipt') }} Kuitansi
-                </a>
+              <div style="display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; flex-wrap: nowrap;">
+                <a href="{{ url_for('owner.payments', bill_id=b.id) }}" class="btn btn-secondary btn-sm" title="Lihat Kuitansi">Kuitansi</a>
                 {% if b.status != 'lunas' and b.parent_phone %}
                   {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
                   {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
-                  <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" style="background: #22c55e; border-color: #22c55e; font-size: 11px; padding: 4px 8px; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; font-weight: 600; white-space: nowrap;" title="{{ 'Kirim Pesan Validasi Siswa Baru via WA' if is_new_val else 'Kirim Pesan Tagihan Periode Lanjutan via WA' }}">
-                    {{ icon('phone') }} {{ 'Tagih Validasi WA' if is_new_val else 'Tagih WA' }}
+                  <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm" title="{{ 'Kirim WA Validasi Siswa Baru' if is_new_val else 'Kirim WA Tagihan' }}">
+                    Tagih WA
                   </a>
                 {% endif %}
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="openPaymentModal({{ b.id }}, '{{ b.bill_code }}', '{{ b.student_name|escape }}', '{{ b.program_name|escape }}', {{ b.total_amount }}, {{ b.paid_amount or 0 }}, {{ b.remaining_amount or 0 }})" style="font-size: 11.5px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
-                  {{ icon('credit-card') }} Input Bayar
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="openPaymentModal({{ b.id }}, '{{ b.bill_code }}', '{{ b.student_name|escape }}', '{{ b.program_name|escape }}', {{ b.total_amount }}, {{ b.paid_amount or 0 }}, {{ b.remaining_amount or 0 }})">
+                  Bayar
                 </button>
               </div>
             </td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="8" style="text-align: center; padding: 36px; color: var(--gray-500);">
+            <td colspan="8" style="text-align: center; padding: 24px; color: var(--gray-500);">
               Belum ada data tagihan periode yang tercatat.
             </td>
           </tr>
@@ -355,32 +330,31 @@
   </div>
 </div>
 
-<div id="paymentModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 2050; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px); overflow-y: auto;">
-  <div style="background: #ffffff; border-radius: 14px; max-width: 520px; width: 100%; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); overflow: hidden; margin: auto;">
-    <div style="padding: 16px 22px; background: var(--navy-primary, #1e3a8a); color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
-      <div style="font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-        {{ icon('credit-card') }} Catat Pembayaran Tagihan / Cicilan
-      </div>
-      <button type="button" onclick="closePaymentModal()" style="background: none; border: none; color: #ffffff; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
+<div class="modal-overlay" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+  <div class="modal-dialog" style="max-width: 500px; width: 100%;">
+    <div class="modal-header">
+      <div class="modal-title" id="paymentModalTitle">Catat Pembayaran Tagihan</div>
+      <button type="button" class="modal-close-btn" onclick="closePaymentModal()" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
 
-    <form method="POST" action="{{ url_for('owner.record_owner_payment') }}" id="ownerPaymentForm" style="padding: 20px 22px; margin: 0; overflow-y: auto; flex: 1 1 auto; min-height: 0;">
+    <form method="POST" action="{{ url_for('owner.record_owner_payment') }}" id="ownerPaymentForm">
+      <div class="modal-body">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="bill_id" id="modalBillId">
       <input type="hidden" id="modalExistingPaid" value="0">
       <input type="hidden" id="modalCurrentRemaining" value="0">
 
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;">
         <div style="font-size: 14px; font-weight: 700; color: var(--navy-dark);" id="modalStudentName">-</div>
         <div style="font-size: 12px; color: var(--navy-primary); font-weight: 600;" id="modalProgramName">-</div>
         <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px; display: flex; justify-content: space-between;">
           <span id="modalBillCode">-</span>
-          <span>Sisa Tunggakan Saat Ini: <strong style="color: #ef4444;" id="modalRemainingDisplay">Rp 0</strong></span>
+          <span>Sisa Tunggakan: <strong style="color: #ef4444;" id="modalRemainingDisplay">Rp 0</strong></span>
         </div>
       </div>
 
-      <div class="form-group" style="margin-bottom: 16px;">
-        <label class="form-label" style="font-weight: 700; font-size: 12.5px; margin-bottom: 8px; display: block;">
+      <div class="form-group">
+        <label class="form-label">
           Tipe Status Pembayaran <span style="color: #ef4444;">*</span>
         </label>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -401,40 +375,37 @@
         </div>
       </div>
 
-      <div class="form-group" style="margin-bottom: 14px;">
-        <label class="form-label" style="font-weight: 700; font-size: 12.5px; margin-bottom: 4px; display: block;">
+      <div class="form-group">
+        <label class="form-label" for="modalAmount">
           Nominal Pembayaran Diterima (Rp) <span style="color: #ef4444;">*</span>
         </label>
         <div style="position: relative;">
           <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--text-muted); font-size: 13px;">Rp</span>
-          <input type="number" name="amount" id="modalAmount" required min="1" step="any" placeholder="Contoh: 750000" class="form-control" style="padding-left: 36px; font-weight: 700; font-size: 14px; color: var(--navy-dark);" oninput="recalcRemaining()">
+          <input type="number" name="amount" id="modalAmount" required min="1" step="any" placeholder="Contoh: 750000" class="form-control" style="padding-left: 36px !important; font-weight: 700; color: var(--navy-dark);" oninput="recalcRemaining()">
         </div>
       </div>
 
-      <div id="targetTotalContainer" class="form-group" style="margin-bottom: 14px;">
-        <label class="form-label" style="font-weight: 700; font-size: 12.5px; margin-bottom: 4px; display: block;">
+      <div id="targetTotalContainer" class="form-group">
+        <label class="form-label" for="modalTargetTotal">
           Target Nominal Total Agar Lunas (Rp)
         </label>
         <div style="position: relative;">
           <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--text-muted); font-size: 13px;">Rp</span>
-          <input type="number" name="target_total_amount" id="modalTargetTotal" min="1" step="any" placeholder="Contoh: 1000000" class="form-control" style="padding-left: 36px; font-weight: 700; font-size: 14px; color: var(--navy-dark);" oninput="recalcRemaining()">
-        </div>
-        <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">
-          Bisa disesuaikan jika ada diskon atau target nominal pelunasan khusus.
+          <input type="number" name="target_total_amount" id="modalTargetTotal" min="1" step="any" placeholder="Contoh: 1000000" class="form-control" style="padding-left: 36px !important; font-weight: 700; color: var(--navy-dark);" oninput="recalcRemaining()">
         </div>
       </div>
 
-      <div id="calcSummaryBox" style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
-        <div style="font-size: 11.5px; color: #166534; font-weight: 600;">Deteksi Sistem Keuangan:</div>
-        <div style="font-size: 15px; font-weight: 800; color: #15803d; margin-top: 2px;" id="calcRemainingText">
+      <div id="calcSummaryBox" style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
+        <div style="font-size: 11.5px; color: #166534; font-weight: 600;">Estimasi Setelah Bayar</div>
+        <div style="font-size: 14px; font-weight: 700; color: #15803d; margin-top: 2px;" id="calcRemainingText">
           Sisa Tunggakan: Rp 0
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
-        <div>
-          <label class="form-label" style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">Metode Pembayaran</label>
-          <select name="payment_method" class="form-select" style="font-size: 12.5px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group" style="margin-bottom: 0 !important;">
+          <label class="form-label" for="ownerPayMethod">Metode Pembayaran</label>
+          <select name="payment_method" id="ownerPayMethod" class="form-select">
             <option value="Transfer Bank BRI">Transfer {{ owner_bank.channel }} ({{ owner_bank.account_number }} - {{ owner_bank.account_name }})</option>
             <option value="Transfer Bank BCA">Transfer Bank BCA</option>
             <option value="Transfer Bank Mandiri">Transfer Bank Mandiri</option>
@@ -442,15 +413,16 @@
             <option value="Tunai / Cash">Tunai / Cash</option>
           </select>
         </div>
-        <div>
-          <label class="form-label" style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">Catatan (Opsional)</label>
-          <input type="text" name="notes" placeholder="Misal: Cicilan ke-1" class="form-control" style="font-size: 12.5px;">
+        <div class="form-group" style="margin-bottom: 0 !important;">
+          <label class="form-label" for="ownerPayNotes">Catatan (Opsional)</label>
+          <input type="text" name="notes" id="ownerPayNotes" placeholder="Misal: Cicilan ke-1" class="form-control">
         </div>
       </div>
+      </div>
 
-      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+      <div class="modal-footer">
         <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">Batal</button>
-        <button type="submit" class="btn btn-primary" style="font-weight: 700;">Simpan Pembayaran</button>
+        <button type="submit" class="btn btn-primary">Simpan Pembayaran</button>
       </div>
     </form>
   </div>
@@ -473,12 +445,11 @@ function openPaymentModal(billId, billCode, studentName, progName, totalAmount, 
     togglePaymentOption();
     recalcRemaining();
 
-    const m = document.getElementById("paymentModal");
-    m.style.display = "flex";
+    if (typeof window.openModal === "function") window.openModal("paymentModal");
   }
 
   function closePaymentModal() {
-    document.getElementById("paymentModal").style.display = "none";
+    if (typeof window.closeModal === "function") window.closeModal("paymentModal");
   }
 
   function togglePaymentOption() {

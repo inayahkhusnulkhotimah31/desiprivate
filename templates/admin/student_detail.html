@@ -23,7 +23,7 @@
         {{ student.full_name[:1].upper() if student.full_name else 'S' }}
       </div>
       <div style="min-width: 0;">
-        <h2 style="font-size: 17px; font-weight: 700; color: var(--navy-dark); margin: 0; text-transform: capitalize;">{{ student.full_name }}</h2>
+        <h2 style="font-size: 1.15rem; font-weight: 800; color: #083A54; margin: 0; text-transform: capitalize;">{{ student.full_name }}</h2>
         <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
           {{ student.school or 'Sekolah belum diisi' }} ({{ student.grade or '-' }}) · Wali: <strong style="text-transform: capitalize;">{{ student.parent_name }}</strong>
         </div>
@@ -155,7 +155,7 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><span>{{ icon('trending-up') }}</span> Riwayat Laporan Perkembangan Siswa</div>
+        <div class="card-title">Riwayat Laporan Perkembangan Siswa</div>
       </div>
       <div class="card-body">
         {% for prog in progress_list %}
@@ -205,10 +205,10 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 22px;">
+    <div class="card" style="margin-bottom: 12px;">
       <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
-          <div class="card-title"><span>{{ icon('calendar') }}</span> Jadwal Les Rutin Mingguan</div>
+          <div class="card-title">Jadwal Les Rutin Mingguan</div>
           <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Jadwal berulang setiap minggu untuk siswa ini.</div>
         </div>
         <button class="btn btn-primary btn-sm" onclick="openModal('addStudentRoutineModal')" style="white-space: nowrap;">
@@ -282,9 +282,9 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 22px;">
+    <div class="card" style="margin-bottom: 12px;">
       <div class="card-header">
-        <div class="card-title"><span>{{ icon('calendar') }}</span> Riwayat Sesi Jadwal, Pertemuan & Kehadiran</div>
+        <div class="card-title">Riwayat Sesi Jadwal, Pertemuan & Kehadiran</div>
       </div>
       <div class="card-body" style="padding: 0;">
         <div class="table-responsive">
@@ -351,9 +351,9 @@
 
   <div class="profile-col-left">
 
-    <div class="card" style="margin-bottom: 20px;">
+    <div class="card" style="margin-bottom: 12px;">
       <div class="card-header">
-        <div class="card-title"><span>{{ icon('user') }}</span> Informasi Profil Siswa</div>
+        <div class="card-title">Informasi Profil Siswa</div>
       </div>
       <div class="card-body">
         <form method="POST" action="{{ url_for('admin.edit_student', student_id=student.id) }}">
@@ -436,10 +436,9 @@
       </div>
     </div>
 
-    <div class="card" style="border: 1px solid var(--border-lavender); background: var(--white-glass-strong); margin-bottom: 20px;">
+    <div class="card" style="border: 1px solid var(--border-lavender); background: var(--white-glass-strong); margin-bottom: 12px;">
       <div class="card-header" style="background: linear-gradient(135deg, var(--blue-ultra-soft) 0%, var(--lavender-soft) 100%);">
-        <div class="card-title" style="color: var(--text-heading); font-size: 14px;">
-          <span class="card-icon">{{ icon('settings') }}</span> Baseline Pertemuan Siswa
+        <div class="card-title" style="color: var(--text-heading); font-size: 14px;">Baseline Pertemuan Siswa
         </div>
       </div>
       <div class="card-body">
@@ -477,9 +476,9 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 20px;">
+    <div class="card" style="margin-bottom: 12px;">
       <div class="card-header">
-        <div class="card-title"><span>{{ icon('family') }}</span> Data Orang Tua / Wali</div>
+        <div class="card-title">Data Orang Tua / Wali</div>
       </div>
       <div class="card-body">
         <div style="font-weight: 700; font-size: 14.5px; color: var(--navy-dark);">{{ student.parent_name }}</div>
@@ -495,7 +494,7 @@
   <div class="modal-content">
     <div class="modal-header">
       <div class="modal-title">Daftarkan Program Les untuk Siswa</div>
-      <button class="modal-close-btn" onclick="closeModal('addStudentProgramModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('addStudentProgramModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('admin.add_student_program', student_id=student.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -582,7 +581,7 @@
   <div class="modal-content">
     <div class="modal-header">
       <div class="modal-title">Ganti / Ubah Program Les Siswa</div>
-      <button class="modal-close-btn" onclick="closeModal('editStudentProgramModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('editStudentProgramModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form id="editStudentProgramForm" method="POST" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -659,7 +658,7 @@
         <div class="modal-title" style="color: var(--text-heading);">Atur Riwayat Periode Awal Program</div>
         <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;" id="progInitialProgramTitle">Program Les</div>
       </div>
-      <button class="modal-close-btn" onclick="closeModal('setProgramInitialModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('setProgramInitialModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form id="setProgramInitialForm" method="POST" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -717,7 +716,7 @@
   <div class="modal-content" style="max-width: 520px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('trash') }} Kelola / Hapus Siswa</div>
-      <button class="modal-close-btn" onclick="closeModal('deleteStudentModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('deleteStudentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -763,7 +762,7 @@
   <div class="modal-dialog" style="max-width: 540px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('settings') }} Pengaturan Riwayat Awal Pertemuan</div>
-      <button class="modal-close-btn" onclick="closeModal('initialMeetingModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('initialMeetingModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('admin.set_student_initial_meetings', student_id=student.id) }}" onsubmit="return confirm('Simpan penyesuaian riwayat awal pertemuan siswa ini? Seluruh absensi hadir pada sistem akan otomatis disinkronkan.');">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -872,15 +871,12 @@
     </form>
   </div>
 </div>
-{% endblock %}
-
-{% block extra_js %}
 
 <div class="modal-overlay" id="addStudentRoutineModal">
   <div class="modal-dialog" style="max-width: 720px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('calendar') }} Tambah Jadwal Rutin untuk {{ student.full_name }}</div>
-      <button class="modal-close-btn" onclick="closeModal('addStudentRoutineModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('addStudentRoutineModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('admin.admin_create_routine_schedule') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -989,7 +985,7 @@
   <div class="modal-dialog" style="max-width: 560px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('edit') }} Perbarui Jadwal Rutin Siswa</div>
-      <button class="modal-close-btn" onclick="closeModal('editStudentRoutineModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('editStudentRoutineModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="editStudentRoutineForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -1043,7 +1039,9 @@
     </form>
   </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script>
 function openEditStudentRoutineModal(id, day, start, end, mentorId, subject, notes) {
   document.getElementById("editStudentRoutineForm").action = "/admin/schedules/routine/" + id + "/edit";

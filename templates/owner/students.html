@@ -12,15 +12,15 @@
     </div>
   </div>
   <div class="card-body">
-    <form method="GET" action="{{ url_for('owner.students') }}" class="filter-bar" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
-      <input type="text" name="q" value="{{ search }}" placeholder="Cari nama siswa, sekolah, wali..." class="form-control" style="max-width: 320px;">
-      <select name="status" class="form-select" style="max-width: 180px;">
+    <form method="GET" action="{{ url_for('owner.students') }}" class="filter-bar" style="margin-bottom: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <input type="text" name="q" value="{{ search }}" placeholder="Cari nama siswa, sekolah, wali..." aria-label="Cari siswa" class="form-control" style="max-width: 280px;">
+      <select name="status" aria-label="Filter status siswa" class="form-select" style="max-width: 170px;">
         <option value="">Semua status</option>
         <option value="aktif" {% if status_filter == 'aktif' %}selected{% endif %}>Aktif</option>
         <option value="nonaktif" {% if status_filter == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
         <option value="berhenti" {% if status_filter == 'berhenti' %}selected{% endif %}>Berhenti (Arsip)</option>
       </select>
-      <button type="submit" class="btn btn-secondary">Cari &amp; Filter</button>
+      <button type="submit" class="btn btn-secondary">Filter</button>
       {% if search or status_filter %}
         <a href="{{ url_for('owner.students') }}" class="btn btn-secondary">Reset</a>
       {% endif %}

@@ -54,16 +54,16 @@
   </form>
 
   <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-    <button type="button" class="btn btn-primary" onclick="openModal('operationalCashModal')" style="font-size: 12.5px; padding: 7px 16px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
-      {{ icon('plus-circle') }} Catat Kas Masuk / Keluar
+    <button type="button" class="btn btn-primary" onclick="openModal('operationalCashModal')">
+      {{ icon('plus-circle') }} Catat Kas
     </button>
-    <a href="{{ url_for('owner.export_finance_excel', month=selected_month) }}" class="btn btn-success" style="font-size: 12.5px; padding: 7px 16px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
-      {{ icon('download') }} Download Rekap Excel (.xlsx)
+    <a href="{{ url_for('owner.export_finance_excel', month=selected_month) }}" class="btn btn-secondary">
+      {{ icon('download') }} Export Excel
     </a>
   </div>
 </div>
 
-<div class="stats-grid" style="margin-bottom: 24px;">
+<div class="stats-grid" style="margin-bottom: 12px;">
 
   <div class="stat-card interactive success" onclick="filterFinanceType('masuk')" title="Klik untuk memfilter transaksi uang masuk">
     <div class="stat-icon" style="background: #dcfce7; color: #16a34a;">{{ icon('trending-up') }}</div>
@@ -82,7 +82,7 @@
       <div class="stat-value" style="color: #dc2626;">
         Rp {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }}
       </div>
-      <div class="stat-label">Total Uang Keluar (Honor Tentor)</div>
+      <div class="stat-label">Total Uang Keluar (Honor Mentor)</div>
       <div class="stat-hint" style="color: #dc2626;">{{ report.expense_records|length }} Pencairan Honor &darr;</div>
     </div>
   </div>
@@ -101,8 +101,7 @@
 
 <div class="card">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title">
-      <span>{{ icon('receipt') }}</span> Buku Kas Masuk &amp; Keluar (Periode: {{ selected_month if selected_month != 'all' else 'Seluruh Waktu' }})
+    <div class="card-title">Buku Kas Masuk &amp; Keluar (Periode: {{ selected_month if selected_month != 'all' else 'Seluruh Waktu' }})
     </div>
     <div style="display: flex; gap: 6px;">
       <button type="button" class="btn btn-secondary btn-sm" onclick="filterFinanceType('all')" id="btnTabAll" style="font-weight: 700;">Semua</button>
@@ -223,7 +222,7 @@
       <div class="modal-title" style="color: white; display: flex; align-items: center; gap: 8px;">
         {{ icon('plus-circle') }} Catat Kas Masuk / Keluar Operasional
       </div>
-      <button class="modal-close-btn" onclick="closeModal('operationalCashModal')" style="color: white;">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('operationalCashModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('owner.create_operational_cash') }}" id="opCashForm">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

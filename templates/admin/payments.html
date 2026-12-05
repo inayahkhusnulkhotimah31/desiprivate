@@ -6,7 +6,7 @@
 {% block content %}
 <div class="card">
   <div class="card-header">
-    <div class="card-title"><span>{{ icon('receipt') }}</span> Riwayat Pembayaran &amp; Kuitansi Transaksi</div>
+    <div class="card-title">Riwayat Pembayaran &amp; Kuitansi Transaksi</div>
     <div style="display: flex; gap: 8px;">
       {% if is_owner_view or session.role == 'owner' %}
         <a href="{{ url_for('owner.bills') }}" class="btn btn-secondary btn-sm">
@@ -139,7 +139,7 @@
   <div class="modal-dialog" style="max-width: 480px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('edit') }} Koreksi Nominal Pembayaran</div>
-      <button class="modal-close-btn" onclick="closeModal('correctPaymentModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('correctPaymentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="correctPaymentForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -176,7 +176,7 @@
   <div class="modal-dialog" style="max-width: 480px;">
     <div class="modal-header">
       <div class="modal-title" style="color: var(--red-danger);">{{ icon('alert') }} Batalkan Pembayaran (Rollback)</div>
-      <button class="modal-close-btn" onclick="closeModal('cancelPaymentModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('cancelPaymentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="cancelPaymentForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

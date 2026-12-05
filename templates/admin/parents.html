@@ -90,7 +90,7 @@
             <td style="color: var(--text-muted);">{{ p.address or '—' }}</td>
             <td>
               {% if p.parent_username %}
-                <span class="badge badge-success">{{ p.parent_username }}</span>
+                <code style="font-size: 12px; color: #334155; background: #F1F5F9; padding: 2px 7px; border-radius: 6px;">{{ p.parent_username }}</code>
               {% else %}
                 <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); openCreateParentAccountModal({{ p.id }}, '{{ p.full_name|escape }}')">
                   + Akun
@@ -128,7 +128,7 @@
   <div class="modal-content">
     <div class="modal-header">
       <div class="modal-title">Tambah Data Orang Tua / Wali Murid</div>
-      <button class="modal-close-btn" onclick="closeModal('addParentModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('addParentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('admin.create_parent') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -199,7 +199,7 @@
   <div class="modal-content">
     <div class="modal-header">
       <div class="modal-title">Ubah Data Orang Tua / Wali</div>
-      <button class="modal-close-btn" onclick="closeModal('editParentModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('editParentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="editParentForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -246,7 +246,7 @@
   <div class="modal-content" style="max-width: 520px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('trash') }} Kelola / Hapus Orang Tua / Wali</div>
-      <button class="modal-close-btn" onclick="closeModal('deleteParentModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('deleteParentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="deleteParentForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -295,7 +295,7 @@
   <div class="modal-content" style="max-width: 460px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('key') }} Buat Akun Login Wali Murid</div>
-      <button type="button" class="modal-close-btn" onclick="closeModal('createParentAccountModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('createParentAccountModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="createParentAccountForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

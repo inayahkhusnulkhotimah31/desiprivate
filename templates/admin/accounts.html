@@ -126,7 +126,7 @@
   <div class="modal-content">
     <div class="modal-header">
       <div class="modal-title">Buat Akun Pengguna Baru</div>
-      <button class="modal-close-btn" onclick="closeModal('addAccountModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('addAccountModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('admin.create_account') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -181,7 +181,7 @@
   <div class="modal-content">
     <div class="modal-header">
       <div class="modal-title">Reset Kata Sandi Akun</div>
-      <button class="modal-close-btn" onclick="closeModal('resetPasswordModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('resetPasswordModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="resetPasswordForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -7,8 +7,7 @@
 
 <div class="card" id="routineCard">
   <div class="card-header">
-    <div class="card-title">
-      <span class="card-icon">{{ icon('calendar-check') }}</span> Jadwal Les Rutin Mingguan
+    <div class="card-title">Jadwal Les Rutin Mingguan
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">
       <div class="dp-selection-bar" id="routineSelectionBar" hidden>
@@ -305,7 +304,7 @@
   <div class="modal-dialog" style="max-width: 560px;">
     <div class="modal-header">
       <div class="modal-title">Tambah Jadwal Rutin</div>
-      <button type="button" class="modal-close-btn" onclick="closeModal('addRoutineModal')" aria-label="Tutup">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('addRoutineModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('admin.admin_create_routine_schedule') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -430,7 +429,7 @@
   <div class="modal-dialog" style="max-width: 580px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('edit') }} Perbarui Jadwal Rutin Siswa</div>
-      <button class="modal-close-btn" onclick="closeModal('editRoutineModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('editRoutineModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="editRoutineForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -489,7 +488,7 @@
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('refresh') }} Ganti Mentor Pengganti Sesi</div>
-      <button class="modal-close-btn" onclick="closeModal('replacementModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('replacementModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="replaceMentorForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -524,7 +523,7 @@
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('calendar') }} Reschedule Sesi Bimbingan (Sementara)</div>
-      <button class="modal-close-btn" onclick="closeModal('rescheduleModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('rescheduleModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="rescheduleForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -575,7 +574,7 @@
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('user-check') }} Tugaskan Mentor Pengganti Sementara</div>
-      <button class="modal-close-btn" onclick="closeModal('routineReplacementModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('routineReplacementModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="routineReplacementForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -621,7 +620,7 @@
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
       <div class="modal-title">{{ icon('camera') }} Lengkapi Foto Dokumentasi Sesi Belajar</div>
-      <button class="modal-close-btn" onclick="closeModal('completeDocModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('completeDocModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="completeDocForm" action="" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

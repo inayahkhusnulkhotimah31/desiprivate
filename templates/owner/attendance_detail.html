@@ -48,7 +48,7 @@
   }
 </style>
 
-<div class="card" style="margin-bottom: 20px; border-left: 4px solid var(--blue-brand);">
+<div class="card" style="margin-bottom: 12px; border-left: 4px solid var(--blue-brand);">
   <div class="card-body" style="padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
     <div>
       <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--blue-brand); letter-spacing: 0.5px;">
@@ -74,8 +74,7 @@
 
 <div class="card">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-    <div class="card-title">
-      <span>{{ icon('clipboard') }}</span> Riwayat Absensi &amp; Dokumentasi Sesi
+    <div class="card-title">Riwayat Absensi &amp; Dokumentasi Sesi
     </div>
 
     <form method="GET" action="{{ url_for('owner.student_attendance_detail', student_id=student.id) }}" style="display: flex; align-items: center; gap: 10px; margin: 0;">

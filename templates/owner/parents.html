@@ -12,9 +12,9 @@
     </div>
   </div>
   <div class="card-body">
-    <form method="GET" action="{{ url_for('owner.parents') }}" class="filter-bar" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
-      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama wali, no telepon, anak..." class="form-control" style="max-width: 320px;">
-      <button type="submit" class="btn btn-secondary">Cari</button>
+    <form method="GET" action="{{ url_for('owner.parents') }}" class="filter-bar" style="margin-bottom: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama wali, no telepon, anak..." aria-label="Cari wali murid" class="form-control" style="max-width: 280px;">
+      <button type="submit" class="btn btn-secondary">Filter</button>
       {% if search %}
         <a href="{{ url_for('owner.parents') }}" class="btn btn-secondary">Reset</a>
       {% endif %}
@@ -69,10 +69,8 @@
                 {{ p.address or '-' }}
               </div>
             </td>
-            <td>
-              <span class="badge" style="background: #e0f2fe; color: #0369a1; font-weight: 600;">
-                {{ p.notes or 'Wali' }}
-              </span>
+            <td style="color: var(--text-muted); font-size: 12.5px;">
+              {{ p.notes or '—' }}
             </td>
             <td>{{ p.status|status_badge|safe }}</td>
           </tr>

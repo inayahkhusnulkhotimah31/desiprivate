@@ -96,7 +96,7 @@
   </div>
   <div class="card-body">
     <form method="GET" action="{{ url_for('owner.attendance') }}" class="filter-bar">
-      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama siswa atau sekolah..." class="form-control" style="max-width: 260px;">
+      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama siswa atau sekolah..." aria-label="Cari siswa atau sekolah" class="form-control" style="max-width: 260px;">
       <button type="submit" class="btn btn-secondary">Filter</button>
       {% if search %}
         <a href="{{ url_for('owner.attendance') }}" class="btn btn-secondary">Reset</a>
@@ -117,13 +117,13 @@
           {% for st in students %}
           <tr>
             <td>
-              <strong style="color: var(--navy-dark); font-size: 14.5px;">{{ st.full_name }}</strong>
+              <strong style="color: var(--navy-dark); text-transform: capitalize;">{{ st.full_name }}</strong>
               <div style="font-size: 11.5px; color: var(--navy-muted); margin-top: 2px;">
-                {{ st.school or '-' }} - {{ st.grade or '-' }}
+                {% if st.school and st.grade %}{{ st.school }} · {{ st.grade }}{% elif st.school %}{{ st.school }}{% elif st.grade %}{{ st.grade }}{% else %}—{% endif %}
               </div>
             </td>
             <td>
-              <div style="font-weight: 600; color: var(--navy-dark);">{{ st.parent_name or '-' }}</div>
+              <div style="font-weight: 600; color: var(--navy-dark); text-transform: capitalize;">{{ st.parent_name or '—' }}</div>
               {% if st.parent_phone %}
                 <div style="font-size: 11.5px; color: var(--blue-brand); margin-top: 2px;">
                   {{ icon('phone') }} <a href="tel:{{ st.parent_phone }}" style="color: inherit; text-decoration: none;">{{ st.parent_phone }}</a>
@@ -156,8 +156,8 @@
               {% endif %}
             </td>
             <td style="text-align: right;">
-              <a href="{{ url_for('owner.student_attendance_detail', student_id=st.id) }}" class="btn btn-primary btn-sm" style="font-size: 12px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;">
-                {{ icon('clipboard') }} Detail Absensi &amp; Bukti
+              <a href="{{ url_for('owner.student_attendance_detail', student_id=st.id) }}" class="btn btn-secondary btn-sm">
+                Detail
               </a>
             </td>
           </tr>

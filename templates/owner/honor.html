@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Honor &amp; Fee Tentor (Pemilik){% endblock %}
-{% block page_title %}Perhitungan Honor &amp; Fee Mengajar Tentor{% endblock %}
+{% block title %}Honor Mentor (Pemilik){% endblock %}
+{% block page_title %}Perhitungan Honor Mentor{% endblock %}
 {% block page_subtitle %}Pengawasan pencairan fee per kelipatan 8 pertemuan terlaksana (1 periode). Perhitungan fee proporsional per sesi diajar dan konfirmasi transfer fee honor.{% endblock %}
 
 {% block content %}
@@ -51,26 +51,21 @@
 {% endif %}
 
 <div class="card">
-  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title">
-      <span>{{ icon('credit-card') }}</span> Daftar Perhitungan Fee Tentor Berdasarkan Periode Selesai
-    </div>
-    <div style="font-size: 12.5px; color: var(--text-muted);">
-      Rumus: <strong>Jumlah Sesi Diajar Mentor pada Siklus Periode &times; Tarif Fee / Sesi</strong>
-    </div>
+  <div class="card-header">
+    <div class="card-title">Daftar Honor Mentor per Periode</div>
   </div>
-  <div class="card-body" style="padding: 0;">
+  <div class="card-body" style="padding: 0 !important;">
     <div class="table-responsive">
       <table class="table-desi">
         <thead>
           <tr>
-            <th>Nama Tentor</th>
-            <th>Siswa &amp; Program Les</th>
-            <th>Siklus Periode</th>
-            <th>Tarif Fee / Sesi</th>
-            <th>Total Fee Dibayarkan</th>
-            <th>Status Transfer</th>
-            <th style="text-align: right;">Aksi Konfirmasi Transfer</th>
+            <th>Mentor</th>
+            <th>Siswa &amp; Program</th>
+            <th>Periode</th>
+            <th>Tarif / Sesi</th>
+            <th>Total Honor</th>
+            <th>Status</th>
+            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -141,8 +136,8 @@
             </td>
             <td style="text-align: right;">
               {% if h.status == 'sudah_ditransfer' %}
-                <span style="font-size: 11.5px; color: var(--green-success); font-weight: 600;">
-                  {{ icon('check-circle') }} Fee Telah Diberikan
+                <span style="font-size: 12px; color: var(--green-success); font-weight: 600;">
+                  {{ icon('check-circle') }} Honor Ditransfer
                 </span>
                 {% if h.transfer_notes %}
                   <div style="font-size: 11px; color: var(--text-muted);">{{ h.transfer_notes }}</div>

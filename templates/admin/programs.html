@@ -54,7 +54,7 @@
             <td><span class="badge badge-secondary">{{ p.level or 'Semua Jenjang' }}</span></td>
             <td><span class="badge badge-info">{{ p.service_type or 'Private Tutoring' }}</span></td>
             <td class="dp-tabular" style="color: var(--text-muted);">{{ p.code }}</td>
-            <td><span class="badge badge-success">{{ p.active_students_count }} siswa</span></td>
+            <td><span class="badge {% if p.active_students_count and p.active_students_count > 0 %}badge-info{% else %}badge-secondary{% endif %}">{{ p.active_students_count }} siswa</span></td>
             <td style="color: var(--text-muted);">{{ p.description or '—' }}</td>
             <td>
               {{ p.status|status_badge|safe }}
@@ -87,7 +87,7 @@
   <div class="modal-content" style="max-width: 560px;">
     <div class="modal-header">
       <div class="modal-title">Tambah Mata Pelajaran / Program Les</div>
-      <button class="modal-close-btn" onclick="closeModal('addProgramModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('addProgramModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" action="{{ url_for('admin.create_program') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -139,7 +139,7 @@
   <div class="modal-content" style="max-width: 560px;">
     <div class="modal-header">
       <div class="modal-title">Ubah Data Program Les</div>
-      <button class="modal-close-btn" onclick="closeModal('editProgramModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('editProgramModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <form method="POST" id="editProgramForm" action="">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -12,14 +12,14 @@
     </div>
   </div>
   <div class="card-body">
-    <form method="GET" action="{{ url_for('owner.mentors') }}" class="filter-bar" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
-      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama mentor, keahlian..." class="form-control" style="max-width: 320px;">
-      <select name="status" class="form-select" style="max-width: 180px;">
+    <form method="GET" action="{{ url_for('owner.mentors') }}" class="filter-bar" style="margin-bottom: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama mentor, keahlian..." aria-label="Cari mentor" class="form-control" style="max-width: 280px;">
+      <select name="status" aria-label="Filter status mentor" class="form-select" style="max-width: 170px;">
         <option value="">Semua status</option>
         <option value="aktif" {% if status_filter == 'aktif' %}selected{% endif %}>Aktif</option>
         <option value="nonaktif" {% if status_filter == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
       </select>
-      <button type="submit" class="btn btn-secondary">Cari &amp; Filter</button>
+      <button type="submit" class="btn btn-secondary">Filter</button>
       {% if search or status_filter %}
         <a href="{{ url_for('owner.mentors') }}" class="btn btn-secondary">Reset</a>
       {% endif %}
@@ -32,7 +32,7 @@
             <th>Nama Mentor</th>
             <th>Kontak Telepon / WhatsApp</th>
             <th>Bidang Keahlian</th>
-            <th>Detail Fee &amp; Murid</th>
+            <th>Detail Honor &amp; Murid</th>
             <th>Beban Mengajar Aktif</th>
             <th>Status</th>
           </tr>
@@ -59,8 +59,8 @@
               </span>
             </td>
             <td>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openMentorFeeModal({{ m.id }}, '{{ m.full_name|escape }}')" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; padding: 6px 14px; font-size: 12px; border-radius: var(--radius-sm);">
-                {{ icon('credit-card') }} Detail Fee
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openMentorFeeModal({{ m.id }}, '{{ m.full_name|escape }}')">
+                Detail Honor
               </button>
               {% if m.custom_fees_count and m.custom_fees_count > 0 %}
                 <div style="font-size: 11px; color: #16a34a; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 3px;">
@@ -86,14 +86,14 @@
   <div class="modal-content" style="max-width: 900px; width: 95%;">
     <div class="modal-header">
       <div>
-        <div class="modal-title" style="display: flex; align-items: center; gap: 8px;">
-          <span>{{ icon('credit-card') }}</span> Detail Fee Tentor: <span id="modalMentorName" style="color: var(--blue-brand); font-weight: 700;">-</span>
+        <div class="modal-title">
+          Detail Honor Mentor: <span id="modalMentorName" style="color: var(--blue-brand); font-weight: 700;">-</span>
         </div>
-        <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
-          Pengaturan tarif fee mengajar per sesi untuk setiap murid &amp; program bimbingan privat.
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+          Pengaturan tarif honor mengajar per sesi untuk setiap murid &amp; program bimbingan privat.
         </div>
       </div>
-      <button class="modal-close-btn" onclick="closeModal('mentorFeeModal')">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeModal('mentorFeeModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
 
     <div class="modal-body" style="padding: 20px;">
@@ -106,7 +106,7 @@
 
       <div id="modalAlertBox" style="display: none; padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 14px; font-size: 13px; font-weight: 600;"></div>
 
-      <div style="margin-bottom: 24px;">
+      <div style="margin-bottom: 12px;">
         <h4 style="font-size: 14px; font-weight: 700; color: var(--navy-dark); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
           <span>Daftar Murid &amp; Program Bimbingan</span>
           <span id="modalTableCount" class="badge badge-info" style="font-size: 11px;">0 Program</span>

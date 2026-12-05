@@ -105,6 +105,7 @@
 
   function closeOverlays() {
     document.querySelectorAll(".modal-overlay.active").forEach((m) => m.classList.remove("active"));
+    document.querySelectorAll("body > .modal-overlay").forEach((m) => m.remove());
     const cmdModal = document.getElementById("dpCmdModal");
     if (cmdModal) cmdModal.hidden = true;
     const mobileSheet = document.getElementById("dpMobileMenuSheet");
