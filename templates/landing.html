@@ -14,7 +14,10 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
   <link rel="prefetch" href="{{ url_for('auth.login') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=77">
+  {% if current_user and dashboard_url %}
+  <link rel="prefetch" href="{{ dashboard_url }}">
+  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=78">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,

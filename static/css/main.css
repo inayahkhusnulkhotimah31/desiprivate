@@ -10898,3 +10898,43 @@ html.dp-instant-hash body {
 .dp-custom-ach-del:hover {
   background: #DC2626;
 }
+
+
+/* V78 Viewport-Only Rendering & Zero-Lag Landing/Login -> Dashboard Transitions */
+.dp-shell-with-floating-nav .card,
+.dp-shell-with-floating-nav .dp-ops-card,
+.dp-shell-with-floating-nav .dp-accordion-row,
+.dp-shell-with-floating-nav .dp-dash-accordion {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
+.dp-shell-with-floating-nav .table-desi tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+
+.dp-sophie-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+.modal-overlay:not(.active),
+.dp-dash-accordion:not([open]) > .dp-dash-accordion-body {
+  content-visibility: hidden;
+}
+
+html.dp-defer-offscreen .dp-offscreen-defer {
+  content-visibility: hidden !important;
+  contain-intrinsic-size: auto 240px;
+}
+
+html.dp-slide-in-ltr .dp-shell-with-floating-nav {
+  will-change: transform, opacity;
+}
+
+html.dp-slide-in-ltr .dp-shell-with-floating-nav::before,
+html.dp-opening-gate .dp-shell-with-floating-nav::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

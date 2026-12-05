@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=77">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=78">
   <style>
     @media (min-width: 1025px) {
       html.dp-opening-gate,
@@ -29,13 +29,39 @@
         if (localStorage.getItem("dp_sidebar_collapsed") === "1") {
           document.documentElement.classList.add("dp-sidebar-collapsed");
         }
+        var enteringTransition = false;
         if (sessionStorage.getItem("dp_slide_ltr") === "1") {
           sessionStorage.removeItem("dp_slide_ltr");
           document.documentElement.classList.add("dp-slide-in-ltr");
+          enteringTransition = true;
         }
         if (sessionStorage.getItem("dp_gate_open") === "1") {
           sessionStorage.removeItem("dp_gate_open");
           document.documentElement.classList.add("dp-opening-gate");
+          enteringTransition = true;
+        }
+        if (enteringTransition) {
+          document.documentElement.classList.add("dp-defer-offscreen");
+          document.addEventListener("DOMContentLoaded", function () {
+            var foldY = (window.innerHeight || 900) + 80;
+            var deferred = [];
+            document.querySelectorAll(".dp-shell-with-floating-nav .card, .dp-shell-with-floating-nav .dp-accordion-row").forEach(function (el) {
+              if (el.getBoundingClientRect().top > foldY) {
+                el.classList.add("dp-offscreen-defer");
+                deferred.push(el);
+              }
+            });
+            var release = function () {
+              document.documentElement.classList.remove("dp-slide-in-ltr", "dp-defer-offscreen");
+              for (var i = 0; i < deferred.length; i++) {
+                deferred[i].classList.remove("dp-offscreen-defer");
+              }
+            };
+            window.setTimeout(function () {
+              if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 120 });
+              else window.requestAnimationFrame(release);
+            }, 400);
+          });
         }
       } catch (_) {}
     })();
