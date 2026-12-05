@@ -1,46 +1,14 @@
-let dpLockedScrollY = 0;
-let dpIsScrollLocked = false;
-
 function lockPageScroll() {
-  if (dpIsScrollLocked) return;
-  dpLockedScrollY = window.scrollY || window.pageYOffset || 0;
-  const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-  dpIsScrollLocked = true;
   document.documentElement.classList.add("dp-scroll-lock");
-  document.body.style.position = "fixed";
-  document.body.style.top = `-${dpLockedScrollY}px`;
-  document.body.style.left = "0";
-  document.body.style.right = "0";
-  document.body.style.width = "100%";
-  document.body.style.overflow = "hidden";
-  if (scrollbarWidth > 0) {
-    document.body.style.paddingRight = `${scrollbarWidth}px`;
-  }
 }
 
 function unlockPageScroll() {
   if (document.querySelector(".modal-overlay.active, .dp-drawer-panel.is-open, .dp-mobile-menu-sheet.is-open")) {
     return;
   }
-  if (!dpIsScrollLocked) {
-    document.documentElement.classList.remove("dp-scroll-lock");
-    document.body.style.overflow = "";
-    document.body.style.paddingRight = "";
-    return;
-  }
-  dpIsScrollLocked = false;
   document.documentElement.classList.remove("dp-scroll-lock");
-  const prevBehavior = document.documentElement.style.scrollBehavior;
-  document.documentElement.style.scrollBehavior = "auto";
-  document.body.style.position = "";
-  document.body.style.top = "";
-  document.body.style.left = "";
-  document.body.style.right = "";
-  document.body.style.width = "";
   document.body.style.overflow = "";
   document.body.style.paddingRight = "";
-  window.scrollTo(0, dpLockedScrollY);
-  document.documentElement.style.scrollBehavior = prevBehavior;
 }
 
 function portalOverlayToBody(el) {
