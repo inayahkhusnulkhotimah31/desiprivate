@@ -7353,7 +7353,7 @@ img,
 
 #dpPosterModal {
   gap: 12px;
-  background: rgba(15, 23, 42, 0.56) !important;
+  background: rgba(9, 18, 30, 0.86) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   overflow: hidden !important;
@@ -7414,6 +7414,19 @@ img,
 
 .dp-poster-slide:not(.is-center) {
   cursor: pointer;
+  background: #132030;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+}
+
+.dp-poster-slide.is-prev-side {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 30%, #000 72%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 30%, #000 72%);
+}
+
+.dp-poster-slide.is-next-side {
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.45) 30%, #000 72%);
+  mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.45) 30%, #000 72%);
 }
 
 .dp-poster-slide:not(.is-center) .dp-poster-modal-caption {

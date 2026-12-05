@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=92">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=93">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -685,17 +685,19 @@
           const rot = d * 6;
           const scale = Math.max(0.76, 1 - absD * 0.14);
           const op = isNarrow
-            ? (absD <= 1.08 ? Math.max(0, 1 - absD * 0.85) : 0)
-            : (absD <= 1.35 ? Math.max(0, 1 - absD * 0.56) : 0);
-          const blur = Math.min(4.2, absD * 3.4);
-          const sat = Math.max(0.72, 1 - absD * 0.25);
-          const bri = Math.max(0.86, 1 - absD * 0.12);
+            ? (absD <= 1.05 ? Math.max(0, 1 - absD * 0.92) : 0)
+            : (absD <= 1.28 ? (absD <= 1.02 ? 1 : Math.max(0, 1 - (absD - 1.02) * 3.8)) : 0);
+          const blur = Math.min(3.2, absD * 2.6);
+          const sat = Math.max(0.68, 1 - absD * 0.3);
+          const bri = Math.max(0.46, 1 - absD * 0.52);
 
           slide.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) scale(" + scale.toFixed(3) + ") rotate(" + rot.toFixed(2) + "deg)";
           slide.style.opacity = op.toFixed(3);
           slide.style.zIndex = String(20 - Math.round(absD * 5));
           slide.style.pointerEvents = op > 0.05 ? "auto" : "none";
           slide.classList.toggle("is-center", absD < 0.25);
+          slide.classList.toggle("is-prev-side", d <= -0.25);
+          slide.classList.toggle("is-next-side", d >= 0.25);
           if (img) {
             img.style.filter = blur > 0.1 ? ("blur(" + blur.toFixed(2) + "px) saturate(" + sat.toFixed(2) + ") brightness(" + bri.toFixed(2) + ")") : "none";
           }
