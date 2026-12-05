@@ -10827,3 +10827,29 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+@media (max-width: 1024px) {
+  .dp-nav-bar.dp-nav-hero .dp-nav-inner,
+  .dp-shell-floating-nav {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+
+  .dp-nav-bar.dp-nav-hero .dp-nav-actions,
+  .dp-shell-floating-nav .navbar-actions {
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+  }
+
+  .dp-nav-login-btn,
+  .dp-dash-logout-btn {
+    width: auto !important;
+    min-width: 78px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 14px !important;
+    font-size: 0.84rem !important;
+  }
+}
