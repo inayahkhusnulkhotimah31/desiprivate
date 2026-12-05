@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=98">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=99">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -63,6 +63,14 @@
   <script>
 (function () {
       try {
+        var authFlip = sessionStorage.getItem("dp_auth_btn_flip");
+        if (authFlip) {
+          sessionStorage.removeItem("dp_auth_btn_flip");
+          document.documentElement.classList.add("dp-auth-flip-in");
+          window.setTimeout(function () {
+            document.documentElement.classList.remove("dp-auth-flip-in");
+          }, 600);
+        }
         var rawRestoreScroll = sessionStorage.getItem("dp_restore_scroll");
         if (rawRestoreScroll !== null) {
           sessionStorage.removeItem("dp_restore_scroll");
@@ -151,11 +159,11 @@
       <div class="dp-nav-actions">
         {% if current_user %}
           <a href="{{ url_for('auth.logout') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn" id="dpLandingLogoutBtn">
-            Keluar
+            <span class="dp-auth-btn-label">Keluar</span>
           </a>
         {% else %}
           <a href="{{ url_for('auth.login') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn">
-            Masuk
+            <span class="dp-auth-btn-label">Masuk</span>
           </a>
         {% endif %}
       </div>
@@ -613,13 +621,16 @@
       if (logoutBtn) {
         logoutBtn.addEventListener("click", function (e) {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-          try { sessionStorage.setItem("dp_restore_scroll", String(Math.round(window.scrollY || 0))); } catch (_) {}
-          if (!roleLink) return;
+          try {
+            sessionStorage.setItem("dp_restore_scroll", String(Math.round(window.scrollY || 0)));
+            sessionStorage.setItem("dp_auth_btn_flip", "to_login");
+          } catch (_) {}
           if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           e.preventDefault();
           const target = logoutBtn.getAttribute("href");
-          roleLink.classList.add("is-fading-out");
-          window.setTimeout(function () { window.location.href = target; }, 280);
+          logoutBtn.classList.add("is-morphing-out");
+          if (roleLink) roleLink.classList.add("is-fading-out");
+          window.setTimeout(function () { window.location.href = target; }, 260);
         });
       }
 

@@ -10937,6 +10937,55 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
   transition-duration: 90ms !important;
 }
 
+.dp-auth-btn-label {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, filter 200ms ease;
+}
+
+.dp-nav-login-btn.is-morphing-out .dp-auth-btn-label {
+  transform: translateY(-11px);
+  opacity: 0;
+  filter: blur(2.5px);
+}
+
+@keyframes dpAuthLabelRollIn {
+  0% {
+    transform: translateY(12px);
+    opacity: 0;
+    filter: blur(2.5px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes dpAuthBtnSettle {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+html.dp-auth-flip-in .dp-nav-login-btn {
+  animation: dpAuthBtnSettle 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.dp-auth-flip-in .dp-nav-login-btn .dp-auth-btn-label {
+  animation: dpAuthLabelRollIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.dp-auth-flip-in .dp-nav-login-btn::after {
+  transform: translateX(125%) skewX(-18deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dp-nav-login-btn::after,
   .dp-login-home-btn::after,
