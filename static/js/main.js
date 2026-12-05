@@ -383,13 +383,10 @@ function initMain() {
     if (!trigger) return;
     const card = trigger.closest(".dp-sophie-card") || trigger;
     window.__dpActivePosterCard = card;
-    const src = trigger.getAttribute("data-poster-src") || "";
-    const ttl = trigger.getAttribute("data-poster-title") || "Pencapaian Siswa";
-    const imgEl = document.getElementById("dpPosterModalImg");
-    const ttlEl = document.getElementById("dpPosterModalTitle");
-    if (imgEl && src) imgEl.src = src;
-    if (ttlEl) ttlEl.textContent = ttl;
-    if (typeof window.__dpSyncPosterStage === "function") window.__dpSyncPosterStage(card, 0);
+    if (typeof window.__dpOpenPosterDeck === "function") {
+      window.__dpOpenPosterDeck(card);
+      return;
+    }
     window.openModal("dpPosterModal");
   };
 

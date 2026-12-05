@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=89">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=90">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -475,41 +475,13 @@
     </div>
   </aside>
 
-  <div class="modal-overlay" id="dpPosterModal" role="dialog" aria-modal="true" aria-labelledby="dpPosterModalTitle">
+  <div class="modal-overlay" id="dpPosterModal" role="dialog" aria-modal="true" aria-label="Detail Pencapaian Siswa">
     <button type="button" class="dp-poster-nav-btn dp-poster-nav-btn--prev" id="dpPosterPrevBtn" aria-label="Pencapaian sebelumnya">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M15 18l-6-6 6-6"/>
       </svg>
     </button>
-    <div class="dp-poster-stage">
-      <button type="button" class="dp-poster-side-card dp-poster-side-card--prev" id="dpPosterPreviewPrev" aria-label="Lihat pencapaian sebelumnya">
-        <img id="dpPosterPreviewPrevImg" src="" alt="" draggable="false">
-      </button>
-      <div class="dp-poster-center-slot" id="dpPosterCenterSlot">
-        <div class="modal-dialog dp-poster-modal-dialog" id="dpPosterDialog">
-          <div class="modal-body dp-poster-modal-body">
-            <div class="dp-poster-modal-frame">
-              <img id="dpPosterModalImg" src="" alt="Poster Pencapaian DESI PRIVAT" class="dp-poster-modal-img" draggable="false">
-            </div>
-            <div class="dp-poster-modal-caption{% if current_user and current_user.role in ('admin', 'owner') %} has-actions{% endif %}">
-              <div class="dp-poster-modal-title" id="dpPosterModalTitle">Pencapaian Siswa</div>
-              {% if current_user and current_user.role in ('admin', 'owner') %}
-              <button type="button" class="dp-poster-edit-btn" id="dpPosterEditBtn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 20h9"/>
-                  <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
-                </svg>
-                <span>Sunting</span>
-              </button>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
-      <button type="button" class="dp-poster-side-card dp-poster-side-card--next" id="dpPosterPreviewNext" aria-label="Lihat pencapaian berikutnya">
-        <img id="dpPosterPreviewNextImg" src="" alt="" draggable="false">
-      </button>
-    </div>
+    <div class="dp-poster-deck" id="dpPosterDeck"></div>
     <button type="button" class="dp-poster-nav-btn dp-poster-nav-btn--next" id="dpPosterNextBtn" aria-label="Pencapaian berikutnya">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 18l6-6-6-6"/>
@@ -573,7 +545,7 @@
     </button>
   </div>
 
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=42" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=43" defer></script>
   <script>
 (function () {
       const roleLink = document.querySelector("a.dp-nav-role-link");
@@ -642,77 +614,251 @@
         if (stats[1] && data.year !== undefined) stats[1].textContent = data.year;
       }
 
-      function syncPosterStage(card, dir) {
-        if (!grid) return;
-        const cards = Array.from(grid.querySelectorAll("article.dp-sophie-card"));
-        if (!cards.length) return;
-        const idx = Math.max(0, cards.indexOf(card));
-        const prevCard = cards[(idx - 1 + cards.length) % cards.length];
-        const nextCard = cards[(idx + 1) % cards.length];
-        const prevImg = document.getElementById("dpPosterPreviewPrevImg");
-        const nextImg = document.getElementById("dpPosterPreviewNextImg");
-        if (prevImg && prevCard) prevImg.src = prevCard.getAttribute("data-poster-src") || fallbackImg;
-        if (nextImg && nextCard) nextImg.src = nextCard.getAttribute("data-poster-src") || fallbackImg;
-        const dialog = document.getElementById("dpPosterDialog");
-        if (dialog && dir) {
-          dialog.classList.remove("is-slide-next", "is-slide-prev");
-          void dialog.offsetWidth;
-          dialog.classList.add(dir > 0 ? "is-slide-next" : "is-slide-prev");
-        }
+      const deckEl = document.getElementById("dpPosterDeck");
+      const posterModalEl = document.getElementById("dpPosterModal");
+      let deckCards = [];
+      let deckSlides = [];
+      let activeIdx = 0;
+      let prevOffsets = [];
+      let isDragging = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragDeltaX = 0;
+      let dragLastX = 0;
+      let dragLastT = 0;
+      let dragVelocity = 0;
+      let wheelCooldown = 0;
+      let suppressOverlayCloseUntil = 0;
+
+      function getStepX() {
+        return window.innerWidth <= 960 ? Math.min(window.innerWidth * 0.86, 360) : 370;
       }
 
-      window.__dpSyncPosterStage = syncPosterStage;
+      function wrapOffset(i, center, n) {
+        let d = i - center;
+        const half = n / 2;
+        while (d > half) d -= n;
+        while (d < -half) d += n;
+        return d;
+      }
+
+      function openEditForCard(card) {
+        if (!card || !achForm) return;
+        editingCard = card;
+        const stats = card.querySelectorAll(".dp-sophie-stat");
+        document.getElementById("dpAchName").value = (card.querySelector(".dp-sophie-name") && card.querySelector(".dp-sophie-name").textContent.trim()) || card.getAttribute("data-poster-title") || "";
+        document.getElementById("dpAchDesc").value = (card.querySelector(".dp-sophie-desc") && card.querySelector(".dp-sophie-desc").textContent.trim()) || "";
+        document.getElementById("dpAchBadge").value = (stats[0] && stats[0].textContent.trim()) || "Prestasi";
+        document.getElementById("dpAchYear").value = (stats[1] && stats[1].textContent.trim()) || "2026";
+        const photoEl = document.getElementById("dpAchPhoto");
+        if (photoEl) photoEl.value = "";
+        if (modalTitleEl) modalTitleEl.textContent = "Sunting Pencapaian";
+        if (delBtn) delBtn.style.display = card.hasAttribute("data-ach-id") ? "inline-flex" : "none";
+        if (typeof window.closeModal === "function") window.closeModal("dpPosterModal");
+        if (typeof window.openModal === "function") window.openModal("dpAddAchievementModal");
+      }
+
+      function layoutDeck(dragOffsetPx, instant) {
+        const n = deckSlides.length;
+        if (!n) return;
+        const stepX = getStepX();
+        const frac = dragOffsetPx / stepX;
+        const isNarrow = window.innerWidth <= 960;
+
+        for (let i = 0; i < n; i++) {
+          const slide = deckSlides[i];
+          const img = slide._img;
+          const d = wrapOffset(i, activeIdx - frac, n);
+          const absD = Math.abs(d);
+          const jumped = prevOffsets.length === n && Math.abs(d - prevOffsets[i]) > 1.8;
+
+          if (instant || jumped) {
+            slide.style.transition = "none";
+            if (img) img.style.transition = "none";
+          } else {
+            slide.style.transition = "";
+            if (img) img.style.transition = "";
+          }
+
+          const x = d * stepX;
+          const y = Math.min(absD, 1.5) * 14;
+          const rot = d * 6;
+          const scale = Math.max(0.76, 1 - absD * 0.14);
+          const op = isNarrow
+            ? (absD <= 1.08 ? Math.max(0, 1 - absD * 0.85) : 0)
+            : (absD <= 1.35 ? Math.max(0, 1 - absD * 0.56) : 0);
+          const blur = Math.min(4.2, absD * 3.4);
+          const sat = Math.max(0.72, 1 - absD * 0.25);
+          const bri = Math.max(0.86, 1 - absD * 0.12);
+
+          slide.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) scale(" + scale.toFixed(3) + ") rotate(" + rot.toFixed(2) + "deg)";
+          slide.style.opacity = op.toFixed(3);
+          slide.style.zIndex = String(20 - Math.round(absD * 5));
+          slide.style.pointerEvents = op > 0.05 ? "auto" : "none";
+          slide.classList.toggle("is-center", absD < 0.25);
+          if (img) {
+            img.style.filter = blur > 0.1 ? ("blur(" + blur.toFixed(2) + "px) saturate(" + sat.toFixed(2) + ") brightness(" + bri.toFixed(2) + ")") : "none";
+          }
+          prevOffsets[i] = d;
+        }
+        if (deckCards[activeIdx]) window.__dpActivePosterCard = deckCards[activeIdx];
+      }
+
+      function buildDeck() {
+        if (!grid || !deckEl) return;
+        deckCards = Array.from(grid.querySelectorAll("article.dp-sophie-card"));
+        deckEl.innerHTML = "";
+        deckSlides = [];
+        prevOffsets = [];
+
+        deckCards.forEach(function (card, idx) {
+          const slide = document.createElement("div");
+          slide.className = "dp-poster-slide";
+          const body = document.createElement("div");
+          body.className = "dp-poster-modal-body";
+          const frame = document.createElement("div");
+          frame.className = "dp-poster-modal-frame";
+          const img = document.createElement("img");
+          img.className = "dp-poster-modal-img";
+          img.src = card.getAttribute("data-poster-src") || fallbackImg;
+          img.alt = card.getAttribute("data-poster-title") || "Poster Pencapaian DESI PRIVAT";
+          img.draggable = false;
+          frame.appendChild(img);
+
+          const caption = document.createElement("div");
+          caption.className = "dp-poster-modal-caption" + (canManage ? " has-actions" : "");
+          const titleEl = document.createElement("div");
+          titleEl.className = "dp-poster-modal-title";
+          titleEl.textContent = card.getAttribute("data-poster-title") || "Pencapaian Siswa";
+          caption.appendChild(titleEl);
+
+          if (canManage) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "dp-poster-edit-btn";
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg><span>Sunting</span>';
+            btn.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+            btn.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              openEditForCard(card);
+            });
+            caption.appendChild(btn);
+          }
+
+          body.appendChild(frame);
+          body.appendChild(caption);
+          slide.appendChild(body);
+          slide._img = img;
+          slide.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (dragMoved || Date.now() < suppressOverlayCloseUntil) return;
+            const d = wrapOffset(idx, activeIdx, deckSlides.length);
+            if (Math.abs(d) >= 0.5) stepPoster(d > 0 ? 1 : -1);
+          });
+          deckEl.appendChild(slide);
+          deckSlides.push(slide);
+        });
+      }
 
       function openPoster(card) {
-        window.__dpActivePosterCard = card;
-        const src = card.getAttribute("data-poster-src") || fallbackImg;
-        const title = card.getAttribute("data-poster-title") || "Pencapaian Siswa";
-        const imgEl = document.getElementById("dpPosterModalImg");
-        const ttlEl = document.getElementById("dpPosterModalTitle");
-        if (imgEl) imgEl.src = src;
-        if (ttlEl) ttlEl.textContent = title;
-        syncPosterStage(card, 0);
+        buildDeck();
+        const found = deckCards.indexOf(card);
+        activeIdx = found >= 0 ? found : 0;
+        layoutDeck(0, true);
         if (typeof window.openModal === "function") window.openModal("dpPosterModal");
+        window.requestAnimationFrame(function () { layoutDeck(0, false); });
       }
 
+      window.__dpOpenPosterDeck = openPoster;
+
       function stepPoster(delta) {
-        if (!grid) return;
-        const cards = Array.from(grid.querySelectorAll("article.dp-sophie-card"));
-        if (cards.length < 2) return;
-        const curIdx = cards.indexOf(window.__dpActivePosterCard);
-        const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + cards.length) % cards.length;
-        const nextCard = cards[nextIdx];
-        const slot = document.getElementById("dpPosterCenterSlot");
-        const dialog = document.getElementById("dpPosterDialog");
-        if (slot && dialog) {
-          slot.querySelectorAll(".dp-poster-ghost").forEach(function (g) { g.remove(); });
-          const ghost = dialog.cloneNode(true);
-          ghost.removeAttribute("id");
-          ghost.querySelectorAll("[id]").forEach(function (el) { el.removeAttribute("id"); });
-          ghost.classList.remove("is-slide-next", "is-slide-prev");
-          ghost.classList.add("dp-poster-ghost", delta > 0 ? "is-out-next" : "is-out-prev");
-          ghost.addEventListener("animationend", function () { ghost.remove(); });
-          slot.appendChild(ghost);
-        }
-        window.__dpActivePosterCard = nextCard;
-        const imgEl = document.getElementById("dpPosterModalImg");
-        const ttlEl = document.getElementById("dpPosterModalTitle");
-        if (imgEl) imgEl.src = nextCard.getAttribute("data-poster-src") || fallbackImg;
-        if (ttlEl) ttlEl.textContent = nextCard.getAttribute("data-poster-title") || "Pencapaian Siswa";
-        syncPosterStage(nextCard, delta);
+        const n = deckSlides.length;
+        if (n < 2) return;
+        activeIdx = (activeIdx + delta + n) % n;
+        layoutDeck(0, false);
       }
+
+      if (deckEl) {
+        deckEl.addEventListener("pointerdown", function (ev) {
+          if (ev.button !== 0 && ev.pointerType === "mouse") return;
+          if (ev.target && ev.target.closest && ev.target.closest(".dp-poster-edit-btn")) return;
+          isDragging = true;
+          dragMoved = false;
+          dragStartX = ev.clientX;
+          dragDeltaX = 0;
+          dragLastX = ev.clientX;
+          dragLastT = performance.now();
+          dragVelocity = 0;
+          deckEl.classList.add("is-dragging");
+          if (deckEl.setPointerCapture) {
+            try { deckEl.setPointerCapture(ev.pointerId); } catch (_) {}
+          }
+        });
+
+        deckEl.addEventListener("pointermove", function (ev) {
+          if (!isDragging) return;
+          const now = performance.now();
+          const dt = Math.max(1, now - dragLastT);
+          dragVelocity = (ev.clientX - dragLastX) / dt;
+          dragLastX = ev.clientX;
+          dragLastT = now;
+          dragDeltaX = ev.clientX - dragStartX;
+          if (Math.abs(dragDeltaX) > 6) dragMoved = true;
+          layoutDeck(dragDeltaX, true);
+        });
+
+        function finishDrag(ev) {
+          if (!isDragging) return;
+          isDragging = false;
+          deckEl.classList.remove("is-dragging");
+          if (deckEl.releasePointerCapture && ev && ev.pointerId !== undefined) {
+            try { deckEl.releasePointerCapture(ev.pointerId); } catch (_) {}
+          }
+          if (dragMoved) suppressOverlayCloseUntil = Date.now() + 180;
+          const threshold = Math.min(72, getStepX() * 0.22);
+          if (dragDeltaX < -threshold || dragVelocity < -0.38) {
+            stepPoster(1);
+          } else if (dragDeltaX > threshold || dragVelocity > 0.38) {
+            stepPoster(-1);
+          } else {
+            layoutDeck(0, false);
+          }
+          dragDeltaX = 0;
+        }
+
+        deckEl.addEventListener("pointerup", finishDrag);
+        deckEl.addEventListener("pointercancel", finishDrag);
+      }
+
+      if (posterModalEl) {
+        posterModalEl.addEventListener("click", function (ev) {
+          if (Date.now() < suppressOverlayCloseUntil) {
+            ev.stopImmediatePropagation();
+            return;
+          }
+        }, true);
+
+        posterModalEl.addEventListener("wheel", function (ev) {
+          if (!posterModalEl.classList.contains("active")) return;
+          const dominant = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
+          if (Math.abs(dominant) < 18) return;
+          const now = Date.now();
+          if (now < wheelCooldown) return;
+          wheelCooldown = now + 300;
+          stepPoster(dominant > 0 ? 1 : -1);
+        }, { passive: true });
+      }
+
+      window.addEventListener("resize", function () {
+        if (posterModalEl && posterModalEl.classList.contains("active")) layoutDeck(0, true);
+      });
 
       const prevBtn = document.getElementById("dpPosterPrevBtn");
       const nextBtn = document.getElementById("dpPosterNextBtn");
-      const prevPreview = document.getElementById("dpPosterPreviewPrev");
-      const nextPreview = document.getElementById("dpPosterPreviewNext");
       if (prevBtn) prevBtn.addEventListener("click", function (ev) { ev.stopPropagation(); stepPoster(-1); });
       if (nextBtn) nextBtn.addEventListener("click", function (ev) { ev.stopPropagation(); stepPoster(1); });
-      if (prevPreview) prevPreview.addEventListener("click", function (ev) { ev.stopPropagation(); stepPoster(-1); });
-      if (nextPreview) nextPreview.addEventListener("click", function (ev) { ev.stopPropagation(); stepPoster(1); });
       document.addEventListener("keydown", function (ev) {
-        const posterModal = document.getElementById("dpPosterModal");
-        if (!posterModal || !posterModal.classList.contains("active")) return;
+        if (!posterModalEl || !posterModalEl.classList.contains("active")) return;
         if (ev.key === "ArrowLeft") { ev.preventDefault(); stepPoster(-1); }
         else if (ev.key === "ArrowRight") { ev.preventDefault(); stepPoster(1); }
       });
