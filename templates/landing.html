@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=97">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=98">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -678,11 +678,17 @@
       let prevOffsets = [];
       let isDragging = false;
       let dragMoved = false;
+      let dragAxis = null;
       let dragStartX = 0;
+      let dragStartY = 0;
       let dragDeltaX = 0;
+      let dragDeltaY = 0;
       let dragLastX = 0;
+      let dragLastY = 0;
       let dragLastT = 0;
       let dragVelocity = 0;
+      let dragVelocityY = 0;
+      let dragPointerType = "mouse";
       let wheelCooldown = 0;
       let suppressOverlayCloseUntil = 0;
 
@@ -863,11 +869,17 @@
           if (!ev.target || !ev.target.closest || !ev.target.closest(".dp-poster-slide")) return;
           isDragging = true;
           dragMoved = false;
+          dragAxis = null;
+          dragPointerType = ev.pointerType || "mouse";
           dragStartX = ev.clientX;
+          dragStartY = ev.clientY;
           dragDeltaX = 0;
+          dragDeltaY = 0;
           dragLastX = ev.clientX;
+          dragLastY = ev.clientY;
           dragLastT = performance.now();
           dragVelocity = 0;
+          dragVelocityY = 0;
           deckEl.classList.add("is-dragging");
           if (deckEl.setPointerCapture) {
             try { deckEl.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -879,10 +891,33 @@
           const now = performance.now();
           const dt = Math.max(1, now - dragLastT);
           dragVelocity = (ev.clientX - dragLastX) / dt;
+          dragVelocityY = (ev.clientY - dragLastY) / dt;
           dragLastX = ev.clientX;
+          dragLastY = ev.clientY;
           dragLastT = now;
           dragDeltaX = ev.clientX - dragStartX;
-          if (Math.abs(dragDeltaX) > 6) dragMoved = true;
+          dragDeltaY = ev.clientY - dragStartY;
+          if (!dragAxis && (Math.abs(dragDeltaX) > 8 || Math.abs(dragDeltaY) > 8)) {
+            const allowSwipeDown = dragPointerType === "touch" || window.innerWidth <= 1024;
+            if (allowSwipeDown && dragDeltaY > 0 && Math.abs(dragDeltaY) > Math.abs(dragDeltaX) * 1.15) {
+              dragAxis = "y";
+            } else {
+              dragAxis = "x";
+            }
+          }
+          if (!dragAxis) return;
+          dragMoved = true;
+          if (dragAxis === "y") {
+            const dy = Math.max(0, dragDeltaY);
+            const activeSlide = deckSlides[activeIdx];
+            if (activeSlide) {
+              const sc = Math.max(0.88, 1 - dy / 900);
+              activeSlide.style.transition = "none";
+              activeSlide.style.transform = "translate3d(0px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(3) + ")";
+              activeSlide.style.opacity = Math.max(0.35, 1 - dy / 420).toFixed(3);
+            }
+            return;
+          }
           layoutDeck(dragDeltaX, true);
         });
 
@@ -894,6 +929,19 @@
             try { deckEl.releasePointerCapture(ev.pointerId); } catch (_) {}
           }
           if (dragMoved) suppressOverlayCloseUntil = Date.now() + 180;
+          if (dragAxis === "y") {
+            const shouldClose = dragDeltaY > 95 || dragVelocityY > 0.45;
+            if (shouldClose) {
+              if (typeof window.closeModal === "function") window.closeModal("dpPosterModal");
+              window.setTimeout(function () { layoutDeck(0, true); }, 200);
+            } else {
+              layoutDeck(0, false);
+            }
+            dragDeltaX = 0;
+            dragDeltaY = 0;
+            dragAxis = null;
+            return;
+          }
           const threshold = Math.min(72, getStepX() * 0.22);
           if (dragDeltaX < -threshold || dragVelocity < -0.38) {
             stepPoster(1);
@@ -903,6 +951,8 @@
             layoutDeck(0, false);
           }
           dragDeltaX = 0;
+          dragDeltaY = 0;
+          dragAxis = null;
         }
 
         deckEl.addEventListener("pointerup", finishDrag);

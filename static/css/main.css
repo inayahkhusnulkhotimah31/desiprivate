@@ -10876,6 +10876,12 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
   flex: 1;
 }
 
+@media (max-width: 1024px) {
+  .dp-poster-deck {
+    touch-action: none;
+  }
+}
+
 @media (max-width: 768px) {
   .dp-poster-close-btn {
     display: none !important;
@@ -10883,9 +10889,13 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
 }
 
 .dp-nav-login-btn,
-.dp-login-home-btn,
 .dp-dash-logout-btn {
   position: relative;
+}
+
+.dp-nav-login-btn,
+.dp-login-home-btn,
+.dp-dash-logout-btn {
   overflow: hidden;
   isolation: isolate;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease !important;
