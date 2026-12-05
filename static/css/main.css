@@ -10875,3 +10875,70 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
 .dp-drawer-actions .dp-drawer-cta {
   flex: 1;
 }
+
+@media (max-width: 768px) {
+  .dp-poster-close-btn {
+    display: none !important;
+  }
+}
+
+.dp-nav-login-btn,
+.dp-login-home-btn,
+.dp-dash-logout-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease !important;
+}
+
+.dp-nav-login-btn::after,
+.dp-login-home-btn::after,
+.dp-dash-logout-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px -20%;
+  background: linear-gradient(105deg, transparent 36%, rgba(255, 255, 255, 0.34) 50%, transparent 64%);
+  transform: translateX(-125%) skewX(-18deg);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dp-dash-logout-btn::after {
+  background: linear-gradient(105deg, transparent 36%, rgba(8, 58, 84, 0.1) 50%, transparent 64%);
+}
+
+.dp-nav-login-btn:hover,
+.dp-login-home-btn:hover,
+.dp-dash-logout-btn:hover {
+  transform: translateY(-1.5px) scale(1.025) !important;
+}
+
+.dp-nav-login-btn:hover::after,
+.dp-login-home-btn:hover::after,
+.dp-dash-logout-btn:hover::after {
+  transform: translateX(125%) skewX(-18deg);
+}
+
+.dp-nav-login-btn:active,
+.dp-login-home-btn:active,
+.dp-dash-logout-btn:active {
+  transform: translateY(0) scale(0.95) !important;
+  transition-duration: 90ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-nav-login-btn::after,
+  .dp-login-home-btn::after,
+  .dp-dash-logout-btn::after {
+    display: none !important;
+  }
+  .dp-nav-login-btn:hover,
+  .dp-login-home-btn:hover,
+  .dp-dash-logout-btn:hover,
+  .dp-nav-login-btn:active,
+  .dp-login-home-btn:active,
+  .dp-dash-logout-btn:active {
+    transform: none !important;
+  }
+}
