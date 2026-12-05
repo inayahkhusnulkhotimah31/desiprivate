@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=91">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=92">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -793,6 +793,7 @@
         deckEl.addEventListener("pointerdown", function (ev) {
           if (ev.button !== 0 && ev.pointerType === "mouse") return;
           if (ev.target && ev.target.closest && ev.target.closest(".dp-poster-edit-btn, .dp-poster-close-btn")) return;
+          if (!ev.target || !ev.target.closest || !ev.target.closest(".dp-poster-slide.is-center")) return;
           isDragging = true;
           dragMoved = false;
           dragStartX = ev.clientX;
@@ -842,6 +843,10 @@
       }
 
       if (posterModalEl) {
+        ["dragstart", "contextmenu", "copy", "cut", "selectstart"].forEach(function (evtName) {
+          posterModalEl.addEventListener(evtName, function (ev) { ev.preventDefault(); });
+        });
+
         posterModalEl.addEventListener("click", function (ev) {
           if (Date.now() < suppressOverlayCloseUntil) {
             ev.stopImmediatePropagation();
