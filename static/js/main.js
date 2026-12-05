@@ -319,8 +319,11 @@ function initMain() {
       drawerBd.setAttribute("aria-hidden", "true");
       unlockPageScroll();
     };
+    window.__dpCloseProgramDrawer = closeDrawer;
     const openProgramDrawer = (btn) => {
       if (!btn) return;
+      window.__dpActiveProgramBtn = btn;
+      window.__dpActiveProgramCard = btn.closest(".dp-program-simple-card");
       const titleEl = document.getElementById("dpDrawerTitle");
       const descEl = document.getElementById("dpDrawerDesc");
       const focusEl = document.getElementById("dpDrawerFocus");

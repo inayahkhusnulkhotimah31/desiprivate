@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=95">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=96">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -471,6 +471,15 @@
       </div>
     </div>
     <div class="dp-drawer-actions">
+      {% if current_user and current_user.role in ('admin', 'owner') %}
+      <button type="button" class="dp-poster-edit-btn dp-drawer-edit-btn" id="dpProgEditBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+        </svg>
+        <span>Sunting</span>
+      </button>
+      {% endif %}
       <a href="https://wa.me/6285242009811" target="_blank" rel="noopener noreferrer" class="dp-btn dp-btn-caramel dp-drawer-cta" id="dpDrawerConsultBtn">Konsultasi</a>
     </div>
   </aside>
@@ -534,6 +543,52 @@
       </form>
     </div>
   </div>
+
+  <div class="modal-overlay" id="dpEditProgramModal" role="dialog" aria-modal="true" aria-labelledby="dpEditProgTitle">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <div class="modal-title" id="dpEditProgTitle">Sunting Program Bimbingan</div>
+        <button type="button" class="modal-close-btn" onclick="closeModal('dpEditProgramModal')" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="dpEditProgramForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="dpProgName">Nama Program</label>
+            <input type="text" id="dpProgName" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dpProgShort">Ringkasan Kartu</label>
+            <input type="text" id="dpProgShort" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dpProgDesc">Deskripsi Lengkap</label>
+            <textarea id="dpProgDesc" class="form-control" rows="2" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dpProgFocus">Fokus Pembelajaran (1 poin per baris)</label>
+            <textarea id="dpProgFocus" class="form-control" rows="4" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dpProgLead">Ritme Pertemuan</label>
+            <input type="text" id="dpProgLead" class="form-control" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="dpProgNote">Catatan Ritme</label>
+            <textarea id="dpProgNote" class="form-control" rows="2" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('dpEditProgramModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
   {% endif %}
 
   <div class="dp-float-bar" id="dpFloatBar" role="region" aria-label="Kembali ke atas">
@@ -545,7 +600,7 @@
     </button>
   </div>
 
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=43" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=44" defer></script>
   <script>
 (function () {
       const roleLink = document.querySelector("a.dp-nav-role-link");
@@ -1050,6 +1105,81 @@
             if (yearEl) yearEl.value = "2026";
             if (typeof window.closeModal === "function") window.closeModal("dpAddAchievementModal");
           });
+        });
+      }
+
+      const PROG_OVERRIDE_KEY = "dp_prog_overrides";
+      function loadProgOverrides() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(PROG_OVERRIDE_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) { return {}; }
+      }
+      function saveProgOverrides(map) {
+        try { localStorage.setItem(PROG_OVERRIDE_KEY, JSON.stringify(map)); } catch (_) {}
+      }
+      function applyProgData(card, data) {
+        const h3 = card.querySelector("h3");
+        const p = card.querySelector("p");
+        const btn = card.querySelector(".dp-prog-open-btn");
+        if (h3 && data.title) h3.textContent = data.title;
+        if (p && data.short !== undefined) p.textContent = data.short;
+        if (btn) {
+          if (data.title) btn.setAttribute("data-prog-title", data.title);
+          if (data.desc !== undefined) btn.setAttribute("data-prog-desc", data.desc);
+          if (data.focus !== undefined) btn.setAttribute("data-prog-focus", data.focus);
+          if (data.lead !== undefined) btn.setAttribute("data-prog-cadence-lead", data.lead);
+          if (data.note !== undefined) btn.setAttribute("data-prog-cadence", data.note);
+        }
+      }
+      const progOverrides = loadProgOverrides();
+      document.querySelectorAll(".dp-program-simple-card").forEach(function (card, idx) {
+        const key = "prog_" + idx;
+        card.setAttribute("data-prog-key", key);
+        if (progOverrides[key]) applyProgData(card, progOverrides[key]);
+      });
+
+      const progEditBtn = document.getElementById("dpProgEditBtn");
+      const progEditForm = document.getElementById("dpEditProgramForm");
+      let editingProgCard = null;
+      if (progEditBtn && progEditForm) {
+        progEditBtn.addEventListener("click", function () {
+          const card = window.__dpActiveProgramCard;
+          const btn = window.__dpActiveProgramBtn;
+          if (!card || !btn) return;
+          editingProgCard = card;
+          document.getElementById("dpProgName").value = btn.getAttribute("data-prog-title") || "";
+          document.getElementById("dpProgShort").value = (card.querySelector("p") && card.querySelector("p").textContent.trim()) || "";
+          document.getElementById("dpProgDesc").value = btn.getAttribute("data-prog-desc") || "";
+          document.getElementById("dpProgFocus").value = (btn.getAttribute("data-prog-focus") || "").split("|").map(function (s) { return s.trim(); }).filter(Boolean).join("\n");
+          document.getElementById("dpProgLead").value = btn.getAttribute("data-prog-cadence-lead") || "";
+          document.getElementById("dpProgNote").value = btn.getAttribute("data-prog-cadence") || "";
+          if (typeof window.__dpCloseProgramDrawer === "function") window.__dpCloseProgramDrawer();
+          if (typeof window.openModal === "function") window.openModal("dpEditProgramModal");
+        });
+
+        progEditForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!editingProgCard) return;
+          const focusLines = (document.getElementById("dpProgFocus").value || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).join("|");
+          const updated = {
+            title: (document.getElementById("dpProgName").value || "").trim(),
+            short: (document.getElementById("dpProgShort").value || "").trim(),
+            desc: (document.getElementById("dpProgDesc").value || "").trim(),
+            focus: focusLines,
+            lead: (document.getElementById("dpProgLead").value || "").trim(),
+            note: (document.getElementById("dpProgNote").value || "").trim()
+          };
+          if (!updated.title) return;
+          applyProgData(editingProgCard, updated);
+          const key = editingProgCard.getAttribute("data-prog-key");
+          if (key) {
+            const map = loadProgOverrides();
+            map[key] = updated;
+            saveProgOverrides(map);
+          }
+          editingProgCard = null;
+          if (typeof window.closeModal === "function") window.closeModal("dpEditProgramModal");
         });
       }
     })();

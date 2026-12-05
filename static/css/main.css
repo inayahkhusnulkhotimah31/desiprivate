@@ -10853,3 +10853,25 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
     font-size: 0.84rem !important;
   }
 }
+
+.dp-drawer-backdrop {
+  background: rgba(9, 18, 30, 0.86) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.dp-drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dp-drawer-edit-btn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+}
+
+.dp-drawer-actions .dp-drawer-cta {
+  flex: 1;
+}
