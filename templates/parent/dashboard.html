@@ -5,7 +5,7 @@
 
 {% block content %}
 <style>
-  .parent-top-grid {
+.parent-top-grid {
     display: grid;
     grid-template-columns: 1fr 2fr;
     gap: 24px;
@@ -30,7 +30,6 @@
   }
 </style>
 
-<!-- RINGKASAN PORTAL KELUARGA (SERAGAM, BEBAS 3D & BADGE SLOP) -->
 <div class="dp-an-sheet">
   <div class="dp-an-hero-grid">
     <div>
@@ -62,7 +61,6 @@
   </div>
 </div>
 
-<!-- NOTIFIKASI TAGIHAN SELESAI 8 PERTEMUAN & PERINGATAN PEMBAYARAN -->
 {% if period_completion_alerts %}
 {% for pca in period_completion_alerts %}
 <div class="dp-notice-card dp-notice-ok">
@@ -81,7 +79,6 @@
 {% endfor %}
 {% endif %}
 
-<!-- NOTIFIKASI SISA TUNGGAKAN CICILAN (JIKA ADA) -->
 {% if total_unpaid and total_unpaid > 0 %}
 <div class="dp-notice-card dp-notice-warm">
   <div>
@@ -98,9 +95,8 @@
 </div>
 {% endif %}
 
-<!-- RINGKASAN PROFIL ANAK & PROGRAM LES -->
 <div class="parent-top-grid">
-  <!-- PROFIL ANAK -->
+
   <div class="card">
     <div class="card-header">
       <div class="card-title">Profil Ananda</div>
@@ -128,7 +124,6 @@
     </div>
   </div>
 
-  <!-- PROGRAM LES & MENTOR PENDAMPING -->
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span>{{ icon('book') }}</span> Program Les & Mentor Pendamping</div>
@@ -188,7 +183,6 @@
   </div>
 </div>
 
-<!-- SELURUH JADWAL BELAJAR SISWA -->
 <div class="card" style="margin-bottom: 24px;">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
     <div class="card-title">
@@ -256,9 +250,8 @@
   </div>
 </div>
 
-<!-- RIWAYAT KEHADIRAN & LAPORAN PERKEMBANGAN -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px;">
-  <!-- RIWAYAT KEHADIRAN SESUAI ABSENSI MENTOR -->
+
   <div class="card">
     <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
       <div class="card-title"><span>{{ icon('clipboard') }}</span> Riwayat Kehadiran Terkini</div>
@@ -313,7 +306,6 @@
     </div>
   </div>
 
-  <!-- LAPORAN PERKEMBANGAN TERAKHIR (DIPERTAHANKAN SUDAH BENAR) -->
   <div class="card">
     <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
       <div class="card-title"><span>{{ icon('trending-up') }}</span> Laporan Perkembangan Terakhir</div>

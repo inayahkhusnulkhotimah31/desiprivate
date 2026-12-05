@@ -1,13 +1,8 @@
-"""
-DESI PRIVAT - Inisialisasi Akun Admin Produksi
-Script CLI untuk inisialisasi / reset kredensial akun admin di lingkungan hosting.
-"""
 import sys
 import getpass
 from pathlib import Path
 from werkzeug.security import generate_password_hash
 
-# Tambahkan root direktori ke path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import Config

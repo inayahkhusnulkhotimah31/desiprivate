@@ -4,7 +4,7 @@
 {% block page_subtitle %}Jadwal mengajar resmi (Fix), absensi otomatis, dan laporan perkembangan belajar siswa{% endblock %}
 
 {% block content %}
-<!-- RINGKASAN PORTAL MENTOR (SERAGAM, BEBAS 3D & IKON BERLEBIH) -->
+
 <div class="dp-an-sheet">
   <div class="dp-an-hero-grid">
     <div>
@@ -27,9 +27,6 @@
   </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- KONFIRMASI KESANGGUPAN MENGAJAR -->
-<!-- ======================================================= -->
 {% if pending_confirmations %}
 <div class="dp-notice-card dp-notice-warm" style="display: block;">
   <div style="margin-bottom: 12px;">
@@ -77,7 +74,6 @@
 </div>
 {% endif %}
 
-<!-- KARTU STATISTIK MENTOR (SERAGAM #FFFFFF) -->
 <div class="dp-metrics-row cols-4">
   <div class="dp-metric-tile">
     <div class="dp-metric-val" data-gsap-count="{{ total_students }}">{{ total_students }}</div>
@@ -101,7 +97,7 @@
 </div>
 
 <div class="grid-2-col" style="margin-bottom: 24px;">
-  <!-- JADWAL MENGAJAR HARI INI -->
+
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span>{{ icon('calendar') }}</span> Sesi Mengajar Hari Ini</div>
@@ -181,7 +177,6 @@
     </div>
   </div>
 
-  <!-- JADWAL MENGAJAR RUTIN MINGGUAN -->
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span>{{ icon('calendar') }}</span> Jadwal Rutin Mingguan Anda</div>
@@ -233,7 +228,7 @@
 </div>
 
 <div class="grid-2-col" style="margin-bottom: 24px;">
-  <!-- SISWA BIMBINGAN DENGAN SIKLUS PERTEMUAN -->
+
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span>{{ icon('student') }}</span> Siswa Bimbingan Anda</div>
@@ -290,7 +285,6 @@
     </div>
   </div>
 
-  <!-- RIWAYAT PERTEMUAN TERAKHIR DIAJAR -->
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span>{{ icon('book') }}</span> Riwayat Pertemuan Terakhir</div>
@@ -341,7 +335,6 @@
   </div>
 </div>
 
-<!-- NOTIFIKASI TERBARU -->
 <div class="card">
   <div class="card-header">
     <div class="card-title"><span>{{ icon('bell') }}</span> Pemberitahuan Terbaru</div>
@@ -363,7 +356,6 @@
   </div>
 </div>
 
-<!-- MODAL PENOLAKAN JADWAL MENTOR (DENGAN ALASAN WAJIB) -->
 <div class="modal-overlay" id="rejectModal">
   <div class="modal-content">
     <div class="modal-header" style="background: var(--danger-bg);">
@@ -392,7 +384,7 @@
 </div>
 
 <script>
-  function openRejectModal(id, studentName, schedDate) {
+function openRejectModal(id, studentName, schedDate) {
     document.getElementById("rejectForm").action = "/mentor/schedules/" + id + "/respond";
     document.getElementById("rejectStudentName").innerText = studentName;
     document.getElementById("rejectDate").innerText = schedDate;

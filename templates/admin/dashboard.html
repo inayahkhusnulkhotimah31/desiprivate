@@ -11,9 +11,9 @@
 {% set attn_cnt = action_count|default(action_schedules|length) %}
 
 <div class="dashboard-layout-grid dp-admin-grid-v13">
-  <!-- KOLOM KIRI: SHEET KPI SERAGAM + PANEL OPERASIONAL TERPADU -->
+
   <div class="dashboard-main-col">
-    <!-- 1. PRIORITAS UTAMA: RASIO KEHADIRAN + 3 KPI OPERASIONAL (8PX GRID) -->
+
     <section class="dp-an-sheet dp-an-sheet--tight">
       <div class="dp-att-hero">
         <div class="dp-att-hero-head">
@@ -52,7 +52,6 @@
       </div>
     </section>
 
-    <!-- 2. TINDAKAN SEGERA (HANYA TAB AKSI PRIORITAS) -->
     <section class="card dp-ops-card" id="actionAttentionSection">
       <div class="dp-ops-header">
         <div class="dp-ops-tabs" role="tablist">
@@ -66,7 +65,7 @@
       </div>
 
       <div class="card-body" style="padding: 0;">
-        <!-- TAB 1: JADWAL PERLU PERHATIAN -->
+
         <div id="tabAttention" class="dash-tab-pane">
           <div class="table-responsive">
             <table class="table-desi">
@@ -123,7 +122,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: MENTOR BELUM MERESPONS -->
         <div id="tabOverdue" class="dash-tab-pane" style="display: none;">
           <div class="table-responsive">
             <table class="table-desi">
@@ -166,7 +164,6 @@
       </div>
     </section>
 
-    <!-- 3. KONTEN SEKUNDER DILIPAT DALAM ACCORDION 2 KOLOM (TERTUTUP DEFAULT) -->
     <div class="dp-accordion-row">
     <details class="dp-dash-accordion">
       <summary class="dp-dash-accordion-summary">
@@ -309,7 +306,6 @@
     </div>
   </div>
 
-  <!-- KOLOM KANAN: AGENDA HARI INI (SCROLLABLE JIKA > 3 SESI, TANPA KARTU DUPLIKAT) -->
   <aside class="dashboard-side-col">
     <div class="dp-agenda-card">
       <div class="dp-agenda-head">
@@ -359,7 +355,6 @@
   </aside>
 </div>
 
-<!-- MODAL PERGANTIAN MENTOR -->
 <div class="modal-overlay" id="replacementModal" role="dialog" aria-modal="true">
   <div class="modal-dialog">
     <div class="modal-header">
@@ -395,7 +390,6 @@
   </div>
 </div>
 
-<!-- MODAL RINCIAN ABSENSI & LAPORAN PERKEMBANGAN -->
 <div class="modal-overlay" id="attendanceDetailModal" role="dialog" aria-modal="true">
   <div class="modal-dialog" style="max-width: 640px;">
     <div class="modal-header">
@@ -483,7 +477,7 @@
 </div>
 
 <script>
-  function openAttendanceDetail(btn) {
+function openAttendanceDetail(btn) {
     const d = btn.dataset;
     document.getElementById("detStudentName").innerText = d.student || "-";
     let meta = "";

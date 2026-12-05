@@ -25,8 +25,8 @@
         <div>
           <strong style="color: var(--blue-brand); font-size: 13px;">Filter Aktif Tagihan: {{ selected_bill.bill_code }}</strong>
           <span style="font-size: 12px; color: var(--navy-dark); margin-left: 8px;">
-            Total: Rp {{ "{:,.0f}".format(selected_bill.total_amount).replace(",", ".") }} | 
-            Terbayar: Rp {{ "{:,.0f}".format(selected_bill.paid_amount).replace(",", ".") }} | 
+            Total: Rp {{ "{:,.0f}".format(selected_bill.total_amount).replace(",", ".") }} |
+            Terbayar: Rp {{ "{:,.0f}".format(selected_bill.paid_amount).replace(",", ".") }} |
             Sisa: Rp {{ "{:,.0f}".format(selected_bill.remaining_amount).replace(",", ".") }}
           </span>
         </div>
@@ -36,7 +36,6 @@
       </div>
     {% endif %}
 
-    <!-- FILTER -->
     <form method="GET" action="{{ url_for('owner.payments' if (is_owner_view or session.role == 'owner') else 'admin.payments') }}" class="filter-bar">
       {% if bill_id %}
         <input type="hidden" name="bill_id" value="{{ bill_id }}">
@@ -136,9 +135,6 @@
   </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- MODAL KOREKSI NOMINAL PEMBAYARAN -->
-<!-- ======================================================= -->
 <div class="modal-overlay" id="correctPaymentModal">
   <div class="modal-dialog" style="max-width: 480px;">
     <div class="modal-header">
@@ -176,9 +172,6 @@
   </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- MODAL PEMBATALAN TRANSAKSI PEMBAYARAN -->
-<!-- ======================================================= -->
 <div class="modal-overlay" id="cancelPaymentModal">
   <div class="modal-dialog" style="max-width: 480px;">
     <div class="modal-header">
@@ -213,7 +206,7 @@
 </div>
 
 <script>
-  function formatRupiah(num) {
+function formatRupiah(num) {
     return 'Rp ' + Number(num).toLocaleString('id-ID');
   }
 

@@ -1,8 +1,3 @@
-"""
-DESI PRIVAT - Auth Blueprint & Access Control
-Mengelola login, logout, session aman, proteksi CSRF,
-serta pembatasan hak akses berbasis role (Admin, Pemilik, Mentor, Orang Tua).
-"""
 import secrets
 from functools import wraps
 from flask import (
@@ -16,27 +11,26 @@ from services.audit_service import log_audit
 auth_bp = Blueprint("auth", __name__)
 
 def generate_csrf_token():
-    """Membuat atau mengambil token CSRF dari session."""
+
     if "_csrf_token" not in session:
         session["_csrf_token"] = secrets.token_hex(24)
     return session["_csrf_token"]
 
 def validate_csrf():
-    """Memvalidasi token CSRF pada permintaan form POST."""
+
     token = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token")
     expected = session.get("_csrf_token")
     if not token or not expected or not secrets.compare_digest(str(token), str(expected)):
         abort(400, description="Token CSRF tidak valid atau telah kedaluwarsa. Silakan muat ulang halaman.")
 
 def login_required(f):
-    """Dekorator untuk memastikan pengguna telah login dan akun masih valid di database."""
+
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if "user_id" not in session:
             flash("Silakan masuk terlebih dahulu untuk mengakses halaman ini.", "warning")
             return redirect(url_for("auth.login", next=request.url))
 
-        # Validasi apakah user di session benar-benar masih ada dan aktif di database
         user = query_db("SELECT id, is_active FROM users WHERE id = ?", (session["user_id"],), one=True)
         if not user or not user["is_active"]:
             session.clear()
@@ -47,7 +41,7 @@ def login_required(f):
     return decorated_function
 
 def role_required(*allowed_roles):
-    """Dekorator otorisasi ketat di sisi backend berdasarkan role pengguna."""
+
     def decorator(f):
         @wraps(f)
         def decorated_function(*args, **kwargs):
@@ -62,7 +56,7 @@ def role_required(*allowed_roles):
     return decorator
 
 def get_role_dashboard_url(role):
-    """Mengarahkan pengguna ke dashboard yang sesuai dengan rolenya."""
+
     mapping = {
         "admin": "admin.dashboard",
         "owner": "owner.dashboard",
@@ -77,7 +71,6 @@ _ROLE_LABELS = {
     "mentor": "Mentor",
     "parent": "Orang Tua",
 }
-
 
 @auth_bp.route("/")
 @auth_bp.route("/landing")
@@ -120,7 +113,7 @@ def login():
         return redirect(url_for("auth.index"))
 
     if request.method == "POST":
-        # Validasi CSRF
+
         validate_csrf()
 
         username = request.form.get("username", "").strip()
@@ -130,14 +123,12 @@ def login():
             flash("Mohon masukkan ID pengguna dan password.", "danger")
             return render_template("login.html")
 
-        # Ambil user dari database (case-insensitive)
         user = query_db("SELECT * FROM users WHERE LOWER(username) = LOWER(?)", (username,), one=True)
 
         if not user:
             flash("ID Pengguna atau password salah. Silakan periksa kembali.", "danger")
             return render_template("login.html")
 
-        # Cek kata sandi menggunakan hash yang aman
         if not check_password_hash(user["password_hash"], password):
             flash("ID Pengguna atau password salah. Silakan periksa kembali.", "danger")
             return render_template("login.html")
@@ -150,7 +141,6 @@ def login():
             flash("Akun Anda telah dinonaktifkan oleh administrator. Silakan hubungi pengelola DESI PRIVAT.", "danger")
             return render_template("login.html")
 
-        # Inisialisasi session aman
         session.clear()
         session["user_id"] = user["id"]
         session["username"] = user["username"]
@@ -158,7 +148,6 @@ def login():
         session["full_name"] = user["full_name"]
         session["_csrf_token"] = secrets.token_hex(24)
 
-        # Ambil referensi entitas spesifik sesuai role
         if user["role"] == "mentor":
             mentor_rec = query_db("SELECT id FROM mentors WHERE user_id = ?", (user["id"],), one=True)
             if mentor_rec:
@@ -187,7 +176,7 @@ def login():
 
 @auth_bp.route("/logout", methods=["GET", "POST"])
 def logout():
-    """Mengakhiri sesi pengguna."""
+
     u_id = session.get("user_id")
     u_name = session.get("username")
     if u_id:

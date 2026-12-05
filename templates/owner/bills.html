@@ -5,7 +5,7 @@
 
 {% block content %}
 <style>
-  .pending-validation-card {
+.pending-validation-card {
     background: #fffbeb;
     border: 1px solid #fde68a;
     border-radius: 12px;
@@ -56,7 +56,6 @@
   </div>
 </details>
 
-<!-- SECTION 1: PERINGATAN PENAGIHAN KE WALI SISWA (FEE MENTOR TELAH DIBAGIKAN) -->
 {% if billing_alerts %}
 <div class="billing-alert-banner">
   <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;">
@@ -138,7 +137,6 @@
 </div>
 {% endif %}
 
-<!-- SECTION 2: SISWA BARU MENUNGGU VALIDASI PEMBAYARAN OLEH PEMILIK -->
 {% if pending_new_students %}
 <div class="pending-validation-card">
   <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
@@ -232,7 +230,6 @@
 </div>
 {% endif %}
 
-<!-- SECTION 3: DAFTAR SELURUH TAGIHAN, CICILAN & TUNGGAKAN -->
 <div class="card">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
     <div class="card-title">
@@ -248,7 +245,7 @@
     </div>
   </div>
   <div class="card-body">
-    <!-- FILTER -->
+
     <form method="GET" action="{{ url_for('owner.bills') }}" class="filter-bar" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
       <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama siswa, wali, kode tagihan..." class="form-control" style="max-width: 280px;">
       <select name="status" class="form-select" style="max-width: 170px;">
@@ -358,7 +355,6 @@
   </div>
 </div>
 
-<!-- MODAL INPUT PEMBAYARAN / CICILAN (PEMILIK) -->
 <div id="paymentModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 2050; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px); overflow-y: auto;">
   <div style="background: #ffffff; border-radius: 14px; max-width: 520px; width: 100%; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); overflow: hidden; margin: auto;">
     <div style="padding: 16px 22px; background: var(--navy-primary, #1e3a8a); color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
@@ -367,14 +363,13 @@
       </div>
       <button type="button" onclick="closePaymentModal()" style="background: none; border: none; color: #ffffff; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
     </div>
-    
+
     <form method="POST" action="{{ url_for('owner.record_owner_payment') }}" id="ownerPaymentForm" style="padding: 20px 22px; margin: 0; overflow-y: auto; flex: 1 1 auto; min-height: 0;">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="bill_id" id="modalBillId">
       <input type="hidden" id="modalExistingPaid" value="0">
       <input type="hidden" id="modalCurrentRemaining" value="0">
 
-      <!-- Rincian Tagihan -->
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
         <div style="font-size: 14px; font-weight: 700; color: var(--navy-dark);" id="modalStudentName">-</div>
         <div style="font-size: 12px; color: var(--navy-primary); font-weight: 600;" id="modalProgramName">-</div>
@@ -384,7 +379,6 @@
         </div>
       </div>
 
-      <!-- Opsi Pembayaran: Cicilan vs Lunas -->
       <div class="form-group" style="margin-bottom: 16px;">
         <label class="form-label" style="font-weight: 700; font-size: 12.5px; margin-bottom: 8px; display: block;">
           Tipe Status Pembayaran <span style="color: #ef4444;">*</span>
@@ -407,7 +401,6 @@
         </div>
       </div>
 
-      <!-- Input Nominal yang Dibayarkan Sekarang -->
       <div class="form-group" style="margin-bottom: 14px;">
         <label class="form-label" style="font-weight: 700; font-size: 12.5px; margin-bottom: 4px; display: block;">
           Nominal Pembayaran Diterima (Rp) <span style="color: #ef4444;">*</span>
@@ -418,7 +411,6 @@
         </div>
       </div>
 
-      <!-- Khusus Cicilan: Target Nominal Lunas -->
       <div id="targetTotalContainer" class="form-group" style="margin-bottom: 14px;">
         <label class="form-label" style="font-weight: 700; font-size: 12.5px; margin-bottom: 4px; display: block;">
           Target Nominal Total Agar Lunas (Rp)
@@ -432,7 +424,6 @@
         </div>
       </div>
 
-      <!-- KOTAK KALKULASI INTERAKTIF SISA TUNGGAKAN -->
       <div id="calcSummaryBox" style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
         <div style="font-size: 11.5px; color: #166534; font-weight: 600;">Deteksi Sistem Keuangan:</div>
         <div style="font-size: 15px; font-weight: 800; color: #15803d; margin-top: 2px;" id="calcRemainingText">
@@ -440,7 +431,6 @@
         </div>
       </div>
 
-      <!-- Metode Pembayaran & Catatan -->
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
         <div>
           <label class="form-label" style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">Metode Pembayaran</label>
@@ -467,7 +457,7 @@
 </div>
 
 <script>
-  function openPaymentModal(billId, billCode, studentName, progName, totalAmount, paidAmount, remainingAmount) {
+function openPaymentModal(billId, billCode, studentName, progName, totalAmount, paidAmount, remainingAmount) {
     document.getElementById("modalBillId").value = billId;
     document.getElementById("modalBillCode").textContent = billCode;
     document.getElementById("modalStudentName").textContent = studentName;

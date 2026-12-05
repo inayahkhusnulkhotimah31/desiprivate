@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="grid-2-col">
-  <!-- FORM INPUT ABSENSI & DOKUMENTASI KEGIATAN -->
+
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span class="card-icon">{{ icon('pencil') }}</span> Formulir Absensi &amp; Dokumentasi Sesi</div>
@@ -22,7 +22,6 @@
       <form method="POST" action="{{ url_for('mentor.attendance') }}" id="mentorAttendanceForm" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-        <!-- MODE 1: INPUT LANGSUNG (PILIH SISWA, HARI, TANGGAL, JAM) - DEFAULT -->
         <div id="directEntrySection">
           <div class="alert-box alert-info" style="margin-bottom: 16px; padding: 10px 14px; font-size: 12px;">
             <span>{{ icon('lightbulb') }}</span> <strong>Mode Catat Langsung:</strong>
@@ -59,7 +58,6 @@
             </select>
           </div>
 
-          <!-- TANGGAL & HARI PELAKSANAAN (BISA DIKETIK / DIPILIH) -->
           <div class="grid-form-2" style="margin-bottom: 14px;">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label" for="directDateInput">
@@ -91,7 +89,6 @@
             </div>
           </div>
 
-          <!-- JAM DAN DURASI -->
           <div class="grid-form-2" style="margin-bottom: 14px;">
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Jam Mulai (WIB)</label>
@@ -108,7 +105,6 @@
           </div>
         </div>
 
-        <!-- MODE 2: PILIH DARI JADWAL TERDAFTAR (TERSEMBUNYI SECARA DEFAULT) -->
         <div id="scheduleSelectSection" style="display: none;">
           <div class="alert-box alert-info" style="margin-bottom: 16px; padding: 10px 14px; font-size: 12px;">
             <span>{{ icon('calendar') }}</span> <strong>Mode Pilih Jadwal:</strong>
@@ -141,7 +137,6 @@
           </div>
         </div>
 
-        <!-- KOTAK INFO SIKLUS PERTEMUAN OTOMATIS (LIVE BADGE) -->
         <div id="scheduleAutoInfoBox" style="background: var(--blue-ultra-soft); border: 1px solid var(--border-blue); border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px;">
           <div class="grid-form-2" style="gap: 8px; font-size: 12.5px; margin-bottom: 8px;">
             <div>
@@ -159,9 +154,8 @@
           </div>
         </div>
 
-        <!-- PEMISAHAN ABSENSI MENTOR & STATUS SESI BELAJAR (LANGKAH 3) -->
         <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px;">
-          <!-- 1. STATUS KEHADIRAN MENTOR -->
+
           <div class="form-group" style="margin-bottom: 12px;">
             <label class="form-label" style="font-weight: 700; color: var(--text-heading); display: flex; align-items: center; gap: 6px;">
               {{ icon('user') }} 1. Status Kehadiran Mentor
@@ -178,7 +172,6 @@
             </div>
           </div>
 
-          <!-- 2. STATUS SESI BELAJAR SISWA (MUNCUL JIKA MENTOR HADIR) -->
           <div id="studentSessionContainer" class="form-group" style="margin-bottom: 6px; border-top: 1px dashed var(--border-subtle); padding-top: 10px;">
             <label class="form-label" style="font-weight: 700; color: var(--text-heading); display: flex; align-items: center; gap: 6px;">
               {{ icon('book') }} 2. Status Sesi Belajar Siswa
@@ -193,7 +186,7 @@
                 <span class="badge badge-warning">Siswa Berhalangan (Izin / Sakit / Dibatalkan Siswa)</span>
               </label>
             </div>
-            <!-- Input status tersembunyi untuk fallback kompatibilitas -->
+
             <input type="hidden" name="status" id="legacyStatusInput" value="hadir">
           </div>
 
@@ -202,7 +195,6 @@
           </small>
         </div>
 
-        <!-- FIELD DOKUMENTASI MATERI, FOTO & PERKEMBANGAN (MUNCUL JIKA SESI TERLAKSANA) -->
         <div id="learningDocContainer">
           <div class="form-group">
             <label class="form-label" for="topicsCoveredInput">
@@ -218,7 +210,6 @@
             >
           </div>
 
-          <!-- DOKUMENTASI FOTO SESI BELAJAR (WAJIB SESUAI OPSI B) -->
           <div class="form-group" style="background: var(--blue-ultra-soft); border: 1px solid var(--border-blue); border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px;">
             <label class="form-label" for="sessionPhotoInput" style="font-weight: 700; color: var(--text-heading); display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
               <span>{{ icon('camera') }} Foto Dokumentasi Belajar <span id="photoRequiredStar" style="color: var(--danger);">* (Wajib Diunggah)</span></span>
@@ -237,7 +228,6 @@
               Ambil langsung dengan kamera smartphone atau pilih dari galeri. Foto terlindungi aman dan tidak dapat diakses publik.
             </small>
 
-            <!-- LIVE THUMBNAIL PREVIEW -->
             <div id="photoPreviewContainer" style="display: none; margin-top: 10px; padding: 8px; background: white; border-radius: 6px; border: 1px solid var(--border-subtle); align-items: center; gap: 12px;">
               <img id="photoPreviewImg" src="" alt="Pratinjau Foto" style="width: 100px; height: 75px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;">
               <div style="flex: 1;">
@@ -249,7 +239,6 @@
               </div>
             </div>
 
-            <!-- MEKANISME DOKUMENTASI TERTUNDA KENDALA KAMERA -->
             <div style="margin-top: 10px; background: #fff8e6; border: 1px solid #ffe082; padding: 8px 12px; border-radius: 6px;">
               <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; color: #856404; margin-bottom: 0;">
                 <input type="checkbox" name="has_tech_issue" id="hasTechIssueCheckbox" value="1" onchange="toggleTechIssue(this.checked)">
@@ -306,7 +295,6 @@
     </div>
   </div>
 
-  <!-- RIWAYAT PERTEMUAN & ABSENSI YANG DIAMPU -->
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span class="card-icon">{{ icon('clipboard') }}</span> Riwayat Pertemuan Siswa Bimbingan Anda</div>
@@ -401,7 +389,7 @@
 </div>
 
 <script>
-  const indonesianDays = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const indonesianDays = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
   function getDayNameFromDate(dateStr) {
     if (!dateStr) return "";
@@ -438,7 +426,6 @@
     document.getElementById("infoStudentName").innerText = stName;
     document.getElementById("infoMeetingLabel").innerText = nextMeeting;
 
-    // Sinkronkan dropdown program
     const progSelect = document.getElementById("directProgramSelect");
     if (progSelect && progId) {
       progSelect.value = progId;
@@ -452,7 +439,6 @@
     document.getElementById("infoStudentName").innerText = selected.getAttribute("data-student") || "-";
     document.getElementById("infoMeetingLabel").innerText = selected.getAttribute("data-meeting") || "Pertemuan 1 (1)";
 
-    // Isi status dan materi jika sudah ada
     const currentMentorStatus = selected.getAttribute("data-mentor-status") || "hadir";
     const currentSessionStatus = selected.getAttribute("data-session-status") || (selected.getAttribute("data-status") === "hadir" ? "terlaksana" : "siswa_berhalangan");
 
@@ -507,7 +493,7 @@
     const hasTechIssue = document.getElementById("hasTechIssueCheckbox") ? document.getElementById("hasTechIssueCheckbox").checked : false;
 
     if (!mentorHadir) {
-      // Mentor tidak hadir
+
       if (sessionContainer) sessionContainer.style.display = "none";
       if (docContainer) docContainer.style.display = "none";
       if (topicsInput) topicsInput.required = false;
@@ -519,16 +505,14 @@
       return;
     }
 
-    // Mentor hadir
     if (sessionContainer) sessionContainer.style.display = "block";
 
     if (sessionTerlaksana) {
-      // Sesi terlaksana
+
       if (docContainer) docContainer.style.display = "block";
       if (topicsInput) topicsInput.required = true;
       if (legacyStatus) legacyStatus.value = "hadir";
-      
-      // Foto wajib kecuali jika dicentang kendala teknis
+
       if (hasTechIssue) {
         if (photoInput) photoInput.required = false;
         if (photoRequiredStar) photoRequiredStar.style.display = "none";
@@ -541,7 +525,7 @@
         hint.innerHTML = {{ (icon('lightbulb') + ' <strong>Mentor Hadir &amp; Sesi Terlaksana:</strong> Pertemuan valid akan otomatis bertambah 1 pada siklus periode belajar (8 pertemuan = 1 periode). Foto wajib diunggah.')|tojson }};
       }
     } else {
-      // Siswa berhalangan
+
       if (docContainer) docContainer.style.display = "none";
       if (topicsInput) topicsInput.required = false;
       if (photoInput) photoInput.required = false;
@@ -572,7 +556,6 @@
       return;
     }
 
-    // Validasi ukuran di frontend (maks. 5MB)
     if (file.size > 5 * 1024 * 1024) {
       alert("Ukuran file foto melebihi batas 5MB (" + (file.size / (1024 * 1024)).toFixed(2) + " MB). Silakan pilih foto dengan resolusi lebih kecil.");
       input.value = "";
@@ -601,7 +584,6 @@
     updateAttendanceState();
   }
 
-  // Inisialisasi awal saat halaman dimuat
   document.addEventListener("DOMContentLoaded", function() {
     const dateInput = document.getElementById("directDateInput");
     if (dateInput && dateInput.value) {

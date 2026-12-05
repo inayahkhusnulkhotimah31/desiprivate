@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
+:root {
       --bg-dark: #0d1117;
       --bg-card: #161b22;
       --bg-hover: #1f242c;
@@ -37,7 +37,7 @@
       display: flex;
       flex-direction: column;
     }
-    /* Top Navbar */
+
     .topbar {
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
@@ -128,7 +128,6 @@
       background: rgba(248, 81, 73, 0.2);
     }
 
-    /* Container */
     .dashboard-container {
       max-width: 1400px;
       width: 100%;
@@ -137,7 +136,6 @@
       flex: 1;
     }
 
-    /* Overview Grid */
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -170,7 +168,6 @@
       margin-top: 4px;
     }
 
-    /* Navigation Tabs */
     .tab-bar {
       display: flex;
       gap: 8px;
@@ -198,7 +195,6 @@
       border-bottom-color: var(--accent-blue);
     }
 
-    /* Control Bar */
     .control-bar {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -230,7 +226,6 @@
       border-color: var(--accent-blue);
     }
 
-    /* Activity Table */
     .table-container {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -270,7 +265,6 @@
       100% { background: transparent; }
     }
 
-    /* Badges */
     .badge {
       display: inline-block;
       padding: 3px 8px;
@@ -295,7 +289,6 @@
       border: 1px solid rgba(63, 185, 80, 0.3);
     }
 
-    /* Diffs Box */
     .diff-box {
       font-family: var(--code-font);
       font-size: 11.5px;
@@ -324,11 +317,10 @@
     .tab-content.active {
       display: block;
     }
-  </style>
+</style>
 </head>
 <body>
 
-  <!-- Topbar -->
   <header class="topbar">
     <div class="topbar-left">
       <span class="logo-badge">DEV CONSOLE</span>
@@ -355,7 +347,6 @@
 
   <div class="dashboard-container">
 
-    <!-- Overview Cards -->
     <section class="metrics-grid">
       <div class="metric-card">
         <div class="metric-label">Status Server & Database</div>
@@ -394,7 +385,6 @@
       </div>
     </section>
 
-    <!-- Navigation Tabs -->
     <nav class="tab-bar">
       <button class="tab-btn active" onclick="switchTab('liveFeedTab', this)">
         <span>-</span> Live Activity Feed (<span id="feedCount">{{ activities|length }}</span>)
@@ -407,12 +397,11 @@
       </button>
     </nav>
 
-    <!-- TAB 1: LIVE ACTIVITY FEED -->
     <div id="liveFeedTab" class="tab-content active">
       <div class="control-bar">
         <div class="filter-group">
           <input type="text" id="filterSearch" class="filter-input" placeholder="Cari aktivitas / nama..." oninput="applyFilters()">
-          
+
           <select id="filterModule" class="filter-select" onchange="applyFilters()">
             <option value="">-- Semua Modul --</option>
             {% for m in modules %}
@@ -481,7 +470,6 @@
       </div>
     </div>
 
-    <!-- TAB 2: STUDENT DATA CHANGES (FIELD-LEVEL DIFFS) -->
     <div id="studentDiffsTab" class="tab-content">
       <div class="table-container">
         <table class="dev-table">
@@ -530,7 +518,6 @@
       </div>
     </div>
 
-    <!-- TAB 3: SYSTEM HEALTH & DIAGNOSTICS -->
     <div id="systemHealthTab" class="tab-content">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
         <div class="metric-card">
@@ -556,9 +543,8 @@
 
   </div>
 
-  <!-- Real-Time SSE and Polling Script -->
   <script>
-    let isStreamPaused = false;
+let isStreamPaused = false;
     let highestActivityId = parseInt("{{ activities[0].id if activities else 0 }}", 10);
     const feedBody = document.getElementById("activitiesBody");
     const diffBody = document.getElementById("studentDiffsBody");
@@ -642,17 +628,14 @@
 
       feedBody.insertBefore(row, feedBody.firstChild);
 
-      // Batasi 200 baris agar tidak membebani browser
       if (feedBody.children.length > 200) {
         feedBody.removeChild(feedBody.lastChild);
       }
 
-      // Update counters
       const currentCount = parseInt(metricAuditCount.innerText, 10) || 0;
       metricAuditCount.innerText = (currentCount + 1).toString();
       feedCount.innerText = feedBody.children.length.toString();
 
-      // Jika field-diff siswa, tambahkan ke tab diff
       if (act.fields_changed && diffBody) {
         const diffRow = document.createElement("tr");
         diffRow.className = "highlight-new";
@@ -711,7 +694,6 @@
       });
     }
 
-    // Inisialisasi Server-Sent Events (SSE)
     function initEventSource() {
       if (!window.EventSource) {
         startPollingFallback();
@@ -734,7 +716,6 @@
       };
     }
 
-    // Fallback Polling jika SSE terganggu
     function startPollingFallback() {
       setInterval(async () => {
         if (isStreamPaused) return;
@@ -743,12 +724,12 @@
           if (resp.ok) {
             const data = await resp.json();
             if (data.activities && data.activities.length > 0) {
-              // Balik urutan agar ascending
+
               data.activities.reverse().forEach(act => prependActivityRow(act));
             }
           }
         } catch (e) {
-          // Silent polling error
+
         }
       }, 5000);
     }
@@ -757,7 +738,6 @@
       initEventSource();
       startPollingFallback();
     });
-  </script>
+</script>
 </body>
 </html>
-

@@ -1,12 +1,3 @@
-"""
-DESI PRIVAT - Developer Monitoring Blueprint
-Dashboard Pemantauan Khusus Pengembang (Real-Time Developer Monitoring)
-- Autentikasi dan otorisasi terpisah untuk developer (@developer_required)
-- Live Activity Feed dengan Server-Sent Events (SSE) & polling fallback
-- Pelacakan perubahan data siswa tingkat field (field-level diffs)
-- Analisis aktivitas admin dan log kesalahan
-- Ekspor log aktivitas ke CSV / JSON
-"""
 import io
 import csv
 import json
@@ -29,16 +20,15 @@ from services.audit_service import (
 developer_bp = Blueprint("developer", __name__, url_prefix="/developer")
 
 def _parse_limit(raw, default=50, cap=5000):
-    """Parse query limit secara aman tanpa crash 500 pada input non-numerik."""
+
     try:
         val = int(raw)
         return max(1, min(val, cap))
     except (TypeError, ValueError):
         return default
 
-
 def developer_required(f):
-    """Dekorator otorisasi ketat khusus akun developer."""
+
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if not session.get("is_developer"):
@@ -49,12 +39,9 @@ def developer_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-# ==========================================
-# AUTENTIKASI DEVELOPER
-# ==========================================
 @developer_bp.route("/login", methods=["GET", "POST"])
 def login():
-    """Halaman login khusus Developer DESI PRIVAT."""
+
     if session.get("is_developer"):
         return redirect(url_for("developer.dashboard"))
 
@@ -65,7 +52,6 @@ def login():
         is_valid = False
         dev_identity = username
 
-        # 1. Cek kredensial developer dari Config / Environment
         cfg_user = getattr(Config, "DEVELOPER_USERNAME", "developer")
         cfg_pass = getattr(Config, "DEVELOPER_PASSWORD", "DesiPrivat@Dev2026!")
 
@@ -73,7 +59,7 @@ def login():
             is_valid = True
             dev_identity = cfg_user
         else:
-            # 2. Cek akun database ber-role developer atau username devlop yang cocok dengan input
+
             user = query_db(
                 "SELECT * FROM users WHERE LOWER(username) = LOWER(?) AND LOWER(username) IN ('devlop', 'developer') AND is_active = 1",
                 (username,),
@@ -111,7 +97,7 @@ def login():
 
 @developer_bp.route("/logout")
 def logout():
-    """Mengakhiri sesi developer."""
+
     dev_user = session.get("developer_username", "developer")
     if session.get("is_developer"):
         log_audit(
@@ -130,15 +116,11 @@ def logout():
     flash("Sesi developer telah diakhiri dengan aman.", "info")
     return redirect(url_for("developer.login"))
 
-# ==========================================
-# DASHBOARD UTAMA MONITORING
-# ==========================================
 @developer_bp.route("/")
 @developer_bp.route("/dashboard")
 @developer_required
 def dashboard():
-    """Tampilan utama Dashboard Developer Real-Time."""
-    # Ambil metrik ringkasan sistem
+
     st_count = query_db("SELECT COUNT(*) as c FROM students", one=True)["c"]
     st_active = query_db("SELECT COUNT(*) as c FROM students WHERE status = 'aktif'", one=True)["c"]
     parent_count = query_db("SELECT COUNT(*) as c FROM parents", one=True)["c"]
@@ -148,7 +130,6 @@ def dashboard():
     att_count = query_db("SELECT COUNT(*) as c FROM attendance", one=True)["c"]
     audit_count = query_db("SELECT COUNT(*) as c FROM audit_logs", one=True)["c"]
 
-    # Cek integritas database
     integrity_status = "ok"
     try:
         conn = get_direct_connection()
@@ -157,19 +138,14 @@ def dashboard():
     except Exception as e:
         integrity_status = str(e)
 
-    # Identifikasi engine database
     db_engine = "Supabase PostgreSQL" if is_postgres() else "Dual-Engine SQLite + Cloud Sync"
 
-    # Daftar admin & user aktif untuk filter
     admins = query_db("SELECT DISTINCT user_name FROM audit_logs WHERE user_name IS NOT NULL AND user_name != '' ORDER BY user_name ASC")
 
-    # Modul unik untuk filter
     modules = query_db("SELECT DISTINCT module_name FROM audit_logs WHERE module_name IS NOT NULL ORDER BY module_name ASC")
 
-    # Ambil 50 aktivitas terbaru
     recent_activities = get_audit_logs(limit=50)
 
-    # Ambil 25 perubahan data siswa (field-level diffs)
     student_diffs = get_student_change_logs(limit=25)
 
     system_metrics = {
@@ -197,29 +173,23 @@ def dashboard():
         login_time=session.get("developer_login_at", "-")
     )
 
-# ==========================================
-# REAL-TIME APIS
-# ==========================================
 @developer_bp.route("/api/live-feed")
 @developer_required
 def api_live_feed():
-    """
-    Endpoint Server-Sent Events (SSE) untuk live streaming aktivitas secara instan.
-    Mengirim event JSON setiap kali terdapat aktivitas audit baru di sistem.
-    """
+
     def event_stream():
         q = register_dev_subscriber()
         try:
-            # Kirim initial heartbeat untuk mengonfirmasi koneksi aktif
+
             yield f": connected\n\n"
             while True:
                 try:
-                    # Tunggu pesan dari audit service hingga 12 detik
+
                     event = q.get(timeout=12)
                     data_json = json.dumps(event, ensure_ascii=False)
                     yield f"event: activity\ndata: {data_json}\n\n"
                 except Exception:
-                    # Timeout heartbeat agar koneksi HTTP tetap hidup
+
                     yield f": heartbeat\n\n"
         finally:
             unregister_dev_subscriber(q)
@@ -237,10 +207,7 @@ def api_live_feed():
 @developer_bp.route("/api/activities")
 @developer_required
 def api_activities():
-    """
-    Endpoint polling aktivitas dengan dukungan filter:
-    since_id, module_name, user_name, action_type, start_date, end_date, limit.
-    """
+
     since_id = request.args.get("since_id")
     module_name = request.args.get("module")
     user_name = request.args.get("admin")
@@ -268,7 +235,7 @@ def api_activities():
 @developer_bp.route("/api/student-diffs")
 @developer_required
 def api_student_diffs():
-    """Mengambil riwayat diff perubahan field-level siswa."""
+
     student_id = request.args.get("student_id")
     limit = _parse_limit(request.args.get("limit"), 30, 500)
     diffs = get_student_change_logs(student_id=student_id, limit=limit)
@@ -277,7 +244,7 @@ def api_student_diffs():
 @developer_bp.route("/api/system-health")
 @developer_required
 def api_system_health():
-    """Diagnostik status sistem dan database secara langsung."""
+
     try:
         conn = get_direct_connection()
         integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
@@ -301,13 +268,10 @@ def api_system_health():
         "timestamp": datetime.now().isoformat()
     })
 
-# ==========================================
-# EKSPOR DATA AKTIVITAS
-# ==========================================
 @developer_bp.route("/export")
 @developer_required
 def export_audit_logs():
-    """Mengekspor seluruh riwayat audit log ke format CSV atau JSON."""
+
     fmt = request.args.get("format", "csv").lower()
     limit = _parse_limit(request.args.get("limit"), 1000, 5000)
     logs = get_audit_logs(limit=limit)
@@ -323,7 +287,6 @@ def export_audit_logs():
         )
         return response
 
-    # Default: CSV format
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([

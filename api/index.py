@@ -12,7 +12,6 @@ from app import create_app
 
 _raw_app = create_app()
 
-
 class SafeWSGIHandler:
     def __init__(self, wsgi_app):
         self.wsgi_app = wsgi_app
@@ -30,7 +29,6 @@ class SafeWSGIHandler:
             print("WSGI Serverless Exception:", traceback.format_exc(), file=sys.stderr)
             start_response("302 Found", [("Location", "/login")])
             return []
-
 
 app = SafeWSGIHandler(_raw_app)
 handler = app

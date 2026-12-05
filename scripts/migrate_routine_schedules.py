@@ -1,6 +1,3 @@
-"""
-Migrasi skema database untuk Jadwal Rutin Mingguan (routine_schedules).
-"""
 import sqlite3
 import os
 
@@ -10,7 +7,6 @@ def migrate():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
 
-    # 1. Buat tabel routine_schedules jika belum ada
     c.execute("""
     CREATE TABLE IF NOT EXISTS routine_schedules (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -31,10 +27,9 @@ def migrate():
     c.execute("CREATE INDEX IF NOT EXISTS idx_routine_student ON routine_schedules(student_id)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_routine_day ON routine_schedules(day_of_week)")
 
-    # 2. Cek apakah ada jadwal rutin untuk Muzayyan (student_id = 32)
     c.execute("SELECT COUNT(*) FROM routine_schedules WHERE student_id = 32")
     if c.fetchone()[0] == 0:
-        # Tambahkan jadwal rutin resmi Muzayyan: Kamis & Jumat 16:00 - 17:30
+
         c.execute("""
         INSERT INTO routine_schedules (student_id, program_id, mentor_id, day_of_week, start_time, end_time, subject_info, notes)
         VALUES (32, 1, 6, 3, '16:00', '17:30', 'Math Olimpiade - Aljabar & Geometri', 'Jadwal rutin Kamis sore')

@@ -5,7 +5,7 @@
 
 {% block content %}
 <style>
-  .finance-filter-card {
+.finance-filter-card {
     background: #ffffff;
     border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 12px;
@@ -35,7 +35,6 @@
   }
 </style>
 
-<!-- FILTER BULAN DAN TOMBOL DOWNLOAD EXCEL -->
 <div class="finance-filter-card">
   <form method="GET" action="{{ url_for('owner.finance_report') }}" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0;">
     <label style="font-size: 13px; font-weight: 700; color: var(--navy-dark); display: flex; align-items: center; gap: 6px;">
@@ -64,9 +63,8 @@
   </div>
 </div>
 
-<!-- KARTU STATISTIK KEUANGAN KAS (INTERAKTIF) -->
 <div class="stats-grid" style="margin-bottom: 24px;">
-  <!-- Total Uang Masuk -->
+
   <div class="stat-card interactive success" onclick="filterFinanceType('masuk')" title="Klik untuk memfilter transaksi uang masuk">
     <div class="stat-icon" style="background: #dcfce7; color: #16a34a;">{{ icon('trending-up') }}</div>
     <div>
@@ -78,7 +76,6 @@
     </div>
   </div>
 
-  <!-- Total Uang Keluar -->
   <div class="stat-card interactive danger" onclick="filterFinanceType('keluar')" title="Klik untuk memfilter transaksi uang keluar">
     <div class="stat-icon" style="background: #fee2e2; color: #dc2626;">{{ icon('credit-card') }}</div>
     <div>
@@ -90,7 +87,6 @@
     </div>
   </div>
 
-  <!-- Saldo Kas Bersih -->
   <div class="stat-card interactive info" onclick="filterFinanceType('all')" title="Klik untuk melihat seluruh mutasi arus kas">
     <div class="stat-icon">{{ icon('dollar-sign') }}</div>
     <div>
@@ -103,7 +99,6 @@
   </div>
 </div>
 
-<!-- TABEL REKAPITULASI BUKU KAS (MUTASI TERPADU) -->
 <div class="card">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
     <div class="card-title">
@@ -222,7 +217,6 @@
   </div>
 </div>
 
-<!-- MODAL CATAT KAS MASUK / KELUAR OPERASIONAL -->
 <div class="modal-overlay" id="operationalCashModal">
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
@@ -234,8 +228,7 @@
     <form method="POST" action="{{ url_for('owner.create_operational_cash') }}" id="opCashForm">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="modal-body" style="padding: 20px;">
-        
-        <!-- Pilihan Jenis Kas -->
+
         <div class="form-group" style="margin-bottom: 16px;">
           <label class="form-label" style="font-weight: 700; color: var(--navy-dark);">Jenis Transaksi Kas <span style="color: red;">*</span></label>
           <div style="display: flex; gap: 10px; margin-top: 6px;">
@@ -250,15 +243,13 @@
           </div>
         </div>
 
-        <!-- Pilihan Kategori -->
         <div class="form-group" style="margin-bottom: 14px;">
           <label class="form-label" for="opCategorySelect" style="font-weight: 600;">Kategori Transaksi <span style="color: red;">*</span></label>
           <select class="form-select" id="opCategorySelect" name="category" required>
-            <!-- Diisi dinamis via JS -->
+
           </select>
         </div>
 
-        <!-- Tanggal Transaksi & Nominal -->
         <div class="grid-2-col" style="gap: 12px; margin-bottom: 14px;">
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label" for="opTxDate" style="font-weight: 600;">Tanggal Transaksi <span style="color: red;">*</span></label>
@@ -270,7 +261,6 @@
           </div>
         </div>
 
-        <!-- Metode Pembayaran -->
         <div class="form-group" style="margin-bottom: 14px;">
           <label class="form-label" for="opPaymentMethod" style="font-weight: 600;">Metode Kas / Pembayaran</label>
           <select class="form-select" id="opPaymentMethod" name="payment_method">
@@ -280,13 +270,11 @@
           </select>
         </div>
 
-        <!-- Keterangan Transaksi -->
         <div class="form-group" style="margin-bottom: 14px;">
           <label class="form-label" for="opDescription" style="font-weight: 600;">Keterangan / Rincian Transaksi <span style="color: red;">*</span></label>
           <textarea class="form-control" id="opDescription" name="description" rows="2" placeholder="Contoh: Pembelian spidol whiteboard, kertas HVS 2 rim, dan isi staples..." required></textarea>
         </div>
 
-        <!-- No Bukti / Ref (Opsional) -->
         <div class="form-group" style="margin-bottom: 6px;">
           <label class="form-label" for="opReceiptRef" style="font-weight: 600;">Nomor Nota / Bukti Kasir (Opsional)</label>
           <input type="text" class="form-control" id="opReceiptRef" name="receipt_ref" placeholder="Contoh: NOTA-Gramedia-0182 atau KUITANSI-09">
@@ -304,7 +292,7 @@
 </div>
 
 <script>
-  const opExpenseCategories = [
+const opExpenseCategories = [
     "Operasional / ATK",
     "Cetak Modul & Materi",
     "Sewa / Listrik / Internet",
@@ -354,7 +342,6 @@
     }
   }
 
-  // Inisialisasi tanggal hari ini & kategori default
   function initFinanceReportPage() {
     const today = new Date().toISOString().split("T")[0];
     const dateInput = document.getElementById("opTxDate");
@@ -382,7 +369,6 @@
       }
     });
 
-    // Update active tab buttons
     const btnAll = document.getElementById("btnTabAll");
     const btnMasuk = document.getElementById("btnTabMasuk");
     const btnKeluar = document.getElementById("btnTabKeluar");

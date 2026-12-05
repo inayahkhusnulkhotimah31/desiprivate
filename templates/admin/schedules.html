@@ -4,9 +4,7 @@
 {% block page_subtitle %}Kelola jadwal les rutin mingguan siswa dan pantau riwayat pelaksanaan sesi bimbingan DESI PRIVAT{% endblock %}
 
 {% block content %}
-<!-- ======================================================= -->
-<!-- 1. KARTU JADWAL RUTIN MINGGUAN SISWA (JADWAL UTAMA) -->
-<!-- ======================================================= -->
+
 <div class="card" id="routineCard">
   <div class="card-header">
     <div class="card-title">
@@ -303,9 +301,6 @@
   </div>
 </details>
 
-<!-- ======================================================= -->
-<!-- MODAL TAMBAH JADWAL RUTIN -->
-<!-- ======================================================= -->
 <div class="modal-overlay" id="addRoutineModal">
   <div class="modal-dialog" style="max-width: 560px;">
     <div class="modal-header">
@@ -431,9 +426,6 @@
   </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- MODAL EDIT JADWAL RUTIN -->
-<!-- ======================================================= -->
 <div class="modal-overlay" id="editRoutineModal">
   <div class="modal-dialog" style="max-width: 580px;">
     <div class="modal-header">
@@ -493,9 +485,6 @@
   </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- MODAL GANTI MENTOR PENGGANTI SESI -->
-<!-- ======================================================= -->
 <div class="modal-overlay" id="replacementModal">
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
@@ -531,9 +520,6 @@
   </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- MODAL RESCHEDULE SESI BELAJAR (SEMENTARA) -->
-<!-- ======================================================= -->
 <div class="modal-overlay" id="rescheduleModal">
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
@@ -585,9 +571,6 @@
   </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- MODAL TUGASKAN PENGGANTI SEMENTARA DARI JADWAL RUTIN -->
-<!-- ======================================================= -->
 <div class="modal-overlay" id="routineReplacementModal">
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
@@ -634,7 +617,6 @@
   </div>
 </div>
 
-<!-- Modal Pelengkapan Dokumentasi Foto Tertunda (Langkah 3) -->
 <div class="modal-overlay" id="completeDocModal">
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
@@ -671,8 +653,7 @@
 </div>
 
 <script>
-  // Fallback modal handlers jika script eksternal belum selesai dimuat
-  if (typeof window.openModal !== "function") {
+if (typeof window.openModal !== "function") {
     window.openModal = function(modalId) {
       const modal = document.getElementById(modalId);
       if (modal) {
@@ -694,7 +675,6 @@
     };
   }
 
-  // Event listener tombol Tambah Jadwal Rutin
   function bindAddRoutineBtn() {
     const btn = document.getElementById("btnOpenAddRoutine");
     if (btn) {
@@ -752,10 +732,9 @@
     document.getElementById("routineRepStudentProgram").innerText = studentName + " (" + programName + ")";
     document.getElementById("routineRepMentorName").innerText = mentorName;
 
-    // Hitung tanggal terdekat untuk hari les tersebut
     var today = new Date();
-    var currentDay = today.getDay(); // 0 is Sunday, 1 is Monday in JS
-    // In our system: 0=Senin, 1=Selasa, 2=Rabu, 3=Kamis, 4=Jumat, 5=Sabtu, 6=Minggu
+    var currentDay = today.getDay();
+
     var jsDay = (dayOfWeek + 1) % 7;
     var diff = jsDay - currentDay;
     if (diff <= 0) diff += 7;
@@ -770,7 +749,6 @@
     openModal("routineReplacementModal");
   }
 
-  // SISTEM REKOMENDASI MENTOR (LANGKAH 4)
   function escapeJs(str) {
     if (!str) return '';
     return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
@@ -820,10 +798,10 @@
       const card = document.createElement("div");
       card.className = "recommendation-card";
 
-      let borderLeftColor = "#94a3b8"; // default abu-abu (bebas bentrok tanpa info)
-      if (item.time_status === "tersedia") borderLeftColor = "#10b981"; // hijau
-      else if (item.time_status === "luar_preferensi") borderLeftColor = "#f59e0b"; // kuning
-      else if (item.time_status === "bentrok") borderLeftColor = "#ef4444"; // merah
+      let borderLeftColor = "#94a3b8";
+      if (item.time_status === "tersedia") borderLeftColor = "#10b981";
+      else if (item.time_status === "luar_preferensi") borderLeftColor = "#f59e0b";
+      else if (item.time_status === "bentrok") borderLeftColor = "#ef4444";
 
       card.style.cssText = "background: white; border: 1px solid " + (item.has_conflict ? '#fca5a5' : '#e2e8f0') +
         "; border-left: 4px solid " + borderLeftColor +

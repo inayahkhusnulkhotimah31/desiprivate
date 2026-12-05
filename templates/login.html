@@ -21,16 +21,16 @@
     }
   </script>
   <style>
-    @view-transition { navigation: none; }
+@view-transition { navigation: none; }
     @media (min-width: 1025px) {
       html.dp-from-gate,
       html.dp-from-gate body {
         background: linear-gradient(90deg, #075B8E 0, #075B8E calc(100% - clamp(540px, 40%, 580px)), #FFFFFF calc(100% - clamp(540px, 40%, 580px)), #FFFFFF 100%) !important;
       }
     }
-  </style>
+</style>
   <script>
-    (function () {
+(function () {
       try {
         sessionStorage.removeItem("dp_gate_open");
         var isMobile = window.matchMedia && (window.matchMedia("(max-width: 1024px)").matches || window.matchMedia("(hover: none) and (pointer: coarse)").matches);
@@ -44,7 +44,7 @@
         }
       } catch (_) {}
     })();
-  </script>
+</script>
 </head>
 <body class="dp-landing-body dp-login-page">
   <div class="dp-login-shell dp-login-gate">
@@ -78,7 +78,6 @@
       </div>
     </section>
 
-    <!-- GERBANG KANAN: PANEL PUTIH BERSIH GAYA EDITORIAL MINIMALIS (FACEBOOK-STYLE) -->
     <main class="dp-login-panel dp-login-gate-right">
       <div class="dp-login-card-wrap">
         <div class="dp-login-card dp-login-card--fb">
@@ -164,7 +163,6 @@
     </main>
   </div>
 
-  <!-- UNIFIED DIALOG: BANTUAN LUPA KATA SANDI (VIEWPORT-FIXED) -->
   <div class="modal-overlay" id="forgotPasswordModal" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
     <div class="modal-dialog">
       <div class="modal-header">

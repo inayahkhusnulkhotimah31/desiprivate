@@ -1,14 +1,3 @@
-"""
-DESI PRIVAT - Mentor Routes & Controller
-Dashboard Mentor:
-- Melihat ringkasan jadwal mengajar
-- Kalender dan ketersediaan waktu
-- Mengusulkan jadwal untuk siswa yang diajar (dengan deteksi bentrokan otomatis)
-- Mengonfirmasi jadwal atau menolak dengan alasan wajib
-- Melihat daftar siswa bimbingan dalam mode baca
-- Mengisi absensi sesi les (mencegah duplikasi ganda)
-- Mengisi dan melihat riwayat laporan perkembangan siswa
-"""
 from datetime import datetime, date
 import os
 import uuid
@@ -41,7 +30,7 @@ def check_mentor_access():
     pass
 
 def get_current_mentor_id():
-    """Mengambil ID rekaman mentor berdasarkan user_id dalam session."""
+
     user_id = session.get("user_id")
     row = query_db("SELECT id FROM mentors WHERE user_id = ?", (user_id,), one=True)
     if not row:
@@ -53,7 +42,6 @@ def dashboard():
     mentor_id = get_current_mentor_id()
     today_str = date.today().strftime("%Y-%m-%d")
 
-    # Jadwal hari ini
     today_schedules = query_db("""
         SELECT s.*, st.full_name as student_name, pr.name as program_name,
                att.status as attendance_status, sp.id as progress_id
@@ -66,7 +54,6 @@ def dashboard():
         ORDER BY s.start_time ASC
     """, (mentor_id, today_str))
 
-    # Jadwal yang memerlukan konfirmasi mentor
     pending_confirmations = query_db("""
         SELECT s.*, st.full_name as student_name, pr.name as program_name
         FROM schedules s
@@ -78,7 +65,6 @@ def dashboard():
         ORDER BY s.schedule_date ASC
     """, (mentor_id,))
 
-    # Statistik ringkas mentor
     total_assigned_students = query_db("""
         SELECT COUNT(DISTINCT st.id) as c
         FROM students st
@@ -99,7 +85,6 @@ def dashboard():
         WHERE mentor_id = ? AND status = 'disetujui' AND schedule_date >= ?
     """, (mentor_id, today_str), one=True)["c"]
 
-    # Jadwal mendatang
     upcoming_schedules = query_db("""
         SELECT s.*, st.full_name as student_name, pr.name as program_name,
                att.status as attendance_status
@@ -112,7 +97,6 @@ def dashboard():
         LIMIT 5
     """, (mentor_id, today_str))
 
-    # Siswa bimbingan mentor ini (bisa melalui penugasan utama maupun co-mentor jadwal rutin)
     raw_students = query_db("""
         SELECT DISTINCT st.id, st.full_name, st.grade, st.school, pr.id as program_id, pr.name as program_name
         FROM students st
@@ -128,7 +112,6 @@ def dashboard():
         s_d["meeting_stats"] = get_student_program_meeting_stats(st["id"], st["program_id"])
         assigned_students.append(s_d)
 
-    # Riwayat pertemuan terbaru
     recent_history = query_db("""
         SELECT a.*, s.schedule_date, st.full_name as student_name, pr.name as program_name
         FROM attendance a
@@ -190,8 +173,6 @@ def schedules():
     """
     schedules_list = query_db(query, args)
 
-    # Siswa dan program yang diajar mentor ini (untuk usulan jadwal baru)
-    # Mencakup penugasan di student_programs, routine_schedules, maupun schedules langsung
     my_students = query_db("""
         SELECT DISTINCT s.id as student_id, s.full_name as student_name,
                         p.id as program_id, p.name as program_name
@@ -244,7 +225,6 @@ def propose_schedule():
         flash("Siswa, program, tanggal, dan jam mulai wajib diisi.", "danger")
         return redirect(url_for("mentor.schedules"))
 
-    # Pastikan siswa tersebut memang menjadi tanggung jawab mentor ini (di student_programs atau routine_schedules)
     assigned = query_db("""
         SELECT sp.id FROM student_programs sp
         LEFT JOIN routine_schedules rs ON sp.student_id = rs.student_id AND sp.program_id = rs.program_id AND rs.status = 'aktif'
@@ -271,7 +251,7 @@ def propose_schedule():
 @mentor_bp.route("/schedules/<int:schedule_id>/respond", methods=["POST"])
 def respond_schedule(schedule_id):
     validate_csrf()
-    choice = request.form.get("response_choice") # 'dikonfirmasi' atau 'tidak_bisa'
+    choice = request.form.get("response_choice")
     reason = request.form.get("reason", "").strip()
 
     res = mentor_respond_schedule(schedule_id, session["user_id"], choice, reason)
@@ -311,7 +291,7 @@ def availability():
 
     if request.method == "POST":
         validate_csrf()
-        # Mendukung input satu persatu per hari, penambahan jam di hari yang sama, maupun hari berbeda
+
         days = request.form.getlist("day_of_week[]") or request.form.getlist("days[]") or request.form.getlist("day_of_week") or request.form.getlist("days")
         start_times = request.form.getlist("start_time[]") or request.form.getlist("start_time")
         end_times = request.form.getlist("end_time[]") or request.form.getlist("end_time")
@@ -347,7 +327,6 @@ def availability():
                 errors.append(f"Pada baris ke-{idx+1} ({days_name[dow]}), jam mulai ({st}) harus lebih awal dari jam selesai ({et}).")
                 continue
 
-            # Cek apakah slot yang sama persis sudah ada di database
             existing = query_db("""
                 SELECT id FROM mentor_availability
                 WHERE mentor_id = ? AND day_of_week = ? AND start_time = ? AND end_time = ?
@@ -388,9 +367,6 @@ def delete_availability(avail_id):
     flash("Jadwal ketersediaan berhasil dihapus.", "info")
     return redirect(url_for("mentor.availability"))
 
-# ==========================================
-# ABSENSI SESI LES
-# ==========================================
 @mentor_bp.route("/attendance", methods=["GET", "POST"])
 def attendance():
     mentor_id = get_current_mentor_id()
@@ -404,14 +380,13 @@ def attendance():
         day_name = request.form.get("day_name", "").strip()
         start_time = request.form.get("start_time", "16:00").strip() or "16:00"
         duration_minutes = request.form.get("duration_minutes", "90").strip() or "90"
-        
-        # Pemisahan status kehadiran mentor & status sesi belajar siswa (Langkah 3)
+
         mentor_status = request.form.get("mentor_status", "").strip() or "hadir"
         session_status = request.form.get("session_status", "").strip() or "terlaksana"
         has_tech_issue = bool(request.form.get("has_tech_issue"))
         documentation_pending_reason = request.form.get("documentation_pending_reason", "").strip()
-        
-        status = request.form.get("status", "hadir") # Fallback kompatibilitas
+
+        status = request.form.get("status", "hadir")
         notes = request.form.get("notes", "").strip()
         topics_covered = request.form.get("topics_covered", "").strip()
         progress_notes = request.form.get("progress_notes", "").strip()
@@ -425,21 +400,20 @@ def attendance():
             flash("Materi yang diajarkan wajib diisi ketika sesi belajar terlaksana.", "danger")
             return redirect(url_for("mentor.attendance"))
 
-        # Validasi dokumentasi foto (Opsi B: Wajib untuk sesi terlaksana)
         saved_filename = None
         doc_status = "tidak_ada"
         photo_file = request.files.get("session_photo")
 
         if is_session_conducted:
             if has_tech_issue:
-                # Mekanisme Dokumentasi Tertunda karena kendala kamera/upload
+
                 if len(documentation_pending_reason) < 10:
                     flash("Alasan kendala teknis kamera/unggahan wajib diisi minimal 10 karakter.", "danger")
                     return redirect(url_for("mentor.attendance"))
                 doc_status = "menunggu"
                 saved_filename = None
             else:
-                # Foto wajib diunggah
+
                 if not photo_file or not photo_file.filename:
                     flash("Foto dokumentasi belajar wajib diunggah untuk sesi yang terlaksana.", "danger")
                     return redirect(url_for("mentor.attendance"))
@@ -449,7 +423,6 @@ def attendance():
                     flash("Format file foto tidak didukung. Mohon gunakan format JPG, PNG, atau WebP.", "danger")
                     return redirect(url_for("mentor.attendance"))
 
-                # Periksa ukuran file (maksimal 5 MB)
                 photo_file.seek(0, os.SEEK_END)
                 file_size = photo_file.tell()
                 photo_file.seek(0)
@@ -463,7 +436,6 @@ def attendance():
             saved_filename = None
             documentation_pending_reason = None
 
-        # Jika schedule_id tidak dipilih (input langsung siswa & tanggal)
         if not schedule_id:
             if not student_id:
                 flash("Mohon pilih siswa bimbingan yang diajar.", "danger")
@@ -485,7 +457,6 @@ def attendance():
             pr_row = query_db("SELECT name FROM programs WHERE id = ?", (program_id,), one=True)
             program_name = pr_row["name"] if pr_row else "Les Privat"
 
-            # Cek apakah sudah ada sesi jadwal untuk siswa, mentor, dan tanggal ini
             existing_sched = query_db("""
                 SELECT id FROM schedules
                 WHERE student_id = ? AND mentor_id = ? AND schedule_date = ?
@@ -522,7 +493,7 @@ def attendance():
                 "schedule_date": schedule_date
             }
         else:
-            # Pastikan jadwal milik mentor ini
+
             sched = query_db("""
                 SELECT s.*, st.full_name as student_name
                 FROM schedules s
@@ -534,7 +505,6 @@ def attendance():
                 flash("Jadwal tidak ditemukan atau bukan wewenang Anda.", "danger")
                 return redirect(url_for("mentor.attendance"))
 
-        # Penanganan penyimpanan file atomik (mencegah orphan file jika database gagal)
         base_upload_dir = "/tmp/uploads" if os.environ.get("VERCEL") else os.path.join(current_app.root_path, "uploads")
         upload_folder = os.path.join(base_upload_dir, "session_photos")
         os.makedirs(upload_folder, exist_ok=True)
@@ -552,7 +522,6 @@ def attendance():
                 with open(saved_file_path, "rb") as f_img:
                     upload_session_photo(f_img.read(), saved_filename, photo_file.mimetype or "image/jpeg")
 
-            # Simpan absensi dan hitung nomor periode & pertemuan otomatis
             res = record_or_update_attendance(
                 schedule_id=schedule_id,
                 student_id=sched["student_id"],
@@ -581,14 +550,13 @@ def attendance():
                 flash(f"Gagal mencatat absensi: {res.get('message')}", "danger")
                 return redirect(url_for("mentor.attendance"))
 
-            # Selaraskan siklus honor jika pertemuan ke-8 selesai terisi
             try:
                 sync_and_get_mentor_period_honors()
             except Exception:
                 pass
 
         except Exception as e:
-            # Rollback pembersihan file fisik jika transaksi DB gagal
+
             if saved_file_path and os.path.exists(saved_file_path):
                 try:
                     os.remove(saved_file_path)
@@ -609,7 +577,6 @@ def attendance():
         flash(msg, "success")
         return redirect(url_for("mentor.attendance"))
 
-    # Ambil sesi yang siap diabsensi (jadwal disetujui milik mentor ini)
     raw_schedules = query_db("""
         SELECT s.*, st.full_name as student_name, pr.name as program_name,
                att.id as attendance_id, att.status as attendance_status, att.notes as attendance_notes,
@@ -625,7 +592,6 @@ def attendance():
         LIMIT 30
     """, (mentor_id,))
 
-    # Lengkapi dengan nomor pertemuan & periode yang dihitung otomatis
     ready_schedules = []
     for s in raw_schedules:
         s_dict = dict(s)
@@ -637,8 +603,6 @@ def attendance():
             s_dict["calculated_meeting_label"] = st_stats["next_meeting_str"] if st_stats else "Pertemuan 1 (1)"
         ready_schedules.append(s_dict)
 
-    # Siswa bimbingan mentor ini (bisa diajar oleh lebih dari 1 mentor pada program yang sama)
-    # Mencakup siswa yang terdaftar di student_programs, routine_schedules, atau schedules
     my_students_raw = query_db("""
         SELECT DISTINCT st.id, st.full_name, st.school, st.grade,
                pr.id as program_id, pr.name as program_name
@@ -652,8 +616,6 @@ def attendance():
         ORDER BY st.full_name ASC
     """, (mentor_id, mentor_id, mentor_id))
 
-    # Jika belum ada siswa yang terkait khusus di student_programs mentor ini,
-    # tampilkan semua siswa aktif agar mentor tidak mentok
     if not my_students_raw:
         my_students_raw = query_db("""
             SELECT DISTINCT st.id, st.full_name, st.school, st.grade,
@@ -674,14 +636,12 @@ def attendance():
         st_d["next_meeting_str"] = stats["next_meeting_str"] if stats else "Pertemuan 1 (1)"
         students_list.append(st_d)
 
-    # Program aktif
     programs_list = query_db("SELECT id, name FROM programs WHERE status = 'aktif' ORDER BY name ASC")
 
     today_str = date.today().strftime("%Y-%m-%d")
     preselect_student_id = request.args.get("student_id")
     preselect_date = request.args.get("schedule_date")
 
-    # Riwayat absensi terdahulu yang diampu mentor ini
     history = query_db("""
         SELECT a.*, s.schedule_date, s.start_time, s.end_time,
                st.full_name as student_name, pr.name as program_name
@@ -704,9 +664,6 @@ def attendance():
         preselect_student_id=preselect_student_id
     )
 
-# ==========================================
-# LAPORAN PERKEMBANGAN SISWA
-# ==========================================
 @mentor_bp.route("/progress", methods=["GET", "POST"])
 def progress():
     mentor_id = get_current_mentor_id()
@@ -736,7 +693,6 @@ def progress():
             flash("Jadwal tidak ditemukan atau bukan tanggung jawab Anda.", "danger")
             return redirect(url_for("mentor.progress"))
 
-        # Cek apakah laporan sudah ada (update atau insert)
         existing = query_db("SELECT id FROM student_progress WHERE schedule_id = ?", (schedule_id,), one=True)
         if existing:
             execute_db("""
@@ -758,7 +714,6 @@ def progress():
                 difficulties, recommendations, additional_notes
             ))
 
-            # Notifikasi ke Wali Murid: langsung tersedia di dashboard wali
             if sched["parent_user_id"]:
                 create_notification(
                     sched["parent_user_id"],
@@ -772,7 +727,6 @@ def progress():
 
         return redirect(url_for("mentor.progress"))
 
-    # Sesi les yang telah disetujui untuk diisi laporannya
     target_schedule_id = request.args.get("schedule_id")
     schedules_for_progress = query_db("""
         SELECT s.*, st.full_name as student_name, pr.name as program_name,
@@ -787,7 +741,6 @@ def progress():
         LIMIT 25
     """, (mentor_id,))
 
-    # Riwayat laporan perkembangan yang pernah dibuat oleh mentor ini
     history = query_db("""
         SELECT sp.*, st.full_name as student_name, pr.name as program_name
         FROM student_progress sp

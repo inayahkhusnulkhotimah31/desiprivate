@@ -124,7 +124,6 @@
   </div>
 </div>
 
-<!-- MODAL TAMBAH WALI -->
 <div class="modal-overlay" id="addParentModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -196,7 +195,6 @@
   </div>
 </div>
 
-<!-- MODAL UBAH WALI -->
 <div class="modal-overlay" id="editParentModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -244,7 +242,6 @@
   </div>
 </div>
 
-<!-- MODAL PILIHAN HAPUS / NONAKTIFKAN WALI -->
 <div class="modal-overlay" id="deleteParentModal">
   <div class="modal-content" style="max-width: 520px;">
     <div class="modal-header">
@@ -261,7 +258,6 @@
         <div id="deleteParentChildrenWarning" style="display: none; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 14px;">
         </div>
 
-        <!-- OPSI 1: HANYA ARSIP / NONAKTIFKAN -->
         <div style="background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
             <strong style="color: #92400E; font-size: 14px;">{{ icon('package') }} Opsi 1: Hanya Arsip / Nonaktifkan</strong>
@@ -275,7 +271,6 @@
           </button>
         </div>
 
-        <!-- OPSI 2: HAPUS OTOMATIS (PERMANEN) -->
         <div style="background: #FEF2F2; border: 1.5px solid #FCA5A5; border-radius: 8px; padding: 14px;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
             <strong style="color: #991B1B; font-size: 14px;">{{ icon('trash') }} Opsi 2: Hapus Otomatis (Permanen)</strong>
@@ -296,7 +291,6 @@
   </div>
 </div>
 
-<!-- MODAL BUAT AKUN LOGIN WALI -->
 <div class="modal-overlay" id="createParentAccountModal">
   <div class="modal-content" style="max-width: 460px;">
     <div class="modal-header">
@@ -335,7 +329,7 @@
 </div>
 
 <script>
-  function togglePasswordField(btn) {
+function togglePasswordField(btn) {
     const input = btn.parentElement.querySelector("input");
     if (!input) return;
     const isPassword = input.type === "password";

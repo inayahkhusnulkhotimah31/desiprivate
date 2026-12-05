@@ -1,17 +1,3 @@
-"""
-DESI PRIVAT - Admin Routes & Controller
-Pusat kendali operasional DESI PRIVAT:
-- Manajemen Data Siswa (CRUD, Filter, Arsip, Riwayat)
-- Manajemen Orang Tua/Wali (1 Wali -> Banyak Siswa)
-- Manajemen Mentor (Keahlian, Waktu Luang, Beban Jadwal)
-- Manajemen Program Les (CRUD, Arsip)
-- Manajemen Akun & Keamanan (Reset Password, Aktivasi, Cegah Duplikat)
-- Penjadwalan & Persetujuan (Deteksi Bentrokan, Jadwal Berulang, Konfirmasi Siswa/Wali)
-- Pergantian Mentor & Peringatan Keterlambatan Respons
-- Pencadangan & Pemulihan Database (Backup & Restore)
-- Notifikasi & WhatsApp Testing
-- Riwayat Audit Log & Laporan / Ekspor
-"""
 from datetime import datetime, date
 import os
 import uuid
@@ -21,7 +7,6 @@ from flask import (
     url_for, session, flash, jsonify, Response, current_app
 )
 from werkzeug.security import generate_password_hash
-
 
 def _title_name(value):
     return " ".join(w if "." in w else w.capitalize() for w in str(value or "").strip().split())
@@ -65,16 +50,12 @@ from services.finance_service import (
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
-# Semua rute admin dilindungi oleh login_required dan role_required('admin')
 @admin_bp.before_request
 @login_required
 @role_required("admin")
 def check_admin_access():
     pass
 
-# ==========================================
-# 1. DASHBOARD ADMIN
-# ==========================================
 @admin_bp.route("/dashboard")
 def dashboard():
     summary = get_dashboard_summary()
@@ -84,7 +65,6 @@ def dashboard():
     today_str = today_date.strftime("%Y-%m-%d")
     today_dow = today_date.weekday()
 
-    # Gabungkan sesi tanggal spesifik hari ini dan jadwal rutin mingguan yang jatuh hari ini
     today_schedules_list = query_db("""
         SELECT s.id, s.title, s.start_time, s.end_time, s.status, s.mentor_response_status,
                st.full_name as student_name, m.full_name as mentor_name, pr.name as program_name,
@@ -108,7 +88,6 @@ def dashboard():
         ORDER BY start_time ASC
     """, (today_str, today_dow))
 
-    # Hitung total jadwal yang memerlukan perhatian (tidak dibatasi LIMIT 10)
     action_count_row = query_db("""
         SELECT COUNT(s.id) as total
         FROM schedules s
@@ -120,7 +99,6 @@ def dashboard():
     """, one=True)
     action_count = action_count_row["total"] if action_count_row else 0
 
-    # Jadwal yang butuh tindakan (menunggu persetujuan atau perlu pengganti)
     action_required_schedules = query_db("""
         SELECT s.id, s.title, s.schedule_date, s.start_time, s.status, s.mentor_response_status,
                s.mentor_response_notes, st.full_name as student_name,
@@ -140,7 +118,6 @@ def dashboard():
 
     recent_audits = get_audit_logs(limit=5)
 
-    # Riwayat absensi terkini beserta rincian pertemuan, periode, dokumentasi foto, dan laporan perkembangan
     recent_attendances = query_db("""
         SELECT att.id as attendance_id, att.schedule_id, att.status, att.mentor_status, att.session_status,
                att.meeting_number, att.period_number, att.cumulative_meeting,
@@ -177,9 +154,6 @@ def dashboard():
         today_dow=today_dow
     )
 
-# ==========================================
-# 2. DATA SISWA
-# ==========================================
 @admin_bp.route("/students")
 def students():
     status_filter = request.args.get("status")
@@ -223,7 +197,6 @@ def create_student():
     program_id = request.form.get("program_id")
     subject_info = request.form.get("subject_info", "").strip()
 
-    # Ekstraksi riwayat periode & pertemuan awal (untuk siswa lama)
     init_p_raw = request.form.get("initial_periods_completed", 1)
     init_m_raw = request.form.get("initial_last_meeting", 0)
     try:
@@ -235,7 +208,6 @@ def create_student():
     from services.meeting_service import calculate_total_from_period_and_meeting
     total_offset = calculate_total_from_period_and_meeting(init_p, init_m) if (init_p > 1 or init_m > 0) else 0
 
-    # 1. Buat data orang tua baru jika diisi di formulir
     if new_parent_name and new_parent_phone:
         parent_id = execute_db("""
             INSERT INTO parents (full_name, phone, address, notes)
@@ -246,7 +218,6 @@ def create_student():
         flash("Nama lengkap siswa dan data orang tua/wali murid wajib diisi.", "danger")
         return redirect(url_for("admin.students"))
 
-    # Backend Guard: Pencegahan Duplikasi Siswa (1 Siswa Multi-Program)
     confirm_duplicate = request.form.get("confirm_duplicate", "0").strip()
     existing_student = None
     if parent_id:
@@ -283,7 +254,6 @@ def create_student():
                 VALUES (?, ?, NULL, date('now'), ?, 'aktif', ?, ?, ?, 'Baseline pendaftaran program', CURRENT_TIMESTAMP, ?, 8)
             """, (target_student_id, program_id, notes or subject_info, init_p, init_m, total_offset, session["user_id"]))
 
-            # Buat tagihan awal Periode 1 untuk program yang baru ditambahkan
             from services.finance_service import create_student_bill
             from services.pricing_service import calculate_package_tuition_fee
             pr_info = query_db("SELECT name, level, service_type, price_per_session FROM programs WHERE id = ?", (program_id,), one=True)
@@ -360,7 +330,6 @@ def create_student():
             VALUES (?, ?, NULL, date('now'), ?, 'aktif', ?, ?, ?, 'Baseline pendaftaran awal', CURRENT_TIMESTAMP, ?, ?)
         """, (student_id, program_id, notes or subject_info, init_p, init_m, total_offset, session["user_id"], meetings_per_period))
 
-        # Buat tagihan awal Periode 1 sesuai biaya yang diinput atau kalkulasi dari kategori layanan & jenjang
         from services.finance_service import create_student_bill
         from services.pricing_service import calculate_package_tuition_fee
         pr_info = query_db("SELECT name, level, service_type, price_per_session FROM programs WHERE id = ?", (program_id,), one=True)
@@ -404,7 +373,6 @@ def student_detail(student_id):
         flash("Siswa tidak ditemukan.", "danger")
         return redirect(url_for("admin.students"))
 
-    # Program yang diikuti beserta statistik periode independen masing-masing
     raw_programs = query_db("""
         SELECT sp.*, pr.name as program_name, m.full_name as mentor_name
         FROM student_programs sp
@@ -420,7 +388,6 @@ def student_detail(student_id):
         pr_d["meeting_stats"] = get_student_program_meeting_stats(student_id, pr["program_id"])
         programs.append(pr_d)
 
-    # Riwayat jadwal
     schedules = query_db("""
         SELECT s.*, m.full_name as mentor_name, pr.name as program_name,
                att.status as attendance_status, att.meeting_number, att.period_number,
@@ -434,7 +401,6 @@ def student_detail(student_id):
         LIMIT 30
     """, (student_id,))
 
-    # Riwayat perkembangan belajar
     progress_list = query_db("""
         SELECT sp.*, m.full_name as mentor_name, pr.name as program_name,
                att.documentation_photo, att.documentation_status
@@ -536,14 +502,14 @@ def edit_student(student_id):
 @admin_bp.route("/students/<int:student_id>/archive", methods=["POST"])
 def archive_student(student_id):
     validate_csrf()
-    action = request.form.get("action", "berhenti") # 'berhenti' atau 'aktif'
+    action = request.form.get("action", "berhenti")
     execute_db("UPDATE students SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", (action, student_id))
     log_audit(session["user_id"], session["username"], "ARSIP_SISWA", "students", student_id, f"Mengubah status siswa ID {student_id} menjadi {action}")
     flash(f"Status siswa berhasil diubah menjadi '{action}'. Riwayat data tetap aman tersimpan.", "info")
     return redirect(url_for("admin.students"))
 
 def _purge_student_records(student_id, commit=True):
-    """Menghapus satu siswa beserta seluruh data relasinya dalam satu transaksi aman."""
+
     execute_db(
         "DELETE FROM attendance WHERE student_id = ? OR schedule_id IN (SELECT id FROM schedules WHERE student_id = ?)",
         (student_id, student_id), commit=False
@@ -571,9 +537,8 @@ def _purge_student_records(student_id, commit=True):
     execute_db("DELETE FROM student_availability WHERE student_id = ?", (student_id,), commit=False)
     execute_db("DELETE FROM students WHERE id = ?", (student_id,), commit=commit)
 
-
 def _safe_delete_user(user_id, commit=True):
-    """Membersihkan relasi akun pengguna dan menghapusnya secara aman tanpa melanggar foreign key."""
+
     if not user_id:
         return
     execute_db("DELETE FROM notifications WHERE user_id = ?", (user_id,), commit=False)
@@ -591,7 +556,6 @@ def _safe_delete_user(user_id, commit=True):
     else:
         execute_db("DELETE FROM users WHERE id = ?", (user_id,), commit=commit)
 
-
 @admin_bp.route("/students/<int:student_id>/delete", methods=["POST"])
 def delete_student(student_id):
     validate_csrf()
@@ -603,14 +567,13 @@ def delete_student(student_id):
     action_type = request.form.get("action_type", "auto_delete")
 
     if action_type in ("archive", "arsip", "nonaktif"):
-        # Pilihan 1: Hanya Arsip / Nonaktifkan
+
         execute_db("UPDATE students SET status = 'berhenti', updated_at = CURRENT_TIMESTAMP WHERE id = ?", (student_id,))
         log_audit(session["user_id"], session["username"], "ARSIP_SISWA", "students", student_id,
                   f"Mengarsipkan data siswa ID {student_id} ({student['full_name']}). Riwayat jadwal tetap tersimpan.")
         flash(f"Siswa {student['full_name']} berhasil diarsipkan. Seluruh data dan riwayat belajar tetap tersimpan aman.", "info")
         return redirect(url_for("admin.students"))
 
-    # Pilihan 2: Hapus Otomatis (Membersihkan seluruh relasi terkait secara tuntas dalam 1 transaksi)
     try:
         _purge_student_records(student_id, commit=True)
     except Exception as e:
@@ -626,9 +589,6 @@ def delete_student(student_id):
     flash(f"Data siswa {student['full_name']} beserta seluruh riwayat terkait berhasil dihapus secara otomatis dari sistem.", "success")
     return redirect(url_for("admin.students"))
 
-# ==========================================
-# 2B. PENGATURAN RIWAYAT AWAL PERTEMUAN (SISWA LAMA)
-# ==========================================
 @admin_bp.route("/students/<int:student_id>/initial-meetings", methods=["POST"])
 def set_student_initial_meetings(student_id):
     validate_csrf()
@@ -698,14 +658,11 @@ def api_preview_meeting_calc():
 
 @admin_bp.route("/api/check-duplicate-student")
 def api_check_duplicate_student():
-    """
-    Memeriksa potensi duplikasi siswa berdasarkan kemiripan nama siswa atau kontak wali / parent_id.
-    Menghindari pembuatan profil ganda ketika siswa mendaftar program kedua.
-    """
+
     name = request.args.get("name", "").strip()
     phone = request.args.get("phone", "").strip()
     parent_id = request.args.get("parent_id", "").strip()
-    
+
     if not name and not phone and not parent_id:
         return jsonify({"matches": []})
 
@@ -778,7 +735,6 @@ def add_student_program(student_id):
     start_date = request.form.get("start_date") or None
     notes = request.form.get("notes", "").strip()
 
-    # Opsi riwayat awal jika siswa sudah pernah les program ini sebelumnya
     init_period = request.form.get("initial_periods_completed", 1)
     init_meeting = request.form.get("initial_last_meeting", 0)
     init_notes = request.form.get("initial_offset_notes", "").strip()
@@ -826,7 +782,6 @@ def add_student_program(student_id):
     p_level = p["level"] if p else student["grade"]
     p_service = p["service_type"] if (p and "service_type" in p.keys() and p["service_type"]) else "Private Tutoring"
 
-    # Buat tagihan awal Periode 1 untuk program baru jika siswa belum memiliki tagihan pada program ini
     from services.finance_service import create_student_bill
     from services.pricing_service import calculate_package_tuition_fee
     existing_bill = query_db("SELECT id FROM student_bills WHERE student_id = ? AND program_id = ? AND period_number = 1", (student_id, program_id), one=True)
@@ -860,7 +815,7 @@ def add_student_program(student_id):
 
 @admin_bp.route("/students/<int:student_id>/programs/<int:sp_id>/initial-history", methods=["POST"])
 def set_student_program_initial_history_route(student_id, sp_id):
-    """Mengatur riwayat awal pertemuan siswa lama pada program tertentu."""
+
     validate_csrf()
     student = query_db("SELECT id, full_name FROM students WHERE id = ?", (student_id,), one=True)
     if not student:
@@ -929,7 +884,6 @@ def edit_student_program(student_id, sp_id):
         flash("Program les wajib dipilih.", "danger")
         return redirect(url_for("admin.student_detail", student_id=student_id))
 
-    # Cek duplikasi jika program_id diubah
     if str(program_id) != str(sp["program_id"]):
         conflict = query_db(
             "SELECT id FROM student_programs WHERE student_id = ? AND program_id = ? AND id != ?",
@@ -961,7 +915,6 @@ def edit_student_program(student_id, sp_id):
     p_level = p["level"] if p else student["grade"]
     p_service = p["service_type"] if (p and "service_type" in p.keys() and p["service_type"]) else "Private Tutoring"
 
-    # Buat tagihan awal Periode 1 untuk program baru jika siswa belum memiliki tagihan pada program ini
     from services.finance_service import create_student_bill
     from services.pricing_service import calculate_package_tuition_fee
     existing_bill = query_db("SELECT id FROM student_bills WHERE student_id = ? AND program_id = ? AND period_number = 1", (student_id, program_id), one=True)
@@ -1013,10 +966,6 @@ def delete_student_program(student_id, sp_id):
     flash(f"Program les {p_name} berhasil dihapus dari daftar les siswa {student['full_name']}.", "info")
     return redirect(url_for("admin.student_detail", student_id=student_id))
 
-
-# ==========================================
-# 3. DATA ORANG TUA / WALI
-# ==========================================
 @admin_bp.route("/parents")
 def parents():
     status_filter = request.args.get("status")
@@ -1173,7 +1122,7 @@ def delete_parent(parent_id):
     action_type = request.form.get("action_type", "auto_delete")
 
     if action_type in ("archive", "arsip", "nonaktif"):
-        # Pilihan 1: Hanya Arsip / Nonaktifkan
+
         execute_db("UPDATE parents SET status = 'nonaktif' WHERE id = ?", (parent_id,))
         if parent["user_id"]:
             execute_db("UPDATE users SET is_active = 0 WHERE id = ?", (parent["user_id"],))
@@ -1182,7 +1131,6 @@ def delete_parent(parent_id):
         flash(f"Data orang tua/wali {parent['full_name']} berhasil dinonaktifkan/diarsipkan. Seluruh data tetap aman tersimpan.", "info")
         return redirect(url_for("admin.parents"))
 
-    # Pilihan 2: Hapus Otomatis (Membersihkan seluruh relasi terkait anak, jadwal, dan akun dalam 1 transaksi)
     try:
         children = query_db("SELECT id, full_name FROM students WHERE parent_id = ?", (parent_id,))
         for ch in children:
@@ -1207,16 +1155,12 @@ def delete_parent(parent_id):
     flash(f"Data orang tua/wali {parent['full_name']} beserta data siswa dan riwayat terkait berhasil dihapus secara otomatis.", "success")
     return redirect(url_for("admin.parents"))
 
-# ==========================================
-# 4. DATA MENTOR
-# ==========================================
 @admin_bp.route("/mentors")
 def mentors():
     status_filter = request.args.get("status")
     search = request.args.get("q", "").strip()
     mentors_list = get_mentors_report(status_filter, search)
 
-    # Ambil ketersediaan waktu untuk setiap mentor
     mentor_data = []
     days_name = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
     for m in mentors_list:
@@ -1308,7 +1252,6 @@ def edit_mentor(mentor_id):
         WHERE id = ?
     """, (full_name, phone, email, expertise, bio, status, address, latitude, longitude, mentor_id))
 
-    # Perbarui data user jika ada, atau buat akun baru jika diminta
     m = query_db("SELECT user_id FROM mentors WHERE id = ?", (mentor_id,), one=True)
     if m and m["user_id"]:
         execute_db("UPDATE users SET full_name = ?, phone = ?, email = ?, is_active = ? WHERE id = ?",
@@ -1399,7 +1342,7 @@ def delete_mentor(mentor_id):
     action_type = request.form.get("action_type", "auto_delete")
 
     if action_type in ("archive", "arsip", "nonaktif"):
-        # Pilihan 1: Hanya Arsip / Nonaktifkan
+
         execute_db("UPDATE mentors SET status = 'nonaktif' WHERE id = ?", (mentor_id,))
         if mentor["user_id"]:
             execute_db("UPDATE users SET is_active = 0 WHERE id = ?", (mentor["user_id"],))
@@ -1408,7 +1351,6 @@ def delete_mentor(mentor_id):
         flash(f"Mentor {mentor['full_name']} berhasil dinonaktifkan/diarsipkan. Riwayat mengajar tetap aman tersimpan.", "info")
         return redirect(url_for("admin.mentors"))
 
-    # Pilihan 2: Hapus Otomatis (Membersihkan seluruh relasi terkait secara tuntas dalam 1 transaksi)
     try:
         execute_db("DELETE FROM mentor_availability WHERE mentor_id = ?", (mentor_id,), commit=False)
         execute_db("DELETE FROM routine_schedules WHERE mentor_id = ?", (mentor_id,), commit=False)
@@ -1441,9 +1383,6 @@ def delete_mentor(mentor_id):
     flash(f"Data mentor {mentor['full_name']} beserta akun dan seluruh data terkait berhasil dihapus secara otomatis dari sistem.", "success")
     return redirect(url_for("admin.mentors"))
 
-# ==========================================
-# 5. DATA PROGRAM LES
-# ==========================================
 @admin_bp.route("/programs")
 def programs():
     programs_list = query_db("""
@@ -1526,9 +1465,6 @@ def archive_program(program_id):
     flash(f"Status program {p['name']} diubah menjadi {new_status}. Riwayat jadwal dan laporan tetap aman.", "info")
     return redirect(url_for("admin.programs"))
 
-# ==========================================
-# 6. MANAJEMEN AKUN & PENGGUNA
-# ==========================================
 @admin_bp.route("/accounts")
 def accounts():
     role_filter = request.args.get("role")
@@ -1627,9 +1563,6 @@ def reset_password(user_id):
     flash(f"Password untuk akun {user['username']} berhasil direset.", "success")
     return redirect(url_for("admin.accounts"))
 
-# ==========================================
-# 7. PENJADWALAN RUTIN & PELAKSANAAN SESI
-# ==========================================
 @admin_bp.route("/schedules")
 def schedules():
     day_filter = request.args.get("day")
@@ -1638,14 +1571,12 @@ def schedules():
     date_filter = request.args.get("date")
     status_filter = request.args.get("status")
 
-    # 1. Daftar Jadwal Rutin Mingguan (Jadwal Utama)
     routine_list = get_routine_schedules(
         student_id=student_filter,
         mentor_id=mentor_filter,
         day_of_week=day_filter
     )
 
-    # 2. Riwayat Pelaksanaan Sesi
     schedules_list = get_schedules_report(
         start_date=date_filter,
         end_date=date_filter,
@@ -1681,28 +1612,24 @@ def admin_create_routine_schedule():
     subject_info = request.form.get("subject_info", "").strip()
     notes = request.form.get("notes", "").strip()
 
-    # Tandai siswa berstatus menunggu validasi pembayaran paket jadwal oleh Pemilik (Admin bebas membuat jadwal)
     st_check = query_db("SELECT full_name, status, payment_status, payment_validated_by FROM students WHERE id = ?", (student_id,), one=True)
     if st_check and st_check["payment_validated_by"] is None and st_check["payment_status"] != "lunas":
         execute_db("UPDATE students SET payment_status = 'menunggu_validasi' WHERE id = ?", (student_id,))
 
-    # Ambil daftar mentor: mentor_ids[] atau fallback ke mentor_id
     raw_mentors = request.form.getlist("mentor_ids[]") or request.form.getlist("mentor_ids")
     if not raw_mentors:
         single_m = request.form.get("mentor_id")
         if single_m:
             raw_mentors = [single_m]
-    # Fallback jika ada slot_mentor_id (backward compat)
+
     slot_mentors = request.form.getlist("slot_mentor_id[]")
 
-    # Bersihkan duplikat & nilai kosong dengan tetap menjaga urutan
     mentor_ids = []
     for m in raw_mentors:
         m_str = str(m).strip()
         if m_str and m_str not in mentor_ids:
             mentor_ids.append(m_str)
 
-    # Ambil seluruh baris jadwal (mendukung opsi multi-hari dalam 1 kali input)
     days = request.form.getlist("day_of_week[]") or request.form.getlist("day_of_week")
     start_times = request.form.getlist("start_time[]") or request.form.getlist("start_time")
     end_times = request.form.getlist("end_time[]") or request.form.getlist("end_time")
@@ -1711,7 +1638,6 @@ def admin_create_routine_schedule():
         flash("Informasi siswa, program les, mentor pengampu, dan minimal 1 jadwal hari les wajib diisi.", "danger")
         return redirect(request.referrer or url_for("admin.schedules"))
 
-    # Validasi: Siswa harus terdaftar aktif dalam program les yang dipilih
     enrolled = query_db(
         "SELECT id FROM student_programs WHERE student_id = ? AND program_id = ? AND status = 'aktif'",
         (student_id, program_id),
@@ -1721,7 +1647,6 @@ def admin_create_routine_schedule():
         flash("Siswa yang dipilih belum terdaftar aktif dalam program les tersebut. Tambahkan program ke profil siswa terlebih dahulu.", "danger")
         return redirect(request.referrer or url_for("admin.schedules"))
 
-    # Update paket pertemuan per periode jika dipilih saat membuat jadwal rutin
     mpp_input = request.form.get("meetings_per_period")
     if mpp_input:
         try:
@@ -1733,7 +1658,6 @@ def admin_create_routine_schedule():
         except (ValueError, TypeError):
             pass
 
-    # Update riwayat awal belajar (khusus siswa lama) jika diisi saat membuat jadwal rutin
     init_period = request.form.get("initial_periods_completed")
     init_meeting = request.form.get("initial_last_meeting")
     init_notes = request.form.get("initial_offset_notes", "").strip()
@@ -1779,15 +1703,12 @@ def admin_create_routine_schedule():
             flash(f"Jam mulai dan jam selesai untuk baris jadwal ke-{idx+1} wajib diisi.", "danger")
             return redirect(request.referrer or url_for("admin.schedules"))
 
-        # Tentukan mentor untuk slot ini: jika ada slot_mentor_id spesifik, gunakan itu;
-        # jika tidak, gunakan seluruh mentor_ids yang didaftarkan untuk program ini
         target_mentors = []
         if idx < len(slot_mentors) and slot_mentors[idx].strip():
             target_mentors = [slot_mentors[idx].strip()]
         else:
             target_mentors = mentor_ids
 
-        # Cek bentrokan untuk setiap mentor pada slot ini
         for m_id in target_mentors:
             conflict = check_routine_schedule_conflict(m_id, dow, st, et, student_id=student_id, program_id=program_id)
             if conflict.get("has_conflict"):
@@ -1808,14 +1729,12 @@ def admin_create_routine_schedule():
         flash("Tidak ada jadwal valid yang dimasukkan.", "warning")
         return redirect(request.referrer or url_for("admin.schedules"))
 
-    # Update primary mentor di student_programs jika belum ada
     if mentor_ids:
         execute_db(
             "UPDATE student_programs SET mentor_id = ? WHERE student_id = ? AND program_id = ? AND (mentor_id IS NULL OR mentor_id = '')",
             (mentor_ids[0], student_id, program_id)
         )
 
-    # Simpan seluruh slot jadwal yang telah tervalidasi
     created_messages = []
     for s in slots_to_add:
         for m_id in s["mentors"]:
@@ -1878,7 +1797,6 @@ def create_schedule():
         flash("Program, siswa, mentor, dan jam mulai wajib diisi.", "danger")
         return redirect(url_for("admin.schedules"))
 
-    # Tandai siswa berstatus menunggu validasi pembayaran paket jadwal oleh Pemilik (Admin bebas membuat jadwal)
     st_check = query_db("SELECT full_name, status, payment_status, payment_validated_by FROM students WHERE id = ?", (student_id,), one=True)
     if st_check and st_check["payment_validated_by"] is None and st_check["payment_status"] != "lunas":
         execute_db("UPDATE students SET payment_status = 'menunggu_validasi' WHERE id = ?", (student_id,))
@@ -1886,7 +1804,7 @@ def create_schedule():
     end_time = calculate_end_time(start_time, duration_minutes)
 
     if is_recurring:
-        # Menambahkan jadwal rutin mingguan
+
         days_of_week = request.form.getlist("days_of_week")
         if not days_of_week:
             flash("Untuk jadwal rutin, pilih minimal satu hari belajar mingguan.", "danger")
@@ -1925,7 +1843,7 @@ def create_schedule():
 
         return redirect(url_for("admin.schedules"))
     else:
-        # Jadwal Satuan Langsung Fix
+
         schedule_date = request.form.get("schedule_date")
         if not schedule_date:
             flash("Tanggal jadwal wajib diisi.", "danger")
@@ -1934,7 +1852,7 @@ def create_schedule():
         res = create_schedule_proposal(
             title, program_id, student_id, mentor_id, schedule_date,
             start_time, duration_minutes, session_notes, session["user_id"],
-            status="disetujui" # Langsung fix disetujui
+            status="disetujui"
         )
         if res["success"]:
             flash("Jadwal sesi les fix berhasil diterbitkan dan langsung aktif.", "success")
@@ -1970,7 +1888,7 @@ def admin_reject_schedule(schedule_id):
 @admin_bp.route("/schedules/<int:schedule_id>/student-confirmation", methods=["POST"])
 def update_student_confirmation(schedule_id):
     validate_csrf()
-    status_choice = request.form.get("confirmation_status") # 'bersedia' atau 'tidak_bisa'
+    status_choice = request.form.get("confirmation_status")
     notes = request.form.get("notes", "").strip()
 
     schedule = query_db("SELECT * FROM schedules WHERE id = ?", (schedule_id,), one=True)
@@ -2017,9 +1935,7 @@ def admin_replace_mentor(schedule_id):
 
 @admin_bp.route("/schedules/<int:schedule_id>/reschedule", methods=["POST"])
 def admin_reschedule_schedule(schedule_id):
-    """
-    Penjadwalan ulang (reschedule) sesi sementara tanpa mengubah jadwal rutin mingguan.
-    """
+
     validate_csrf()
     sched = query_db("""
         SELECT s.*, st.full_name as student_name, m.full_name as mentor_name
@@ -2042,7 +1958,6 @@ def admin_reschedule_schedule(schedule_id):
         flash("Tanggal baru dan jam mulai wajib diisi untuk reschedule.", "danger")
         return redirect(url_for("admin.schedules"))
 
-    # Cek bentrokan jadwal untuk mentor dan siswa pada waktu baru
     conf = check_schedule_conflict(sched["mentor_id"], sched["student_id"], new_date, new_start, new_end, exclude_schedule_id=schedule_id)
     if conf["has_conflict"]:
         flash(f"Tidak dapat reschedule ke waktu tersebut: {conf['message']}", "danger")
@@ -2071,10 +1986,7 @@ def admin_reschedule_schedule(schedule_id):
 
 @admin_bp.route("/routine-schedules/<int:routine_id>/assign-temporary-mentor", methods=["POST"])
 def admin_assign_routine_temporary_mentor(routine_id):
-    """
-    Menugaskan mentor pengganti sementara untuk sesi tertentu dari jadwal rutin.
-    Membuat rekaman sesi di schedules (jika belum ada) dan langsung mengganti mentornya.
-    """
+
     validate_csrf()
     rs = query_db("""
         SELECT rs.*, st.full_name as student_name, pr.name as program_name, m.full_name as original_mentor_name
@@ -2096,13 +2008,12 @@ def admin_assign_routine_temporary_mentor(routine_id):
         flash("Tanggal sesi, mentor pengganti, dan alasan pergantian wajib diisi.", "danger")
         return redirect(url_for("admin.schedules"))
 
-    # Pastikan user_id yang merekam/menyetujui valid di tabel users
     admin_uid = session.get("user_id")
     valid_user = query_db("SELECT id FROM users WHERE id = ?", (admin_uid,), one=True)
     valid_uid = valid_user["id"] if valid_user else 1
 
     try:
-        # Cari apakah sudah ada schedule pada tanggal ini
+
         existing_sched = query_db("""
             SELECT id FROM schedules
             WHERE student_id = ? AND program_id = ? AND schedule_date = ?
@@ -2111,7 +2022,7 @@ def admin_assign_routine_temporary_mentor(routine_id):
         if existing_sched:
             sched_id = existing_sched["id"]
         else:
-            # Buat schedule untuk tanggal tersebut
+
             sched_id = execute_db("""
                 INSERT INTO schedules (
                     title, program_id, student_id, mentor_id,
@@ -2128,7 +2039,6 @@ def admin_assign_routine_temporary_mentor(routine_id):
                 valid_uid, valid_uid
             ))
 
-        # Eksekusi penggantian mentor
         res = execute_mentor_replacement(sched_id, int(replacement_mentor_id), reason, valid_uid)
         if res["success"]:
             flash(f"Berhasil menugaskan mentor pengganti untuk sesi {target_date}: {res['message']}", "success")
@@ -2139,7 +2049,6 @@ def admin_assign_routine_temporary_mentor(routine_id):
 
     return redirect(url_for("admin.schedules"))
 
-# API deteksi bentrokan untuk frontend (fetch / AJAX)
 @admin_bp.route("/api/check-conflict", methods=["POST"])
 def api_check_conflict():
     data = request.get_json() or {}
@@ -2162,7 +2071,6 @@ def api_eligible_replacements(schedule_id):
     replacements = get_eligible_replacement_mentors(schedule_id)
     return jsonify(replacements)
 
-# Sistem Rekomendasi Mentor (Langkah 4)
 @admin_bp.route("/api/mentor-recommendations")
 def api_mentor_recommendations():
     student_id = request.args.get("student_id")
@@ -2196,10 +2104,9 @@ def api_mentor_recommendations():
     )
     return jsonify(res)
 
-# API Program yang Diambil Siswa (Untuk Filter Dinamis Penjadwalan Rutin)
 @admin_bp.route("/api/students/<int:student_id>/programs")
 def api_student_enrolled_programs(student_id):
-    """Mengembalikan daftar program aktif yang diambil oleh siswa tertentu."""
+
     progs = query_db("""
         SELECT sp.id as student_program_id, pr.id, pr.name, pr.level, pr.code,
                sp.mentor_id, m.full_name as mentor_name,
@@ -2212,7 +2119,6 @@ def api_student_enrolled_programs(student_id):
     """, (student_id,))
     return jsonify([dict(p) for p in progs])
 
-# Pelengkapan Dokumentasi Foto Tertunda oleh Admin (Langkah 3)
 @admin_bp.route("/attendance/<int:attendance_id>/complete-documentation", methods=["POST"])
 def complete_documentation(attendance_id):
     validate_csrf()
@@ -2275,9 +2181,6 @@ def complete_documentation(attendance_id):
 
     return redirect(request.referrer or url_for("admin.schedules"))
 
-# ==========================================
-# 8. BACKUP & RESTORE DATABASE
-# ==========================================
 @admin_bp.route("/backups")
 def backups():
     backups_list = list_backups()
@@ -2309,9 +2212,6 @@ def restore_backup_route():
         flash(res["message"], "danger")
     return redirect(url_for("admin.backups"))
 
-# ==========================================
-# 9. AUDIT LOGS & LAPORAN
-# ==========================================
 @admin_bp.route("/audit-logs")
 def audit_logs():
     action_type = request.args.get("action_type")
@@ -2433,9 +2333,6 @@ def export_report_csv():
         headers={"Content-Disposition": f"attachment; filename={filename}"}
     )
 
-# ==========================================
-# 10. NOTIFIKASI & WHATSAPP CENTER
-# ==========================================
 @admin_bp.route("/notifications")
 def notifications_center():
     notifs = get_user_notifications(session["user_id"], limit=50)
@@ -2478,12 +2375,9 @@ def test_whatsapp_send():
 
     return redirect(url_for("admin.notifications_center"))
 
-# ==========================================
-# 11. TAGIHAN, PEMBAYARAN, & KUITANSI SISWA
-# ==========================================
 @admin_bp.route("/bills")
 def bills():
-    # Admin dan Pemilik memiliki akses pengelolaan tagihan dan pencatatan cicilan
+
     from services.finance_service import get_billing_alerts_summary, get_pending_new_students
     status_filter = request.args.get("status")
     student_filter = request.args.get("student_id")
@@ -2646,9 +2540,6 @@ def print_receipt(payment_id):
 
     return render_template("admin/receipt_print.html", receipt=receipt)
 
-# ==========================================
-# 12. MONITORING & REKAP HONOR MENTOR
-# ==========================================
 @admin_bp.route("/mentor-honor")
 def mentor_honor():
     if session.get("role") != "owner":

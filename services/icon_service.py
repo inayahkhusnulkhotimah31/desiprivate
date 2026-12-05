@@ -1,13 +1,5 @@
-"""
-DESI PRIVAT - Vector SVG Icon Service
-Koleksi icon modern (Lucide / Feather style) dengan:
-- Inactive state (stroke outline halus, transparan)
-- Active state (warna brand, aksen visual aktif)
-- Hover state (animasi smooth fill saat kursor mouse melayang di atas icon)
-"""
 from markupsafe import Markup
 
-# Definisi path SVG dalam viewBox 24x24 standar
 SVG_PATHS = {
     "dashboard": '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     "calendar": '<rect x="3" y="4" width="18" height="18" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
@@ -69,9 +61,8 @@ SVG_PATHS = {
     "info": '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'
 }
 
-# Alias pemetaan dari emoji dan variasi kata ke nama icon
 ICON_ALIASES = {
-    # Emoji pemetaan
+
     "📊": "dashboard",
     "🗓️": "calendar",
     "🗓": "calendar",
@@ -138,16 +129,13 @@ ICON_ALIASES = {
 }
 
 def render_icon(name_or_emoji, classes="", size=None):
-    """
-    Menghasilkan elemen SVG vector yang bersih dan interaktif.
-    Memiliki inactive/active state dan efek fill halus saat cursor hover.
-    """
+
     key = str(name_or_emoji).strip()
     icon_name = ICON_ALIASES.get(key, key.lower().replace("_", "-"))
-    
+
     path_data = SVG_PATHS.get(icon_name)
     if not path_data:
-        # Fallback ke icon info atau default
+
         path_data = SVG_PATHS.get("info", '<circle cx="12" cy="12" r="10"/>')
 
     size_attr = f' width="{size}" height="{size}"' if size else ''

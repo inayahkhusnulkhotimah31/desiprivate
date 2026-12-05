@@ -1,18 +1,8 @@
-/* ==========================================================================
-   DESI PRIVAT - Main Stylesheet (Redesain Total)
-   Konsep: MODERN SOFT BLUE – WHITE GLASSMORPHISM
-   Elegan, Bersih, Profesional, Nyaman di Mata, Responsif Penuh
-   ========================================================================== */
-
 :root {
-  /* ==========================================================================
-     GLOBAL DESIGN SYSTEM: PRIMARY #0093D6 | SECONDARY #A66B37 | TERTIARY #F7F7F5
-     ========================================================================== */
-  /* Background Utama (Anti-Glare Warm Alabaster untuk Boomer & Milenial) */
+
   --bg-app: #F7F7F5;
   --bg-gradient: #F7F7F5;
 
-  /* Surface / Card */
   --surface-card: #FFFFFF;
   --white: #FFFFFF;
   --white-glass: rgba(255, 255, 255, 0.96);
@@ -23,26 +13,22 @@
   --card-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
   --card-shadow-hover: 0 10px 26px rgba(17, 24, 39, 0.07);
 
-  /* Primer: #0093D6 Cerulean Sky */
   --blue-primary: #0093D6;
   --blue-hover: #0072A8;
   --blue-soft: #EBF7FD;
   --blue-deep: #083A54;
   --blue-hero-gradient: linear-gradient(135deg, #083A54 0%, #0093D6 100%);
 
-  /* Kompatibilitas Blue Brand */
   --blue-brand: #0093D6;
   --blue-brand-dark: #0072A8;
   --blue-brand-light: #38BDF8;
   --blue-ultra-soft: #EBF7FD;
 
-  /* Sekunder: #A66B37 Warm Caramel (Fill Netral #F7F7F5 di Dashboard) */
   --caramel: #A66B37;
   --caramel-hover: #8A5629;
   --caramel-soft: #F7F7F5;
   --caramel-shadow: rgba(166, 107, 55, 0.24);
 
-  /* Kompatibilitas Terracotta */
   --terracotta: #A66B37;
   --terracotta-dark: #8A5629;
   --terracotta-hover: #8A5629;
@@ -51,19 +37,16 @@
   --terracotta-border: #E5E7EB;
   --terracotta-shadow: rgba(166, 107, 55, 0.24);
 
-  /* Tersier: Ink & Netral */
   --text-main: #111827;
   --text-heading: #111827;
   --text-body: #374151;
   --text-muted: #6B7280;
   --text-light: #9CA3AF;
 
-  /* Garis Border Hairline */
   --border-subtle: #E5E7EB;
   --border-light: #F3F4F6;
   --border-blue: #BAE4F8;
 
-  /* Status Badges */
   --badge-active-bg: #EBF7FD;
   --badge-active-text: #0072A8;
   --badge-pending-bg: #F7F7F5;
@@ -84,7 +67,6 @@
   --info-bg: #EBF7FD;
   --info-border: #BAE4F8;
 
-  /* Tipografi & Dimensi (Plus Jakarta Sans Display + DM Sans UI) */
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
@@ -92,7 +74,6 @@
   --sidebar-width: 275px;
   --header-height: 72px;
 
-  /* Radius Halus */
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -100,16 +81,12 @@
   --radius-xl: 22px;
   --radius-pill: 9999px;
 
-  /* Shadow Terpadu */
   --shadow-glass: 0 4px 16px rgba(14, 165, 233, 0.08);
   --shadow-glass-hover: 0 8px 24px rgba(14, 165, 233, 0.12);
   --shadow-sm: 0 2px 5px rgba(15, 23, 42, 0.04);
   --shadow-dropdown: 0 14px 28px rgba(15, 23, 42, 0.08), 0 6px 12px rgba(15, 23, 42, 0.04);
 }
 
-/* ==========================================================================
-   RESET & DASAR
-   ========================================================================== */
 *, *::before, *::after {
   margin: 0;
   padding: 0;
@@ -143,16 +120,12 @@ a:hover {
   color: var(--blue-brand-dark);
 }
 
-/* ==========================================================================
-   LAYOUT STRUKTUR: SIDEBAR & MAIN WRAPPER
-   ========================================================================== */
 .app-container {
   display: flex;
   min-height: 100vh;
   position: relative;
 }
 
-/* SIDEBAR GLASSMORPHISM */
 .sidebar {
   width: var(--sidebar-width);
   background: var(--white-glass-strong);
@@ -277,10 +250,6 @@ a:hover {
   box-shadow: 0 2px 8px rgba(14, 165, 233, 0.1);
 }
 
-/* ==========================================================================
-   DESI PRIVAT - Vector SVG Icon System
-   Inactive / Active / Hover States (Smooth Fill on Hover)
-   ========================================================================== */
 .svg-icon {
   display: inline-block;
   width: 1.15em;
@@ -296,7 +265,6 @@ a:hover {
   flex-shrink: 0;
 }
 
-/* Inactive State: Subtle outline, transparent fill */
 .nav-link .svg-icon,
 .nav-icon .svg-icon {
   color: var(--text-muted);
@@ -304,7 +272,6 @@ a:hover {
   opacity: 0.85;
 }
 
-/* Hover State: Crisp accent color without muddy fill blob */
 .svg-icon:hover,
 .nav-link:hover .svg-icon,
 .btn:hover .svg-icon,
@@ -321,14 +288,12 @@ a:hover {
   transform: translateY(-0.5px);
 }
 
-/* Keep white/light contrast on solid primary/dark buttons during hover */
 .btn-primary:hover .svg-icon,
 .btn-secondary:hover .svg-icon,
 .btn-accent:hover .svg-icon {
   color: inherit;
 }
 
-/* Active State: Tampilan aktif bersih dengan aksen primary */
 .nav-link.active .svg-icon,
 .nav-link.active .nav-icon .svg-icon,
 .svg-icon.active {
@@ -346,7 +311,6 @@ a:hover {
   filter: none;
 }
 
-/* Penyesuaian Ukuran di Berbagai Komponen */
 .nav-icon .svg-icon {
   width: 19px;
   height: 19px;
@@ -389,7 +353,6 @@ a:hover {
   margin-right: 4px;
 }
 
-/* SIDEBAR FOOTER & USER BADGE */
 .sidebar-footer {
   padding: 16px;
   border-top: 1px solid var(--border-subtle);
@@ -442,9 +405,6 @@ a:hover {
   font-weight: 600;
 }
 
-/* ==========================================================================
-   MAIN WRAPPER & TOP NAVBAR
-   ========================================================================== */
 .main-wrapper {
   flex: 1;
   margin-left: var(--sidebar-width);
@@ -553,7 +513,6 @@ a:hover {
   border: 1.5px solid #FFFFFF;
 }
 
-/* CONTENT BODY */
 .content-body {
   flex: 1;
   padding: 28px 32px;
@@ -562,9 +521,6 @@ a:hover {
   gap: 24px;
 }
 
-/* ==========================================================================
-   KOMPONEN KARTU (CARDS) & GLASSMORPHISM
-   ========================================================================== */
 .card {
   background: var(--white-glass);
   backdrop-filter: blur(14px);
@@ -616,7 +572,6 @@ a:hover {
   background: rgba(255, 255, 255, 0.3);
 }
 
-/* KARTU STATISTIK (STAT CARDS) */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -708,9 +663,6 @@ a:hover {
   margin-top: 2px;
 }
 
-/* ==========================================================================
-   TOMBOL (BUTTONS)
-   ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -823,9 +775,6 @@ a:hover {
   border-radius: var(--radius-md);
 }
 
-/* ==========================================================================
-   BADGE & LABEL STATUS
-   ========================================================================== */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -875,9 +824,6 @@ a:hover {
   border: 1px solid #e2e8f0;
 }
 
-/* ==========================================================================
-   FORM & INPUTS
-   ========================================================================== */
 .form-group {
   margin-bottom: 16px;
 }
@@ -915,9 +861,6 @@ textarea.form-control {
   min-height: 80px;
 }
 
-/* ==========================================================================
-   TABEL (TABLES)
-   ========================================================================== */
 .table-responsive {
   width: 100%;
   max-width: 100%;
@@ -961,9 +904,6 @@ textarea.form-control {
   border-bottom: none;
 }
 
-/* ==========================================================================
-   ALERT BOX (FLASH NOTIFIKASI)
-   ========================================================================== */
 .alert-box {
   display: flex;
   align-items: center;
@@ -1001,9 +941,6 @@ textarea.form-control {
   border-color: var(--info-border);
 }
 
-/* ==========================================================================
-   UNIFIED MODAL DIALOG & CONTENT SYSTEM (CONSISTENT ACROSS ENTIRE APP)
-   ========================================================================== */
 .modal-overlay {
   display: none;
   position: fixed;
@@ -1045,7 +982,6 @@ textarea.form-control {
   box-sizing: border-box;
 }
 
-/* Penanganan elemen <form> di dalam modal-dialog atau modal-content */
 .modal-dialog > form,
 .modal-content > form,
 form.modal-dialog,
@@ -1143,9 +1079,6 @@ form.modal-content {
   color: #083A54;
 }
 
-/* ==========================================================================
-   HALAMAN LOGIN (REDESAIN GLASSMORPHISM)
-   ========================================================================== */
 .login-body {
   min-height: 100vh;
   display: flex;
@@ -1244,9 +1177,6 @@ form.modal-content {
   color: var(--blue-brand-dark);
 }
 
-/* ==========================================================================
-   UTILITAS RESPONSIVE GRID, FORM & KOMPONEN
-   ========================================================================== */
 .sidebar-backdrop {
   position: fixed;
   top: 0;
@@ -1303,7 +1233,6 @@ form.modal-content {
   text-overflow: ellipsis;
 }
 
-/* Grids Responsif */
 .grid-2-col {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1377,7 +1306,6 @@ form.modal-content {
   flex: 0 1 auto;
 }
 
-/* Scroll cues for responsive tables */
 .table-responsive {
   width: 100%;
   overflow-x: auto;
@@ -1404,11 +1332,6 @@ form.modal-content {
   background: #94a3b8;
 }
 
-/* ==========================================================================
-   PENYESUAIAN RESPONSIF MENYELURUH (5 BREAKPOINTS LENGKAP)
-   ========================================================================== */
-
-/* 1. Desktop Besar (>= 1440px) */
 @media (min-width: 1440px) {
   .main-wrapper {
     max-width: 1680px;
@@ -1422,7 +1345,6 @@ form.modal-content {
   }
 }
 
-/* 2. Laptop Standar (1024px – 1439px) */
 @media (min-width: 1024px) and (max-width: 1439px) {
   :root {
     --sidebar-width: 260px;
@@ -1436,7 +1358,6 @@ form.modal-content {
   }
 }
 
-/* 3. Tablet & iPad (768px – 1023px) */
 @media (max-width: 1023px) {
   :root {
     --sidebar-width: 270px;
@@ -1511,7 +1432,6 @@ form.modal-content {
   }
 }
 
-/* 4. Smartphone Besar (376px – 767px) */
 @media (max-width: 767px) {
   :root {
     --header-height: 62px;
@@ -1554,7 +1474,6 @@ form.modal-content {
     padding-bottom: 80px !important;
   }
 
-  /* Mobile Bottom Navigation Bar (Fixed Sesuai Spesifikasi 2) */
   .mobile-bottom-nav {
     display: flex !important;
     position: fixed;
@@ -1600,7 +1519,6 @@ form.modal-content {
     display: none !important;
   }
 
-  /* Bento Dashboard Mobile Stacking (Sesuai Spesifikasi 4) */
   .dashboard-layout-grid {
     grid-template-columns: 1fr !important;
     gap: 16px !important;
@@ -1626,11 +1544,10 @@ form.modal-content {
     gap: 8px !important;
   }
 
-  /* Form & Input sentuhan ramah jemari (min 44px) */
   .form-control,
   .form-select {
     min-height: 44px;
-    font-size: 16px; /* Mencegah auto-zoom di iOS Safari */
+    font-size: 16px;
     padding: 10px 12px;
   }
 
@@ -1646,7 +1563,6 @@ form.modal-content {
     font-size: 12.5px;
   }
 
-  /* Grids collapse to 1 column */
   .stats-grid {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 12px;
@@ -1675,7 +1591,6 @@ form.modal-content {
     gap: 12px;
   }
 
-  /* Filter bar vertical */
   .filter-bar {
     flex-direction: column;
     align-items: stretch;
@@ -1691,16 +1606,15 @@ form.modal-content {
     width: 100%;
   }
 
-  /* Routine slot item card style on mobile */
   .routine-slot-item {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
   .routine-slot-item > div:first-child {
-    grid-column: 1 / -1; /* Hari full width */
+    grid-column: 1 / -1;
   }
   .routine-slot-item > div:last-child {
-    grid-column: 1 / -1; /* Tombol hapus full width */
+    grid-column: 1 / -1;
   }
   .routine-slot-item > div:last-child button {
     width: 100%;
@@ -1710,7 +1624,6 @@ form.modal-content {
     justify-content: center;
   }
 
-  /* Kartu & Header */
   .card-header {
     padding: 14px 16px;
     flex-direction: column;
@@ -1731,7 +1644,6 @@ form.modal-content {
     padding: 16px 14px;
   }
 
-  /* Modal on Smartphone */
   .modal-overlay {
     padding: 12px 10px;
   }
@@ -1769,7 +1681,6 @@ form.modal-content {
     min-height: 44px;
   }
 
-  /* Tabel sentuhan mobile */
   .table-desi th,
   .table-desi td {
     padding: 12px 12px;
@@ -1777,7 +1688,6 @@ form.modal-content {
   }
 }
 
-/* 5. Smartphone Kecil (320px – 375px) */
 @media (max-width: 375px) {
   html {
     font-size: 13px;
@@ -1861,7 +1771,6 @@ form.modal-content {
     font-size: 11.5px;
   }
 
-  /* Login card on 320px screens */
   .login-body {
     padding: 16px 10px;
   }
@@ -1881,16 +1790,10 @@ form.modal-content {
   }
 }
 
-/* ==========================================================================
-   KOMPONEN DESAIN MOCKUP BARU (TERRACOTTA, GLASSMORPHISM & CLEAN LAYOUTS)
-   ========================================================================== */
-
-/* Mobile Bottom Nav Base (Desktop: Hidden) */
 .mobile-bottom-nav {
   display: none;
 }
 
-/* 1. Terracotta Signature Button */
 .btn-terracotta {
   background: var(--terracotta);
   color: #ffffff !important;
@@ -1945,7 +1848,6 @@ form.modal-content {
   transform: translateY(-1px);
 }
 
-/* 2. Top Navbar Search & Actions */
 .navbar-search {
   position: relative;
   display: flex;
@@ -2001,7 +1903,6 @@ form.modal-content {
   transform: translateY(-1px);
 }
 
-/* 3. Dashboard 2-Column Grid Layout */
 .dashboard-layout-grid {
   display: grid;
   grid-template-columns: 1fr 320px;
@@ -2028,7 +1929,6 @@ form.modal-content {
   }
 }
 
-/* 4. Welcome Banner Modern */
 .welcome-banner {
   background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 60%, #e0edfd 100%);
   border: 1px solid rgba(186, 230, 253, 0.8);
@@ -2116,7 +2016,6 @@ form.modal-content {
   margin-top: 2px;
 }
 
-/* 5. KPI Cards Row */
 .kpi-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2182,7 +2081,6 @@ form.modal-content {
   color: #94a3b8;
 }
 
-/* 6. Overdue Response Alert Banner */
 .overdue-alert-card {
   background: #ffffff;
   border: 1px solid #f9cdb8;
@@ -2213,7 +2111,6 @@ form.modal-content {
   padding: 18px 20px;
 }
 
-/* 7. Right Side Widgets (Agenda Timeline & Progress Absensi) */
 .timeline-card {
   background: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.9);
@@ -2342,7 +2239,6 @@ form.modal-content {
 .legend-dot.blue { background: #0284c7; }
 .legend-dot.caramel { background: #b7521e; }
 
-/* 8. Split Screen Login Styles */
 .login-split-container {
   min-height: 100vh;
   display: grid;
@@ -2556,7 +2452,6 @@ form.modal-content {
   text-decoration: underline;
 }
 
-/* 9. Landing Page Styles (Image 2) */
 .landing-body {
   background: #f4f8fc;
   min-height: 100vh;
@@ -2780,10 +2675,6 @@ form.modal-content {
   color: #111827;
 }
 
-/* ==========================================================================
-   ANTI-SLOP MINIMALIST SYSTEM, ZERO OVERFLOW & SCROLL-CRAFT MOTION LAYER
-   ========================================================================== */
-
 @view-transition {
   navigation: auto;
 }
@@ -2816,7 +2707,6 @@ form.modal-content {
   to { opacity: 0; transform: translateX(-14px); }
 }
 
-/* Global Zero-Overflow Containment (Jangan ada UI text yang keluar) */
 html, body {
   overflow-x: clip;
   max-width: 100%;
@@ -2929,7 +2819,6 @@ h1, h2, h3, .page-title-box h1, .login-card-title, .dp-hero-title, .dp-h2, .dp-b
   transform: scale(0.97);
 }
 
-/* 20 Motion Rules: popovers/modals start at 0.95, 20% shorter exits, staggered table rows */
 .modal-overlay .modal-dialog,
 .modal-overlay .modal-content {
   transform: scale(0.95) translateY(8px);
@@ -2996,7 +2885,6 @@ h1, h2, h3, .page-title-box h1, .login-card-title, .dp-hero-title, .dp-h2, .dp-b
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Route Entrance (Opacity-only without persistent fill-mode so body/main NEVER trap position:fixed modals) */
 .dp-page-enter,
 .dp-fade-in {
   animation: dpPageEnterV2 0.24s var(--ease-enter);
@@ -3013,9 +2901,6 @@ body.dp-page-leaving .dp-login-shell {
   animation: dpPageLeave 0.175s var(--ease-move) forwards;
 }
 
-/* ==========================================================================
-   LANDING PAGE & LOGIN: SCROLL-CRAFT + SILKY EDGE FADES + CARDLESS PHOTO
-   ========================================================================== */
 .dp-landing-body {
   --sc-canvas: #F7F7F5;
   --sc-surface: #FFFFFF;
@@ -3035,7 +2920,6 @@ body.dp-page-leaving .dp-login-shell {
   transition: background-color 0.25s linear;
 }
 
-/* Important: keep ancestor wrappers sticky-safe (no overflow: hidden on main) */
 .dp-landing-body main {
   overflow: visible;
 }
@@ -3047,7 +2931,6 @@ body.dp-page-leaving .dp-login-shell {
   padding: 0 28px;
 }
 
-/* Sticky Minimalist Navbar + Transparent-to-Glass Hero Mode */
 .dp-nav-bar {
   position: sticky;
   top: 0;
@@ -3239,7 +3122,6 @@ body.dp-page-leaving .dp-login-shell {
   color: #FFFFFF;
 }
 
-/* Silky Inter-Section Seam Fades (Menghilangkan kesan potongan halaman kasar) */
 .dp-seam-fade-to-alabaster,
 .dp-seam-fade-to-surface,
 .dp-seam-fade-to-mist,
@@ -3272,7 +3154,6 @@ body.dp-page-leaving .dp-login-shell {
   background: linear-gradient(180deg, #F2F7FB 0%, rgba(242, 247, 251, 0.55) 45%, rgba(8, 58, 84, 0) 100%);
 }
 
-/* Act 1: Dimensional Layered Pinned Hero */
 .dp-hero {
   position: relative;
   background: var(--blue-deep);
@@ -3404,7 +3285,6 @@ body.dp-page-leaving .dp-login-shell {
   margin-top: 4px;
 }
 
-/* Act 2: Editorial Manifesto + Wide Parallax Band (Polpharma / Delta Rhythm) */
 .dp-filosofi-section {
   position: relative;
   background: #F7F7F5;
@@ -3459,7 +3339,6 @@ body.dp-page-leaving .dp-login-shell {
   pointer-events: none;
 }
 
-/* Act 3: Pinned Split Photo Fade + Crossfade Cues */
 .dp-pin-section {
   position: relative;
   background: #F7F7F5;
@@ -3593,7 +3472,6 @@ body.dp-page-leaving .dp-login-shell {
   gap: 6px;
 }
 
-/* Act 3: Asymmetric 2-Photo Parallax Diptych (AOS + Differential Scroll) */
 .dp-diptych-section {
   position: relative;
   background: #F7F7F5;
@@ -3631,7 +3509,6 @@ body.dp-page-leaving .dp-login-shell {
   display: block;
 }
 
-/* Act 5: 3-Step Editorial Parallax Flow */
 .dp-alur-section {
   position: relative;
   background: #FFFFFF;
@@ -3665,7 +3542,6 @@ body.dp-page-leaving .dp-login-shell {
   line-height: 1.65;
 }
 
-/* Act 6: Horizontal Pan Rail (Program Bimbingan) */
 .dp-pan-section {
   position: relative;
   background: #FFFFFF;
@@ -3803,7 +3679,6 @@ body.dp-page-leaving .dp-login-shell {
   line-height: 1.6;
 }
 
-/* Act 4: Full-Bleed Edge-to-Edge Photo Gallery with Bottom Fade + Direct Captions */
 .dp-gallery-section {
   padding: 80px 0 0 0;
   background: #F2F7FB;
@@ -3860,7 +3735,6 @@ body.dp-page-leaving .dp-login-shell {
   margin: 0;
 }
 
-/* Act 5: Closing Pinned Full-Bleed Faded Photo Band */
 .dp-closing-section {
   position: relative;
   background: var(--blue-deep);
@@ -3914,7 +3788,6 @@ body.dp-page-leaving .dp-login-shell {
   gap: 12px;
 }
 
-/* Login Full-Bleed Photo Fade + Minimal Auth Split */
 .dp-login-shell {
   min-height: 100vh;
   display: grid;
@@ -3974,7 +3847,6 @@ body.dp-page-leaving .dp-login-shell {
   box-shadow: 0 12px 32px rgba(17, 24, 39, 0.06);
 }
 
-/* Responsive Breakpoints (1024 / 860 / 768 / 520) */
 @media (max-width: 1024px) {
   .dp-hero-depth-wrap { display: none; }
   .dp-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3983,7 +3855,7 @@ body.dp-page-leaving .dp-login-shell {
 }
 
 @media (max-width: 860px) {
-  /* Graceful un-pin stacking on mobile so beats and cards never crowd sticky viewports */
+
   [data-sc-act="pin"],
   [data-sc-act="pan"] {
     height: auto !important;
@@ -4074,9 +3946,6 @@ body.dp-page-leaving .dp-login-shell {
   .sc-stage { position: static !important; height: auto !important; }
 }
 
-/* ==========================================================================
-   V4 DESIGN LAYER: SETO WORKSPACE BENTO + SHAKURO ANALYTICS + FLIGHT-TICKET CARDS + 3D OBJECTS + MOBILE 390PX
-   ========================================================================== */
 ::selection {
   background: rgba(0, 147, 214, 0.16);
   color: #083A54;
@@ -4096,7 +3965,6 @@ body.dp-page-leaving .dp-login-shell {
   font-variant-numeric: tabular-nums;
 }
 
-/* Seto Workspace Bento Hero */
 .dp-ws-hero {
   background: #FFFFFF;
   border: 1px solid #E5E7EB;
@@ -4231,7 +4099,6 @@ body.dp-page-leaving .dp-login-shell {
   transform: scale(1.03);
 }
 
-/* Shakuro Analytics Metrics Grid */
 .dp-metrics-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4301,7 +4168,6 @@ body.dp-page-leaving .dp-login-shell {
   color: #6B7280;
 }
 
-/* Clean Tinted Full-Border Notices (NO border-left accent bar) */
 .dp-notice-card {
   border-radius: 16px;
   padding: 16px 20px;
@@ -4331,7 +4197,6 @@ body.dp-page-leaving .dp-login-shell {
   color: #14532D;
 }
 
-/* Flight-Ticket Inspired Session Cards (Dribbble 26039541) */
 .dp-ticket-list {
   display: flex;
   flex-direction: column;
@@ -4383,7 +4248,6 @@ body.dp-page-leaving .dp-login-shell {
   color: #374151;
 }
 
-/* Mobile Dashboard & Bottom Navigation Refinements */
 @media (max-width: 1024px) {
   .dp-metrics-row.cols-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4425,9 +4289,6 @@ body.dp-page-leaving .dp-login-shell {
   }
 }
 
-/* ==========================================================================
-   V5 SCROLL-CRAFT ACTS (7: METODE PIN, 8: PORTAL TABS, 10: FAQ, DRAWER)
-   ========================================================================== */
 .dp-pan-foot {
   display: flex;
   align-items: center;
@@ -4459,7 +4320,6 @@ body.dp-page-leaving .dp-login-shell {
   transform: scale(0.97);
 }
 
-/* Act 7: Pinned Method Beats */
 .dp-metode-pin {
   background: #F7F7F5;
 }
@@ -4523,7 +4383,6 @@ body.dp-page-leaving .dp-login-shell {
   display: block;
 }
 
-/* Act 8: Portal Tabs */
 .dp-portal-section {
   background: #FFFFFF;
   padding: 96px 0;
@@ -4648,7 +4507,6 @@ body.dp-page-leaving .dp-login-shell {
   display: block;
 }
 
-/* Act 10: Minimalist FAQ Accordion */
 .dp-faq-section {
   background: #F7F7F5;
   padding: 96px 0;
@@ -4713,7 +4571,6 @@ body.dp-page-leaving .dp-login-shell {
 
 .dp-faq-panel p { margin: 0; }
 
-/* Post-Click Program Detail Drawer (Unified Dialog Grammar) */
 .dp-drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -4881,7 +4738,6 @@ body.dp-page-leaving .dp-login-shell {
   border-radius: 12px;
 }
 
-/* Full-card clickable Pencapaian Siswa & Program Bimbingan */
 .dp-sophie-card[role="button"],
 .dp-program-simple-card[role="button"] {
   cursor: pointer;
@@ -4953,9 +4809,6 @@ body.dp-page-leaving .dp-login-shell {
   .dp-metode-beat { position: static; opacity: 1 !important; transform: none !important; }
 }
 
-/* ==========================================================================
-   EDITORIAL HIGH-RES PHOTO FRAMES (CLEAN, NO TEXT OVERLAY)
-   ========================================================================== */
 .dp-editorial-photo-card {
   border-radius: 12px;
   overflow: hidden;
@@ -4972,9 +4825,6 @@ body.dp-page-leaving .dp-login-shell {
   display: block;
 }
 
-/* ==========================================================================
-   V6 GSAP PROGRESS BAR, 8-CYCLE EXPLORER & FLOATING QUICK BAR
-   ========================================================================== */
 #dpScrollProgress {
   position: fixed;
   top: 0;
@@ -5100,7 +4950,6 @@ body.dp-page-leaving .dp-login-shell {
   white-space: nowrap;
 }
 
-/* Icon-Only Floating Back-to-Top Control */
 .dp-float-bar {
   position: fixed;
   right: 24px;
@@ -5138,10 +4987,6 @@ body.dp-page-leaving .dp-login-shell {
   transform: translateY(-2px);
 }
 
-/* ==========================================================================
-   V8 STRICT 70-25-5 SYSTEM, UNIFORM GRID (12PX CARD / 8PX BTN),
-   SLOP-FREE STATUS TEXT, SCROLLABLE AGENDA, 2X4 TEXT-FREE MOSAIC & FOOTER
-   ========================================================================== */
 .dp-container {
   max-width: 1200px;
   padding: 0 24px;
@@ -5176,7 +5021,6 @@ body.dp-page-leaving .dp-login-shell {
   box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04);
 }
 
-/* Global Slop Status Badge Removal (Plain Colored Text Only) */
 .badge,
 .badge-success,
 .badge-warning,
@@ -5204,7 +5048,6 @@ body.dp-page-leaving .dp-login-shell {
 .badge-info, .badge-primary, .dp-an-delta { color: #0072A8 !important; }
 .badge-secondary, .badge-neutral { color: #4B5563 !important; }
 
-/* App Shell Surfaces (70% Neutral #FFFFFF/#F7F7F5, 25% #0093D6/#083A54, 5% Accent) */
 .app-container {
   background: #F7F7F5;
 }
@@ -5390,7 +5233,6 @@ body.dp-page-leaving .dp-login-shell {
   color: #4B5563;
 }
 
-/* Scrollable Right-Rail Agenda Container (>3 items) */
 .dp-agenda-card {
   background: #FFFFFF;
   border: 1px solid #E5E7EB;
@@ -5579,9 +5421,6 @@ body.dp-page-leaving .dp-login-shell {
   display: block;
 }
 
-/* ==========================================================================
-   V8 2x4 ROUNDED-TILE TILTED PHOTO MOSAIC (MATCHES REFERENCE, ZERO TEXT)
-   ========================================================================== */
 .dp-mosaic-section {
   position: relative;
   background: #F7F7F5;
@@ -5638,7 +5477,6 @@ body.dp-page-leaving .dp-login-shell {
   transform: scale(1.03);
 }
 
-/* Editorial Meta Typography */
 .dp-an-meta-text {
   font-size: 12.5px;
   font-weight: 600;
@@ -5671,7 +5509,6 @@ body.dp-page-leaving .dp-login-shell {
   white-space: nowrap;
 }
 
-/* Closing-Gate Login Entry & Navigation Curtain */
 .dp-login-gate {
   position: relative;
   overflow: hidden;
@@ -5721,12 +5558,6 @@ body.dp-page-leaving .dp-login-shell {
   transform: translateX(0);
 }
 
-/* ==========================================================================
-   V11 CRAFT SYSTEM: 4x2 DIAGONAL HERO WITH WHITESPACE, ANIMATED EYE BUTTON,
-   CONCENTRIC RADII, ALL 20 UX/ANIMATION PRINCIPLES & 10 NICHE DESIGN HACKS
-   ========================================================================== */
-
-/* Hack 3: Perceptual OKLCH Palette Tokens (with sRGB fallbacks above) */
 @supports (color: oklch(0.6 0.14 235)) {
   :root {
     --sky-primary: oklch(0.62 0.145 234);
@@ -5753,7 +5584,6 @@ body.dp-page-leaving .dp-login-shell {
   --dur-exit: 170ms;
 }
 
-/* Hack 5: Matched Icon Weight across all UI icons */
 .dp-eye-svg,
 .dp-float-icon-btn svg,
 .nav-icon svg,
@@ -5764,13 +5594,11 @@ body.dp-page-leaving .dp-login-shell {
   stroke-linejoin: round;
 }
 
-/* Hack 9: Dynamic Viewport (100dvh) */
 .dp-login-shell {
   min-height: 100vh;
   min-height: 100dvh;
 }
 
-/* Hack 1 & 10: Brand Logo with Concentric Radius & Multiply Blending on Light Surfaces */
 .dp-brand-logo-photo {
   width: 38px;
   height: 38px;
@@ -5793,7 +5621,6 @@ body.dp-page-leaving .dp-login-shell {
   mix-blend-mode: multiply;
 }
 
-/* Hack 1 & 2: Concentric Soft Corner Radii + Alpha Borders across Headers, Icons, Buttons & Cards */
 .notif-bell-btn,
 .mobile-toggle-btn,
 .dp-mobile-menu-btn,
@@ -5813,7 +5640,6 @@ body.dp-page-leaving .dp-login-shell {
   border-radius: 12px;
 }
 
-/* Principle 1, 9, 13, 14: Squash & Stretch Tactile Press + Bigger Hit Areas */
 .dp-btn,
 .btn,
 .dp-flight-cta,
@@ -5872,17 +5698,12 @@ body.dp-page-leaving .dp-login-shell {
   border: 1px solid var(--alpha-border);
 }
 
-/* Hack 6: Masked Edges on Scrollable Agenda Container */
 .dp-agenda-scroll {
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 86%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 86%, transparent 100%);
   padding-bottom: 24px;
 }
 
-/* ==========================================================================
-   HERO 4x2 DIAGONAL COLLAGE AT TOP + BREATHING WHITESPACE (GAMBAR 1)
-   8 UNIQUE CLIENT PHOTOS (ZERO DUPLICATES), CONCENTRIC RADII, OKLCH WASH
-   ========================================================================== */
 .dp-hero--framed {
   background: #F7F7F5;
   padding: 14px 18px 0 18px;
@@ -5902,7 +5723,6 @@ body.dp-page-leaving .dp-login-shell {
     0 20px 44px rgba(8, 58, 84, 0.14);
 }
 
-/* 4x2 Diagonal Collage sitting in the upper ~74% (NO mask-image compositor drop bug!) */
 .dp-hero-mosaic-bg.dp-hero-mosaic-bg--4x2 {
   position: absolute;
   top: -5%;
@@ -5957,7 +5777,6 @@ body.dp-page-leaving .dp-login-shell {
   pointer-events: none;
 }
 
-/* Hack 4: OKLCH Perceptual Gradient Override (crisp visible photos + seamless solid lower band) */
 @supports (background: linear-gradient(in oklch, #000, #fff)) {
   .dp-hero-mosaic-wash {
     background: linear-gradient(
@@ -6006,7 +5825,6 @@ body.dp-page-leaving .dp-login-shell {
   margin: 80px auto 0 auto;
 }
 
-/* Section Spacing & Typography (Generous Whitespace) */
 .dp-section-simple {
   padding: 92px 0;
   overflow-x: clip;
@@ -6036,9 +5854,6 @@ body.dp-page-leaving .dp-login-shell {
   line-height: 1.65;
 }
 
-/* ==========================================================================
-   PENCAPAIAN SISWA (GAMBAR 2 CARD + CONCENTRIC RADII + ANIMATED EYE ICON)
-   ========================================================================== */
 .dp-achievement-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -6060,7 +5875,6 @@ body.dp-page-leaving .dp-login-shell {
     opacity var(--dur-enter) ease;
 }
 
-/* Principle 3: Staging the Focus (gentle sibling calm when hovering one card) */
 @media (hover: hover) {
   .dp-achievement-grid:has(.dp-sophie-card:hover) .dp-sophie-card:not(:hover) {
     opacity: 0.91;
@@ -6074,7 +5888,6 @@ body.dp-page-leaving .dp-login-shell {
   box-shadow: 0 18px 40px rgba(8, 58, 84, 0.11);
 }
 
-/* Hack 1: Exact Concentric Inner Radius (28px - 8px = 20px) */
 .dp-sophie-inner {
   position: relative;
   border-radius: calc(var(--r-card-outer) - var(--r-card-pad));
@@ -6185,9 +5998,6 @@ body.dp-page-leaving .dp-login-shell {
   gap: 5px;
 }
 
-/* ==========================================================================
-   ANIMATED EYE ICON-ONLY BUTTON (44x44 HIT TARGET, BLINK, GLANCE & SQUASH)
-   ========================================================================== */
 .dp-eye-btn {
   width: 44px;
   height: 44px;
@@ -6287,7 +6097,6 @@ body.dp-page-leaving .dp-login-shell {
   100% { transform: translate(0, 0) scale(1.08); }
 }
 
-/* Login Password Animated Eye Button (Hack 7: Blurred Icon Swap + 44px Hit Area) */
 .dp-eye-toggle-btn {
   position: absolute;
   right: 4px;
@@ -6347,7 +6156,6 @@ body.dp-page-leaving .dp-login-shell {
   filter: blur(0);
 }
 
-/* Modern CSS Scroll-Driven Reveal (Replaces Legacy AOS per Modern Web Guidance) */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes dpScrollCardEnter {
@@ -6368,7 +6176,6 @@ body.dp-page-leaving .dp-login-shell {
   }
 }
 
-/* Simple 4-Column Uniform Program Grid (Concentric Inner CTA Radius) */
 .dp-program-simple-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -6418,7 +6225,6 @@ body.dp-page-leaving .dp-login-shell {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-/* Light Closing Band + Concentric galeri_09 Thumbnail + Transparent Contact Strip */
 .dp-closing-minimal {
   background: #F7F7F5;
   padding: 24px 0 52px 0;
@@ -6532,7 +6338,6 @@ body.dp-page-leaving .dp-login-shell {
   color: #0072A8;
 }
 
-/* Concentric Poster Modal Image (22px modal - 10px pad = 12px) */
 .dp-poster-modal-img {
   width: 100%;
   max-height: 76dvh;
@@ -6605,10 +6410,6 @@ body.dp-page-leaving .dp-login-shell {
   }
 }
 
-/* ==========================================================================
-   V12 PIXEL-CONSISTENT HIERARCHY, BREATHING HERO TOP WHITESPACE, VIEWPORT
-   OVERLAYS, CENTERED ICONS, LOGIN-MATCHED CLOSING GATE & ULTRA-LIGHT PERF
-   ========================================================================== */
 html {
   scroll-behavior: smooth;
 }
@@ -6640,7 +6441,6 @@ body {
   opacity: 0.88;
 }
 
-/* Pixel-Perfect Centering on ALL Icon-Only Buttons (fixes off-center / left-shift) */
 .dp-eye-btn,
 .dp-eye-toggle-btn,
 .dp-float-icon-btn,
@@ -6693,7 +6493,6 @@ body {
   background: #E5E7EB;
 }
 
-/* Viewport-Locked Modals & Drawers (ALWAYS centered in user's active screen) */
 .modal-overlay {
   position: fixed !important;
   inset: 0 !important;
@@ -6747,7 +6546,6 @@ body {
   z-index: 9999 !important;
 }
 
-/* Hero Framed Top Breathing Whitespace + Clean Floating Header */
 .dp-hero--framed {
   background: #F7F7F5;
   padding: 20px 24px 0 24px;
@@ -6825,7 +6623,6 @@ html:has(.dp-login-page) {
   margin: 0 auto;
 }
 
-/* Consistent 8px Spatial Rhythm in Hero: Title->Lead 16px, Lead->CTAs 32px, CTAs->Metrics 64px */
 .dp-hero-shell--centered .dp-hero-title {
   margin: 0 auto 16px auto;
   max-width: 720px;
@@ -6861,7 +6658,6 @@ html:has(.dp-login-page) {
   border-top: none;
 }
 
-/* Remove costly GPU backdrop-filter on scrolling achievement frost cards */
 .dp-sophie-frost {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -6874,7 +6670,6 @@ html:has(.dp-login-page) {
   );
 }
 
-/* Uniform Consistent Pixel Radii across ALL Dashboards (16px cards, 12px controls) */
 .card,
 .stat-card,
 .kpi-card,
@@ -6895,10 +6690,6 @@ html:has(.dp-login-page) {
   border-radius: 12px !important;
 }
 
-/* ==========================================================================
-   LOGIN-MATCHED CLOSING GATE (1:1 EXACT MATCH TO .dp-login-shell & .dp-login-photo)
-   ========================================================================== */
-/* Zero-Flash Cross-Document View Transition Handoff (holds closed gate frame until next page paints) */
 @view-transition {
   navigation: auto;
 }
@@ -6988,7 +6779,6 @@ html:has(.dp-login-page) {
   }
 }
 
-/* Reverse Opening Gate (Login -> Back to Landing Page) */
 .dp-gate-curtain--open {
   display: none;
   pointer-events: none;
@@ -7021,7 +6811,6 @@ html.dp-opening-gate .dp-gate-curtain--open {
   }
 }
 
-/* Smooth Login Content Fade-Out before Opening Gate */
 body.dp-login-leaving .dp-gate-stagger,
 body.dp-login-leaving .dp-login-card {
   opacity: 0 !important;
@@ -7029,7 +6818,6 @@ body.dp-login-leaving .dp-login-card {
   transition: opacity 130ms ease, transform 130ms ease !important;
 }
 
-/* Login Page Seamless Handoff & Sequential Text/Button Entrance */
 .dp-login-page .dp-login-panel {
   background: #FFFFFF;
 }
@@ -7116,12 +6904,6 @@ body.dp-login-leaving .dp-login-card {
   }
 }
 
-/* ==========================================================================
-   V13 FIXES: PURE WHITE HERO METRICS, BUG-FREE LOGIN EYE ICON, SNAPPY 60FPS
-   GATE & ZERO-LAG MODERN EDITORIAL ADMIN DASHBOARD (ZERO BACKDROP-FILTER LAG)
-   ========================================================================== */
-
-/* 1. Fix Black "Siswa Aktif" Hero Metrics -> Crisp Pure White */
 .dp-hero .dp-metric-val,
 .dp-hero-metrics-bar .dp-metric-val {
   color: #FFFFFF !important;
@@ -7132,7 +6914,6 @@ body.dp-login-leaving .dp-login-card {
   color: rgba(255, 255, 255, 0.92) !important;
 }
 
-/* 2. Fix Login Page Password Eye Icon (CSS Grid single-cell stack, zero overlap/shift) */
 .dp-eye-toggle-btn {
   position: absolute !important;
   right: 6px !important;
@@ -7197,7 +6978,6 @@ body.dp-login-leaving .dp-login-card {
   filter: blur(0);
 }
 
-/* 3. Snappy, Zero-Stutter Login Closing Gate (GPU translate3d, 220ms) */
 .dp-gate-door {
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
@@ -7221,7 +7001,6 @@ body.dp-login-leaving .dp-login-card {
   }
 }
 
-/* 4. KILL ALL GPU-KILLING BACKDROP-FILTER BLURS ACROSS DASHBOARD & APP SHELL (60FPS!) */
 .sidebar,
 .top-navbar,
 .card,
@@ -7241,12 +7020,10 @@ body.dp-login-leaving .dp-login-card {
   -webkit-backdrop-filter: none !important;
 }
 
-/* Stop table row entrance animations from stuttering on large admin tables */
 .table-desi tbody tr {
   animation: none !important;
 }
 
-/* 5. Clean Modern Editorial Admin Dashboard & Shell (Solid Fast Surfaces, Crisp Hierarchy) */
 body:not(.dp-landing-body) {
   background: #F7F7F5 !important;
 }
@@ -7447,10 +7224,6 @@ body:not(.dp-landing-body) {
   line-height: 1.5;
 }
 
-/* ==========================================================================
-   V14 PHOTO PROTECTION (NO DRAG/SAVE), ROUNDED POSTER MODAL (28/20),
-   NO HAMBURGER ON LANDING PAGE
-   ========================================================================== */
 img,
 .dp-sophie-inner,
 .dp-poster-modal-frame,
@@ -7514,7 +7287,6 @@ img,
   background: transparent !important;
 }
 
-/* Consistent whitespace & aligned baseline across all 6 Pencapaian Siswa cards */
 .dp-sophie-frost {
   min-height: 174px;
   display: flex;
@@ -7535,7 +7307,6 @@ img,
   flex-shrink: 0;
 }
 
-/* Login Page Top-Right Back Button + Dominant Left Photo Split & Facebook-Style Borderless Right Form */
 .dp-sr-only {
   position: absolute;
   width: 1px;
@@ -7746,12 +7517,6 @@ img,
   }
 }
 
-/* ==========================================================================
-   V15 FIGCRAFT 1:1 DASHBOARD SHELL & GLOBAL COMPONENT UNIFICATION
-   MATCHES `00 - desi private.figcraft` PAGES 02–06 (ADMIN, OWNER, MENTOR, PARENT)
-   ========================================================================== */
-
-/* 1. Kill legacy cyan/lavender top stripes & old glass cards on ALL pages */
 .stat-card::after,
 .kpi-card::after {
   content: none !important;
@@ -7777,12 +7542,10 @@ img,
   box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05) !important;
 }
 
-/* Hide decorative colored stat-icon blobs on legacy sub-pages so KPI strip stays clean like FigCraft */
 .stat-card .stat-icon {
   display: none !important;
 }
 
-/* 2. FigCraft Sidebar (Pure White 248px, Sky Active Pill + 3.5px Blue Indicator, Quiet Keluar Footer) */
 .sidebar {
   width: 248px !important;
   background: #FFFFFF !important;
@@ -7891,7 +7654,6 @@ img,
   color: #B91C1C;
 }
 
-/* 3. FigCraft Minimalist Topbar (76px, Single-Line Title, Search 12px, Bell 36x36, Avatar + Name) */
 .dp-fc-topbar {
   height: 76px !important;
   padding: 0 32px !important;
@@ -7980,7 +7742,6 @@ img,
   white-space: nowrap;
 }
 
-/* 4. FigCraft Primary/Secondary/Caramel Solid Buttons (12px Radius, No Muddy Gradients) */
 .btn-primary {
   background: #0093D6 !important;
   border: 1px solid #0093D6 !important;
@@ -8029,7 +7790,6 @@ img,
   box-shadow: none !important;
 }
 
-/* 5. FigCraft Clean Tables & Scrollable Agenda Viewport across ALL Pages */
 .card-header {
   background: #FFFFFF !important;
   border-bottom: 1px solid #E5E7EB !important;
@@ -8110,11 +7870,8 @@ img,
   }
 }
 
-/* ==========================================================================
-   V31 MOBILE PERFORMANCE, THUMB-ZONE SHEETS & ZERO-HOVER / ZERO-GATE MODE
-   ========================================================================== */
 @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-  /* 1. Zero Gate Animations on Mobile (instant, reliable navigation) */
+
   .dp-gate-curtain,
   .dp-gate-curtain--open,
   html.dp-opening-gate .dp-gate-curtain--open,
@@ -8138,13 +7895,11 @@ img,
     transition: none !important;
   }
 
-  /* 2. Remove Top-Right X Close Buttons on Mobile (Thumb-Zone Comfort) */
   .modal-close-btn,
   .dp-drawer-close {
     display: none !important;
   }
 
-  /* 3. Thumb-Friendly Bottom Sheet for Program Detail Drawer */
   .dp-drawer-panel {
     top: auto !important;
     left: 10px !important;
@@ -8185,7 +7940,6 @@ img,
     padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)) 20px;
   }
 
-  /* 4. Adjusted Mobile Cards & Modals without X (Swipe Down or Tap Outside) */
   .modal-overlay {
     align-items: flex-end !important;
     padding: 16px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px !important;
@@ -8225,7 +7979,6 @@ img,
     padding: 10px 18px 10px 18px !important;
   }
 
-  /* 5. Eliminate Sticky Hover Effects & Idle Decorative Loops on Mobile */
   .dp-sophie-card:hover,
   .dp-program-simple-card:hover,
   .card:hover,
@@ -8270,7 +8023,6 @@ img,
     animation: none !important;
   }
 
-  /* Clean instant tap feedback only */
   .dp-btn:active,
   .btn:active,
   .dp-flight-cta:active,
@@ -8282,9 +8034,6 @@ img,
   }
 }
 
-/* ==========================================================================
-   V32 MOBILE SCROLL-LOCK, CLEAN MOBILE FOOTER & THUMB-ZONE MENU BOTTOM SHEET
-   ========================================================================== */
 html.dp-scroll-lock,
 html.dp-scroll-lock body {
   overflow: hidden !important;
@@ -8306,7 +8055,6 @@ html.dp-scroll-lock body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Mobile Menu Bottom Sheet (replaces clunky left sidebar on mobile) */
 .dp-mobile-menu-backdrop {
   position: fixed;
   inset: 0;
@@ -8460,14 +8208,13 @@ html.dp-scroll-lock body {
 }
 
 @media (max-width: 1023px) {
-  /* Hide desktop left sidebar completely on mobile (Bottom Sheet Menu handles navigation) */
+
   .sidebar,
   .sidebar-backdrop {
     display: none !important;
   }
 }
 
-/* Clean, Structured Mobile Footer */
 @media (max-width: 768px) {
   .dp-closing-minimal {
     padding: 20px 0 36px 0;
@@ -8512,15 +8259,6 @@ html.dp-scroll-lock body {
   }
 }
 
-
-
-
-
-
-
-
-
-/* Collapsible Sidebar Nav Groups & Dashboard Accordions */
 .nav-group {
   margin-top: 6px;
 }
@@ -8620,8 +8358,6 @@ html.dp-scroll-lock body {
   background: #f8fafc;
 }
 
-
-/* Compact Top-Nav Search Widget & Command-K Quick Actions Modal */
 .dp-cmd-trigger {
   display: inline-flex;
   align-items: center;
@@ -8761,8 +8497,6 @@ html.dp-scroll-lock body {
   }
 }
 
-
-/* Unified Floating Pill Nav on Dashboard Topbar */
 .dp-dash-pill-nav {
   display: inline-flex;
   align-items: center;
@@ -8801,8 +8535,6 @@ html.dp-scroll-lock body {
   }
 }
 
-
-/* Claude-Web-style Bottom-Left Sidebar Account Bar */
 .dp-sidebar-account {
   display: flex;
   align-items: center;
@@ -8862,8 +8594,6 @@ html.dp-scroll-lock body {
   color: #dc2626;
 }
 
-
-/* Floating Pill Topbar on Dashboard Matching Landing Page */
 .top-navbar.dp-fc-topbar {
   position: sticky;
   top: 12px;
@@ -8924,8 +8654,6 @@ html.dp-scroll-lock body {
   }
 }
 
-
-/* Full-Width Floating Pill Header Across Dashboard (Identical to Landing Page) */
 .dp-shell-floating-nav {
   position: fixed;
   top: 12px;
@@ -8974,7 +8702,6 @@ html.dp-scroll-lock body {
   line-height: 1.2;
 }
 
-/* Primary CTA Win Hover Text + Looping Icon Animation */
 .dp-cta-win {
   display: inline-flex;
   align-items: center;
@@ -9050,8 +8777,6 @@ html.dp-scroll-lock body {
   }
 }
 
-
-/* Dead-Center Floating Pill Links & Subtle Top Scroll Blur */
 .dp-shell-floating-nav,
 .dp-nav-bar.dp-nav-hero .dp-nav-inner {
   display: grid;
@@ -9105,8 +8830,6 @@ html.dp-scroll-lock body {
   }
 }
 
-
-/* Top-Right Account + Landing-Matched Keluar & Bottom-Left Sidebar Search */
 .dp-top-account {
   display: inline-flex;
   align-items: center;
@@ -9140,8 +8863,6 @@ html.dp-scroll-lock body {
   }
 }
 
-
-/* 8px Grid Consistency, Top Attendance Ratio Hero & Full-Height Agenda Card */
 .dp-page-head {
   margin-bottom: 16px;
 }
@@ -9287,8 +9008,6 @@ html.dp-scroll-lock body {
   padding: 12px 16px;
 }
 
-
-/* Taste-Skill Editorial Polish for Admin Dashboard & Left-to-Right Ease-In-Out Transition */
 .dp-shell-with-floating-nav .content-body {
   padding: 0 24px 24px 16px !important;
 }
@@ -9358,7 +9077,6 @@ html.dp-scroll-lock body {
   border-color: rgba(0, 147, 214, 0.25) !important;
 }
 
-/* Landing -> Role Dashboard Left-to-Right Ease-In-Out Slide */
 html.dp-slide-out-ltr body {
   transform: translateX(48px);
   opacity: 0;
@@ -9399,8 +9117,6 @@ html.dp-slide-in-ltr .dp-shell-floating-nav {
   }
 }
 
-
-/* Pixel-Locked Persistent Floating Pill Across Landing & Dashboard */
 .dp-nav-bar.dp-nav-hero,
 .dp-nav-bar.dp-nav-hero.is-scrolled,
 .dp-shell-floating-nav {
@@ -9422,7 +9138,6 @@ html.dp-slide-in-ltr .dp-shell-floating-nav {
   gap: 28px !important;
 }
 
-/* Keep Floating Pill Stationary During Left-to-Right Slide Transition */
 html.dp-slide-out-ltr body {
   transform: none !important;
   opacity: 1 !important;
@@ -9460,8 +9175,6 @@ html.dp-slide-in-ltr .dp-shell-with-floating-nav {
   }
 }
 
-
-/* Reverse Right-to-Left Ease-In-Out Slide (Dashboard -> Landing Tabs) */
 html.dp-slide-out-rtl .dp-shell-with-floating-nav {
   transform: translateX(-48px);
   opacity: 0;
@@ -9496,8 +9209,6 @@ html.dp-slide-in-rtl footer {
   }
 }
 
-
-/* Instant Hash Jump (No Top-Down Scroll From Dashboard) & Zero-Scroll Compact Dashboard */
 html.dp-instant-hash,
 html.dp-instant-hash body {
   scroll-behavior: auto !important;
@@ -9568,8 +9279,6 @@ html.dp-instant-hash body {
   }
 }
 
-
-/* Title Case Display for Person Names */
 .dp-flight-title,
 .dp-flight-sub,
 .dp-sublist-top strong,
@@ -9577,8 +9286,6 @@ html.dp-instant-hash body {
   text-transform: capitalize;
 }
 
-
-/* Fix Top Clearance for Page Heading, Remove Extra Margin Gaps & Solid Ratio Bar */
 .dp-shell-with-floating-nav {
   padding-top: 108px !important;
 }
@@ -9618,8 +9325,6 @@ html.dp-instant-hash body {
   background-image: none !important;
 }
 
-
-/* Cross-Document View Transitions: Keep Floating Pill Pinned Without Blinking */
 @view-transition {
   navigation: auto;
 }
@@ -9640,8 +9345,6 @@ html.dp-instant-hash body {
   mix-blend-mode: normal;
 }
 
-
-/* Strong Unreadable Top Blur Shield Behind & Above Floating Pill */
 .dp-shell-with-floating-nav::before {
   height: 96px !important;
   z-index: 75 !important;
@@ -9678,8 +9381,6 @@ html.dp-instant-hash body {
   -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
 
-
-/* Fix View Transition Pill Visibility Across Scrolled Sections (Prestasi -> Admin) */
 ::view-transition-group(dp-floating-pill) {
   animation: none !important;
   z-index: 9999 !important;
@@ -9701,8 +9402,6 @@ html.dp-instant-hash body {
   animation-timing-function: ease-in-out;
 }
 
-
-/* Fill Full Viewport Height Flush With Sidebar (Eliminate Bottom Whitespace) */
 @media (min-width: 1025px) {
   .dp-shell-with-floating-nav .content-body {
     padding-bottom: 16px !important;
@@ -9730,13 +9429,6 @@ html.dp-instant-hash body {
     max-height: none;
   }
 }
-
-
-/* ==========================================================================
-   V57 OPERATE-MODE DESIGN SYSTEM (Linear / Vercel Geist Precision)
-   - Collapsible Icon-Only Left Sidebar Rail
-   - Restrained Surfaces, Sticky Data Tables, Unified Admin Operational Pages
-   ========================================================================== */
 
 .dp-sidebar-rail-bar {
   display: flex;
@@ -9828,7 +9520,6 @@ html.dp-instant-hash body {
   }
 }
 
-/* Unified Operate-Mode Cards, Filter Bars, Stats & Sticky Tables Across All Admin Pages */
 .dp-shell-with-floating-nav .card {
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
@@ -9977,8 +9668,6 @@ html.dp-instant-hash body {
   padding: 3px 8px;
 }
 
-
-/* Bottom-Left Sidebar Settings Menu */
 .dp-sidebar-settings {
   width: 100%;
 }
@@ -10038,8 +9727,6 @@ html.dp-instant-hash body {
   }
 }
 
-
-/* V59 Hallmark + No-Slop Button Consistency & Calm Table Hierarchy */
 .dp-shell-with-floating-nav .nav-section-title {
   text-transform: none !important;
   letter-spacing: 0 !important;
@@ -10118,8 +9805,6 @@ html.dp-instant-hash body {
   outline-offset: 2px;
 }
 
-
-/* V60 Consistent Numeric Alignment, Calm Action Buttons & Balanced Table Whitespace */
 .dp-shell-with-floating-nav .dp-num {
   text-align: right !important;
   white-space: nowrap !important;
@@ -10149,8 +9834,6 @@ html.dp-instant-hash body {
   line-height: 1.45;
 }
 
-
-/* V61 Restrained Hallmark + No-Slop Modal Dialogs (No Pill Inputs, No Nested Cards) */
 .modal-dialog,
 .modal-content {
   border-radius: 14px !important;
@@ -10236,8 +9919,6 @@ html.dp-instant-hash body {
   padding-top: 10px;
 }
 
-
-/* V62 Fix Sidebar Blue Scrollbar Pill, Claude-Style Settings Drop-Up & Hide Brand Text on Collapse */
 .dp-shell-with-floating-nav .sidebar {
   overflow: visible !important;
 }
@@ -10308,8 +9989,6 @@ html.dp-instant-hash body {
   }
 }
 
-
-/* V63 Smooth Brand Slide-Into-Icon, Collapsed Section Labels & Icon-Only Settings Drop-Up */
 .dp-shell-floating-nav .dp-brand-name {
   display: inline-block;
   max-width: 160px;
@@ -10360,8 +10039,6 @@ html.dp-instant-hash body {
   }
 }
 
-
-/* V64 Single-Line Restraint (Prevent 2-Line Wrapping in Nav, Headers, Badges, Buttons & Table Cells) */
 .dp-shell-floating-nav .dp-dash-pill-link,
 .dp-shell-with-floating-nav .sidebar .nav-link,
 .dp-shell-with-floating-nav .nav-group-summary,
@@ -10387,8 +10064,6 @@ html.dp-instant-hash body {
   overflow: visible;
 }
 
-
-/* V65 Compact Single-Select Row Action Dropdown */
 .dp-row-action-select {
   height: 30px;
   min-width: 96px;
@@ -10408,8 +10083,6 @@ html.dp-instant-hash body {
   border-color: #94a3b8;
 }
 
-
-/* V66 Selectable Table Rows & 3-Text Contextual Action Bar (No Aksi Column) */
 .dp-selectable-row {
   cursor: pointer;
 }
@@ -10462,8 +10135,6 @@ html.dp-instant-hash body {
   color: #b91c1c;
 }
 
-
-/* V67 Selection Action Icons & Centered Bottom "+ Jadwal" Row */
 .dp-sel-action {
   display: inline-flex;
   align-items: center;
@@ -10498,8 +10169,6 @@ html.dp-instant-hash body {
   color: #075B8E;
 }
 
-
-/* V68 Fix Collapsed Data Master Visibility, Edit-Mode Row Select Box & Tagihan 3-KPI Hierarchy */
 @media (min-width: 1025px) {
   html.dp-sidebar-collapsed .nav-group-summary {
     display: flex !important;
@@ -10592,8 +10261,6 @@ html.dp-instant-hash body {
   }
 }
 
-
-/* V69 Anchor Scroll Offset Below Floating Pill (24px top + 68px pill + 24px breathing room) */
 #pencapaian,
 #program,
 #kontak {
@@ -10608,8 +10275,6 @@ html.dp-instant-hash body {
   }
 }
 
-
-/* V70 Zero-Shift Sidebar Collapse: Hide Section Labels Visually While Preserving Exact Vertical Height */
 @media (min-width: 1025px) {
   .dp-shell-with-floating-nav .sidebar-nav {
     padding: 14px 12px !important;
@@ -10664,8 +10329,6 @@ html.dp-instant-hash body {
   }
 }
 
-
-/* V71 Quiet Neutral Logout Button on Dashboard Topbar */
 .dp-dash-logout-btn {
   display: inline-flex;
   align-items: center;
@@ -10689,8 +10352,6 @@ html.dp-instant-hash body {
   color: #dc2626;
 }
 
-
-/* V72 Minimal Inline Table Search & Filter Bar (No Nested Box, Crisp 34px Controls) */
 .dp-shell-with-floating-nav .filter-bar {
   background: transparent !important;
   border: none !important;
@@ -10733,8 +10394,6 @@ html.dp-instant-hash body {
   border-radius: 8px !important;
 }
 
-
-/* V73 Identical Size & Corner Radius Across Landing Masuk/Keluar, Login Kembali & Dashboard Keluar */
 .dp-nav-login-btn,
 .dp-login-home-btn,
 .dp-dash-logout-btn {
@@ -10752,8 +10411,6 @@ html.dp-instant-hash body {
   box-sizing: border-box !important;
 }
 
-
-/* V74 Collapsed Sidebar Visual Indicators for Open Data Master (Folder Root) & Pengaturan */
 @media (min-width: 1025px) {
   html.dp-sidebar-collapsed .nav-group[open] > .nav-group-summary,
   html.dp-sidebar-collapsed .nav-group:has(.nav-link.active) > .nav-group-summary {
@@ -10784,8 +10441,6 @@ html.dp-instant-hash body {
   }
 }
 
-
-/* V75 Tight 12px Vertical Rhythm Across All Admin Pages (Eliminate Excess Whitespace) */
 .dp-shell-with-floating-nav .card {
   margin-bottom: 12px !important;
 }
@@ -10798,8 +10453,6 @@ html.dp-instant-hash body {
   margin-bottom: 12px !important;
 }
 
-
-/* V76 Landing Logout 4->3 Pill Re-Center Animation (4th Fades Up, 3 Glide Smoothly) */
 .dp-nav-role-link {
   display: inline-block;
   max-width: 110px;
@@ -10817,8 +10470,6 @@ html.dp-instant-hash body {
   pointer-events: none;
 }
 
-
-/* V77 Align Brand Icon & Masuk/Kembali/Keluar Exactly Across Landing, Login, and Dashboard */
 @media (min-width: 1025px) {
   .dp-nav-bar.dp-nav-hero,
   .dp-nav-bar.dp-nav-hero.is-scrolled,
@@ -10836,7 +10487,6 @@ html.dp-instant-hash body {
   }
 }
 
-/* V77 + Pencapaian Add Card on Landing (Admin / Owner) */
 .dp-achievement-add-card {
   appearance: none;
   -webkit-appearance: none;
@@ -10899,8 +10549,6 @@ html.dp-instant-hash body {
   background: #DC2626;
 }
 
-
-/* V79 Below-the-Fold Only content-visibility & Zero-Lag Dashboard Entry */
 .dp-shell-with-floating-nav .dp-accordion-row,
 .dp-shell-with-floating-nav .dp-dash-accordion {
   content-visibility: auto;

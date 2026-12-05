@@ -45,7 +45,6 @@ _STATUS_BADGES = {
     "menunggu": ("Menunggu Koordinasi", "badge-warning"),
 }
 
-
 def create_app(config_class=None):
     if config_class is None:
         env = os.getenv("FLASK_ENV", "production" if os.getenv("ENV") == "production" else "development")
@@ -215,7 +214,6 @@ def create_app(config_class=None):
         return render_template("errors/500.html"), 500
 
     return app
-
 
 app = create_app()
 

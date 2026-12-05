@@ -19,7 +19,7 @@
     </div>
   </div>
   <div class="card-body">
-    <!-- FILTER & PENCARIAN -->
+
     <form method="GET" action="{{ url_for('admin.students') }}" class="filter-bar">
       <input
         type="text"
@@ -47,7 +47,6 @@
       {% endif %}
     </form>
 
-    <!-- TABEL DATA SISWA -->
     <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar Siswa">
       <table class="table-desi">
         <thead>
@@ -118,9 +117,6 @@
   </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- MODAL TAMBAH SISWA BARU -->
-<!-- ======================================================= -->
 <div class="modal-overlay" id="addStudentModal">
   <div class="modal-dialog" style="max-width: 640px;">
     <div class="modal-header">
@@ -131,8 +127,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="confirm_duplicate" id="confirmDuplicateInput" value="0">
       <div class="modal-body">
-        
-        <!-- KOTAK PERINGATAN KUNING DETEKSI DUPLIKASI SISWA (MENCOLOK) -->
+
         <div id="duplicateStudentAlert" style="display: none; background: #fff8e1; border: 2.5px solid #ffb300; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(255, 179, 0, 0.25);">
           <div style="display: flex; gap: 12px; align-items: flex-start;">
             <div style="flex: 1;">
@@ -143,9 +138,9 @@
               <p style="font-size: 12.5px; color: #5d4037; margin: 0 0 10px 0; line-height: 1.45;">
                 Sistem mendeteksi siswa terdaftar yang cocok dengan nama atau data wali. Anda <strong>tidak perlu membuat identitas siswa baru</strong> hanya untuk menambah program les kedua.
               </p>
-              
+
               <div id="duplicateStudentList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;"></div>
-              
+
               <div style="background: #ffffff; border: 1px dashed #ffa000; border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: #6d4c41;">
                 <div style="font-weight: 700; margin-bottom: 6px; color: #b78103;">Pilihan Tindakan Admin:</div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
@@ -168,7 +163,7 @@
               {{ icon('plus') }} Wali Baru
             </button>
           </div>
-          <!-- PILIH WALI YANG SUDAH ADA -->
+
           <div id="existingParentDiv">
             <select class="form-select" id="stParentSelect" name="parent_id">
               <option value="">Pilih orang tua / wali</option>
@@ -178,7 +173,7 @@
             </select>
             <small style="font-size: 11px; color: var(--text-muted);">Satu wali murid dapat terhubung dengan beberapa siswa (kakak-beradik).</small>
           </div>
-          <!-- ATAU INPUT WALI BARU LANGSUNG -->
+
           <div id="newParentDiv" style="display: none; background: rgba(238, 246, 255, 0.7); border: 1px dashed var(--blue-brand); border-radius: var(--radius-md); padding: 12px; margin-top: 6px;">
             <div class="grid-form-2" style="gap: 10px;">
               <div>
@@ -254,9 +249,6 @@
   </div>
 </div>
 
-<!-- ======================================================= -->
-<!-- MODAL HAPUS / ARSIP SISWA -->
-<!-- ======================================================= -->
 <div class="modal-overlay" id="deleteStudentModal">
   <div class="modal-dialog" style="max-width: 500px;">
     <div class="modal-header">
@@ -299,7 +291,7 @@
 </div>
 
 <script>
-  let isNewParent = false;
+let isNewParent = false;
   function toggleNewParentInput() {
     isNewParent = !isNewParent;
     const existingDiv = document.getElementById("existingParentDiv");
@@ -331,9 +323,6 @@
     openModal("deleteStudentModal");
   }
 
-  // ========================================================
-  // SISTEM DETEKSI DUPLIKASI SISWA & PENCEGAHAN PROFIL GANDA
-  // ========================================================
   let dupTimeout = null;
   let activeMatches = [];
   const nameInput = document.getElementById("stNameInput");
@@ -456,7 +445,7 @@
     const st = (serviceType || 'Private Tutoring').trim();
     const lvl = (level || 'SD').toUpperCase();
     const pName = (programName || '').toUpperCase();
-    
+
     if (pName.includes('SNBT') || pName.includes('UTBK') || pName.includes('CPNS') || pName.includes('KEDINASAN')) {
       return 200000;
     }

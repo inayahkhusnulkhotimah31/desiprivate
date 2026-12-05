@@ -82,7 +82,6 @@
   </div>
 </div>
 
-<!-- MODAL DETAIL FEE TENTOR PER MURID & PROGRAM -->
 <div class="modal-overlay" id="mentorFeeModal">
   <div class="modal-content" style="max-width: 900px; width: 95%;">
     <div class="modal-header">
@@ -96,19 +95,17 @@
       </div>
       <button class="modal-close-btn" onclick="closeModal('mentorFeeModal')">&times;</button>
     </div>
-    
+
     <div class="modal-body" style="padding: 20px;">
-      <!-- PETUNJUK PENETAPAN FEE PER MURID & PROGRAM -->
+
       <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div style="font-size: 12.5px; color: var(--navy-dark); line-height: 1.5;">
           <strong>Penetapan Fee Per Program:</strong> Tarif fee diatur spesifik untuk setiap kombinasi murid dan program les. Jika 1 murid mengambil 2 program berbeda (misalnya Matematika &amp; Bahasa Inggris), tarif fee masing-masing program dapat ditentukan secara terpisah oleh Pemilik.
         </div>
       </div>
 
-      <!-- NOTIFIKASI AJAX -->
       <div id="modalAlertBox" style="display: none; padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 14px; font-size: 13px; font-weight: 600;"></div>
 
-      <!-- TABEL DAFTAR MURID & PROGRAM -->
       <div style="margin-bottom: 24px;">
         <h4 style="font-size: 14px; font-weight: 700; color: var(--navy-dark); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
           <span>Daftar Murid &amp; Program Bimbingan</span>
@@ -138,7 +135,6 @@
         </div>
       </div>
 
-      <!-- KARTU TAMBAH / TETAPKAN MURID & PROGRAM BARU -->
       <div style="background: var(--blue-soft); border: 1px dashed var(--blue-brand); border-radius: var(--radius-md); padding: 16px;">
         <h4 style="font-size: 13px; font-weight: 700; color: var(--navy-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
           <span>{{ icon('plus') }}</span> Tetapkan Fee Murid &amp; Program Baru untuk Mentor Ini
@@ -166,7 +162,7 @@
         </form>
       </div>
     </div>
-    
+
     <div class="modal-footer" style="padding: 12px 20px; background: var(--gray-50); display: flex; justify-content: space-between; align-items: center;">
       <span style="font-size: 11.5px; color: var(--text-muted);">
         Perubahan fee langsung disinkronkan ke kalkulasi pencairan honor mentor yang belum ditransfer.
@@ -226,7 +222,6 @@ async function loadMentorFeeData(mentorId) {
     if (!res.ok) throw new Error("Gagal memuat data dari server");
     const data = await res.json();
 
-    // Populate dropdowns in Add Form
     const stSelect = document.getElementById("newFeeStudentSelect");
     stSelect.innerHTML = `<option value="">-- Pilih Siswa --</option>`;
     (data.all_students || []).forEach(s => {
@@ -247,7 +242,6 @@ async function loadMentorFeeData(mentorId) {
 
     document.getElementById("newFeeRateInput").value = (data.mentor && data.mentor.fee_per_session) ? Math.round(data.mentor.fee_per_session) : 35000;
 
-    // Render Table Rows
     const items = data.items || [];
     document.getElementById("modalTableCount").textContent = `${items.length} Program`;
 

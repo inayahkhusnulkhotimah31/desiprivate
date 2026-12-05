@@ -48,15 +48,15 @@
     }
   </script>
   <style>
-    @media (min-width: 1025px) {
+@media (min-width: 1025px) {
       html.dp-opening-gate,
       html.dp-opening-gate body {
         background: linear-gradient(90deg, #075B8E 0, #075B8E calc(100% - clamp(540px, 40%, 580px)), #FFFFFF calc(100% - clamp(540px, 40%, 580px)), #FFFFFF 100%) !important;
       }
     }
-  </style>
+</style>
   <script>
-    (function () {
+(function () {
       try {
         var isMobile = window.matchMedia && (window.matchMedia("(max-width: 1024px)").matches || window.matchMedia("(hover: none) and (pointer: coarse)").matches);
         if (isMobile) {
@@ -102,7 +102,7 @@
         }
       } catch (_) {}
     })();
-  </script>
+</script>
   {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -337,12 +337,11 @@
       {% endif %}
     </aside>
 
-    <!-- BACKDROP DRAWER UNTUK TABLET & SMARTPHONE -->
     <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
     <div class="main-wrapper">
       <main class="content-body">
-        <!-- FLASH MESSAGES -->
+
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             {% for category, message in messages %}
@@ -359,7 +358,6 @@
     </div>
   </div>
 
-  <!-- MOBILE THUMB-ZONE MENU BOTTOM SHEET (PENGGANTI SIDEBAR DI MOBILE) -->
   {% if current_user %}
     <div class="dp-mobile-menu-backdrop" id="dpMobileMenuBackdrop" aria-hidden="true"></div>
     <div class="dp-mobile-menu-sheet" id="dpMobileMenuSheet" role="dialog" aria-modal="true" aria-label="Menu Navigasi" aria-hidden="true">
@@ -369,7 +367,6 @@
       <div class="dp-mobile-menu-sheet-body" id="dpMobileMenuBody"></div>
     </div>
 
-    <!-- FIXED BOTTOM NAVIGATION BAR KHUSUS SMARTPHONE -->
     <nav class="mobile-bottom-nav">
       {% if current_user.role == 'admin' %}
         <a href="{{ url_for('admin.dashboard') }}" class="mobile-bottom-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
@@ -460,7 +457,7 @@
       </div>
     </div>
     <script>
-      (function () {
+(function () {
         const modal = document.getElementById("dpCmdModal");
         const input = document.getElementById("dpCmdInput");
         const list = document.getElementById("dpCmdList");
@@ -577,7 +574,7 @@
           });
         });
       })();
-    </script>
+</script>
   {% endif %}
 
   <script src="{{ url_for('static', filename='js/main.js') }}?v=36" defer></script>

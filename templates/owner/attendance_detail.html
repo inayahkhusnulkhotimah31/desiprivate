@@ -5,7 +5,7 @@
 
 {% block content %}
 <style>
-  .doc-thumb {
+.doc-thumb {
     width: 60px;
     height: 60px;
     border-radius: 8px;
@@ -19,7 +19,7 @@
     box-shadow: 0 4px 10px rgba(0,0,0,0.15);
     border-color: var(--blue-brand);
   }
-  /* Lightbox Modal */
+
   .lightbox-backdrop {
     display: none;
     position: fixed;
@@ -48,7 +48,6 @@
   }
 </style>
 
-<!-- PROFIL SISWA & TOMBOL KEMBALI -->
 <div class="card" style="margin-bottom: 20px; border-left: 4px solid var(--blue-brand);">
   <div class="card-body" style="padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
     <div>
@@ -73,14 +72,12 @@
   </div>
 </div>
 
-<!-- RIWAYAT ABSENSI DENGAN FITUR FILTER PROGRAM -->
 <div class="card">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
     <div class="card-title">
       <span>{{ icon('clipboard') }}</span> Riwayat Absensi &amp; Dokumentasi Sesi
     </div>
 
-    <!-- FITUR FILTER PROGRAM -->
     <form method="GET" action="{{ url_for('owner.student_attendance_detail', student_id=student.id) }}" style="display: flex; align-items: center; gap: 10px; margin: 0;">
       <label for="programFilter" style="font-size: 12.5px; font-weight: 600; color: var(--navy-dark); white-space: nowrap;">
         Filter Program:
@@ -204,7 +201,6 @@
   </div>
 </div>
 
-<!-- LIGHTBOX MODAL BUKTI DOKUMENTASI FOTO -->
 <div id="photoLightboxModal" class="lightbox-backdrop" onclick="if(event.target === this) closePhotoLightbox()">
   <div class="lightbox-content">
     <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border-subtle, #e2e8f0); background: #f8fafc;">
@@ -228,7 +224,7 @@
 </div>
 
 <script>
-  function openPhotoLightbox(photoUrl, studentName, programName, sessionDate, meetingStr) {
+function openPhotoLightbox(photoUrl, studentName, programName, sessionDate, meetingStr) {
     const modal = document.getElementById("photoLightboxModal");
     const img = document.getElementById("lightboxImage");
     const title = document.getElementById("lightboxTitle");

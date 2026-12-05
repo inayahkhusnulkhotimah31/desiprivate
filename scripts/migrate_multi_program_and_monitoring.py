@@ -1,8 +1,3 @@
-"""
-DESI PRIVAT - Additive Migration Script
-Multi-Program Siswa, Riwayat Periode Independen & Developer Monitoring Audit Fields
-Dijalankan secara aman, idempoten, dan zero-data-loss.
-"""
 import sqlite3
 import sys
 from pathlib import Path
@@ -12,7 +7,6 @@ def migrate_database(db_path):
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
 
-    # 1. Tabel student_programs: Tambahkan kolom riwayat periode awal per program
     sp_cols = [c[1] for c in cur.execute("PRAGMA table_info(student_programs)").fetchall()]
     print(f"    Kolom student_programs saat ini: {sp_cols}")
 
@@ -35,7 +29,6 @@ def migrate_database(db_path):
         cur.execute("ALTER TABLE student_programs ADD COLUMN initial_offset_set_by INTEGER")
         print("    [+] Added student_programs.initial_offset_set_by")
 
-    # Migrasi data offset lama dari tabel students ke student_programs
     cur.execute("""
         SELECT s.id, s.full_name, s.initial_meeting_offset, s.initial_offset_notes,
                s.initial_offset_set_at, s.initial_offset_set_by
@@ -44,7 +37,7 @@ def migrate_database(db_path):
     """)
     students_with_offset = cur.fetchall()
     for s_id, s_name, off, notes, s_at, s_by in students_with_offset:
-        # Cek apakah student_program aktif untuk siswa ini sudah memiliki initial_offset_total
+
         cur.execute("""
             SELECT id, initial_offset_total
             FROM student_programs
@@ -68,20 +61,17 @@ def migrate_database(db_path):
             """, (p, m, off, notes or "Migrasi otomatis dari baseline siswa", s_at, s_by, sp_row[0]))
             print(f"    [Migrasi Offset] Siswa {s_name} (ID {s_id}) -> Program SP ID {sp_row[0]}: Total {off} (Periode {p}, Pertemuan {m})")
 
-    # 2. Tabel attendance: Tambahkan kolom program_id untuk kemudahan relasi per program
     att_cols = [c[1] for c in cur.execute("PRAGMA table_info(attendance)").fetchall()]
     if "program_id" not in att_cols:
         cur.execute("ALTER TABLE attendance ADD COLUMN program_id INTEGER REFERENCES programs(id)")
         print("    [+] Added attendance.program_id")
 
-    # Backfill program_id dari schedules jika ada yang masih NULL
     cur.execute("""
         UPDATE attendance
         SET program_id = (SELECT program_id FROM schedules WHERE schedules.id = attendance.schedule_id)
         WHERE program_id IS NULL AND EXISTS (SELECT 1 FROM schedules WHERE schedules.id = attendance.schedule_id)
     """)
 
-    # 3. Tabel audit_logs: Tambahkan kolom detail diff dan modul
     audit_cols = [c[1] for c in cur.execute("PRAGMA table_info(audit_logs)").fetchall()]
     if "module_name" not in audit_cols:
         cur.execute("ALTER TABLE audit_logs ADD COLUMN module_name TEXT")
@@ -99,7 +89,6 @@ def migrate_database(db_path):
         cur.execute("ALTER TABLE audit_logs ADD COLUMN status_code INTEGER DEFAULT 200")
         print("    [+] Added audit_logs.status_code")
 
-    # Backfill module_name pada audit_logs yang sudah ada
     cur.execute("""
         UPDATE audit_logs
         SET module_name = CASE
@@ -117,7 +106,6 @@ def migrate_database(db_path):
 
     conn.commit()
 
-    # Verifikasi integritas database
     integrity = cur.execute("PRAGMA integrity_check").fetchone()[0]
     print(f"[*] Status integritas database: {integrity}")
     conn.close()

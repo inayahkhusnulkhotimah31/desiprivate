@@ -1,9 +1,3 @@
-"""
-DESI PRIVAT - WhatsApp Integration Service
-Integrasi resmi menggunakan WhatsApp Business Platform (Meta Cloud API).
-Mendukung Mode Pengujian (Simulasi Aman), pembuatan tautan wa.me,
-serta pencatatan riwayat log ke tabel notification_delivery_logs.
-"""
 import json
 import re
 import urllib.parse
@@ -12,10 +6,7 @@ from config import Config
 from services.database_service import execute_db, query_db
 
 def normalize_phone_number(phone):
-    """
-    Menstandardisasi nomor telepon ke format internasional (misal 0812 -> 62812).
-    Mengembalikan string kosong jika nomor tidak valid (< 9 digit).
-    """
+
     if not phone:
         return ""
     digits = re.sub(r"\D", "", str(phone))
@@ -26,15 +17,12 @@ def normalize_phone_number(phone):
     elif digits.startswith("620"):
         digits = "62" + digits[3:]
 
-    # Nomor ponsel Indonesia yang valid umumnya 10 - 15 digit dan berawalan 628
     if len(digits) < 9 or len(digits) > 16:
         return ""
     return digits
 
 def create_whatsapp_link(recipient_phone, message_text):
-    """
-    Membuat tautan langsung wa.me untuk mengirim pesan via aplikasi WhatsApp web/mobile.
-    """
+
     norm = normalize_phone_number(recipient_phone)
     if not norm:
         return None
@@ -44,7 +32,7 @@ def create_whatsapp_link(recipient_phone, message_text):
 generate_whatsapp_web_link = create_whatsapp_link
 
 def format_schedule_notification(student_name, mentor_name, program_name, schedule_date, start_time, end_time, meeting_label=None):
-    """Template notifikasi jadwal les baru / pengingat."""
+
     lbl = f" ({meeting_label})" if meeting_label else ""
     return (
         f"📚 *DESI PRIVAT - Jadwal Bimbingan Belajar*\n\n"
@@ -59,7 +47,7 @@ def format_schedule_notification(student_name, mentor_name, program_name, schedu
     )
 
 def format_schedule_reschedule(student_name, mentor_name, program_name, old_date, new_date, new_start_time, reason=None):
-    """Template informasi perubahan jadwal les."""
+
     reason_str = f"\n📌 *Alasan:* {reason}" if reason else ""
     return (
         f"⚠️ *DESI PRIVAT - Informasi Perubahan Jadwal*\n\n"
@@ -72,7 +60,7 @@ def format_schedule_reschedule(student_name, mentor_name, program_name, old_date
     )
 
 def format_progress_notification(student_name, mentor_name, program_name, session_date, topics, meeting_label=None):
-    """Template laporan perkembangan belajar siswa."""
+
     lbl = f" [{meeting_label}]" if meeting_label else ""
     return (
         f"📝 *DESI PRIVAT - Laporan Perkembangan Belajar*{lbl}\n\n"
@@ -86,7 +74,7 @@ def format_progress_notification(student_name, mentor_name, program_name, sessio
     )
 
 def format_operational_announcement(title, body):
-    """Template pengumuman operasional les."""
+
     return (
         f"📢 *DESI PRIVAT - PENGUMUMAN*\n\n"
         f"*{title}*\n\n"
@@ -94,7 +82,6 @@ def format_operational_announcement(title, body):
         f"Hubungi Admin jika ada pertanyaan lebih lanjut. Terima kasih.\n"
         f"_DESI PRIVAT - Do The Best Be The Best_"
     )
-
 
 def format_billing_wa_message(
     student_name,
@@ -104,11 +91,7 @@ def format_billing_wa_message(
     program_name=None,
     parent_name=None,
 ):
-    """
-    Menghasilkan teks pesan WhatsApp tagihan resmi dengan membedakan dua konteks:
-    1. 'siswa_baru': Siswa baru yang sedang menunggu validasi pembayaran awal oleh Pemilik.
-    2. 'periode_berikutnya': Siswa aktif yang telah menyelesaikan periode sebelumnya dan melanjutkan periode pembelajaran.
-    """
+
     try:
         amt = float(amount or 0)
     except (ValueError, TypeError):
@@ -145,7 +128,6 @@ def format_billing_wa_message(
             "*Pengelola DESI PRIVAT*"
         )
 
-    # Default: melanjutkan periode pembelajaran berikutnya
     try:
         next_p = int(period_number) if period_number else None
     except (ValueError, TypeError):
@@ -169,11 +151,7 @@ def format_billing_wa_message(
     )
 
 def send_whatsapp_message(recipient_phone, message_text, template_name="notifikasi_umum", notification_id=None):
-    """
-    Mengirim pesan WhatsApp resmi atau melakukan simulasi (jika WHATSAPP_TEST_MODE=True).
-    Mencatat hasil ke tabel notification_delivery_logs.
-    Membedakan dengan jelas status 'simulasi', 'sukses', dan 'gagal'.
-    """
+
     normalized_phone = normalize_phone_number(recipient_phone)
     if not normalized_phone:
         err_msg = "Nomor telepon tujuan tidak valid atau format salah (minimal 9 digit angka)."
@@ -196,7 +174,6 @@ def send_whatsapp_message(recipient_phone, message_text, template_name="notifika
 
     wa_link = create_whatsapp_link(normalized_phone, message_text)
 
-    # Mode Pengujian (Simulasi Aman)
     if Config.WHATSAPP_TEST_MODE:
         payload_data = {
             "mode": "SIMULASI_PENGUJIAN",
@@ -226,7 +203,6 @@ def send_whatsapp_message(recipient_phone, message_text, template_name="notifika
             "wa_link": wa_link
         }
 
-    # Mode Produksi (Kirim ke WhatsApp Cloud API Resmi)
     if not Config.WHATSAPP_PHONE_NUMBER_ID or not Config.WHATSAPP_ACCESS_TOKEN:
         err_msg = "WhatsApp Cloud API belum dikonfigurasi (PHONE_NUMBER_ID atau ACCESS_TOKEN kosong di .env)."
         payload_data = {"to": normalized_phone, "body": message_text}
@@ -307,14 +283,7 @@ def send_whatsapp_message(recipient_phone, message_text, template_name="notifika
         return {"success": False, "status": "gagal", "message": exception_msg, "wa_link": wa_link}
 
 def run_test_scenario(scenario_type, phone=None, custom_msg=None):
-    """
-    Menjalankan pengujian skenario WhatsApp spesifik:
-    1: notifikasi_jadwal
-    2: perubahan_jadwal
-    3: pengumuman_operasional
-    4: nomor_tidak_valid
-    5: kegagalan_koneksi
-    """
+
     target_phone = phone or "081298765401"
     if scenario_type == "notifikasi_jadwal":
         msg = custom_msg or format_schedule_notification("Naufal Pratama", "Sarah Nurhaliza, S.Pd.", "Matematika", "2026-11-10", "16:00", "17:30", "Pertemuan 1 (1)")
@@ -332,7 +301,7 @@ def run_test_scenario(scenario_type, phone=None, custom_msg=None):
         return send_whatsapp_message("123", "Pesan uji untuk nomor tidak valid", template_name="uji_invalid")
 
     elif scenario_type == "kegagalan_koneksi":
-        # Simulasi kegagalan koneksi API
+
         err_msg = "Koneksi ke WhatsApp Cloud API gagal: HTTPSConnectionPool(host='graph.facebook.com', port=443): Max retries exceeded"
         execute_db("""
             INSERT INTO notification_delivery_logs (
@@ -354,7 +323,7 @@ def run_test_scenario(scenario_type, phone=None, custom_msg=None):
         return send_whatsapp_message(target_phone, msg, template_name="uji_umum")
 
 def get_delivery_logs(limit=50):
-    """Mengambil riwayat log pengiriman notifikasi WhatsApp."""
+
     query = """
         SELECT l.id, l.notification_id, l.recipient_phone, l.channel, l.template_name,
                l.payload, l.status, l.response_message, l.created_at,

@@ -1,8 +1,3 @@
-/**
- * DESI PRIVAT - YouTube-Style Instant Dashboard Soft Navigation (dp-spa.js)
- * Eliminates browser tab loading throbber on sidebar, internal dashboard links,
- * and GET filter forms via hover prefetch cache + fetch DOM swap + history.pushState.
- */
 (function () {
   "use strict";
 
@@ -211,7 +206,6 @@
       });
   }
 
-  // Prefetch on hover / keyboard focus for instant YouTube-like clicks
   function handlePrefetchIntent(e) {
     const link = e.target && e.target.closest ? e.target.closest("aside.sidebar a.nav-link, nav.mobile-bottom-nav a, .dp-cmd-item") : null;
     const url = isEligibleLink(link);
@@ -223,7 +217,6 @@
   document.addEventListener("pointerenter", handlePrefetchIntent, true);
   document.addEventListener("focusin", handlePrefetchIntent, true);
 
-  // Intercept clicks on internal dashboard links
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -243,7 +236,6 @@
     navigateTo(url.href, { isPopState: false });
   });
 
-  // Intercept GET filter forms inside main content; clear cache on POST forms
   document.addEventListener("submit", (e) => {
     const form = e.target;
     if (!form || form.tagName !== "FORM") return;
@@ -265,7 +257,6 @@
     navigateTo(url.href, { isPopState: false });
   });
 
-  // Support Browser Back / Forward seamlessly with zero tab throbber
   window.addEventListener("popstate", () => {
     const url = isEligibleUrl(window.location.href);
     if (!url) {

@@ -5,7 +5,7 @@
 
 {% block content %}
 <style>
-  .avail-layout-container {
+.avail-layout-container {
     display: grid;
     grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
     gap: 24px;
@@ -51,7 +51,7 @@
 </style>
 
 <div class="avail-layout-container">
-  <!-- FORM TAMBAH KETERSEDIAAN -->
+
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span>{{ icon('clock') }}</span> Atur Jadwal Jam Kosong</div>
@@ -65,9 +65,9 @@
         </p>
 
         <div id="availSlotsContainer" style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px;">
-          <!-- Slot 1 (Default) -->
+
           <div class="avail-slot-card avail-slot-row">
-            <!-- Header baris slot: Nomor Slot & Tombol Hapus -->
+
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <span class="slot-badge" style="font-size: 12px; font-weight: 700; color: var(--navy-primary, #1e3a8a); display: inline-flex; align-items: center; gap: 5px;">
                 {{ icon('clock') }} Slot Jam <span class="slot-number">1</span>
@@ -77,7 +77,6 @@
               </button>
             </div>
 
-            <!-- Baris Hari -->
             <div style="margin-bottom: 10px;">
               <label class="form-label" style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block; color: var(--text-main, #1e293b);">
                 Hari Kosong <span style="color: #ef4444;">*</span>
@@ -93,7 +92,6 @@
               </select>
             </div>
 
-            <!-- Baris Jam Mulai & Jam Selesai (2 Kolom Responsif 50% / 50%) -->
             <div class="avail-time-grid">
               <div>
                 <label class="form-label" style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block; color: var(--text-main, #1e293b);">
@@ -109,7 +107,6 @@
               </div>
             </div>
 
-            <!-- Baris Keterangan Opsional -->
             <div>
               <label class="form-label" style="font-size: 11px; color: var(--text-muted, #64748b); margin-bottom: 3px; display: block;">
                 Keterangan Tambahan (Opsional)
@@ -131,7 +128,6 @@
     </div>
   </div>
 
-  <!-- DAFTAR KETERSEDIAAN -->
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span>{{ icon('calendar') }}</span> Jadwal Ketersediaan Mengajar Anda</div>
@@ -184,7 +180,7 @@
 </div>
 
 <script>
-  function addAvailSlotRow() {
+function addAvailSlotRow() {
     const container = document.getElementById("availSlotsContainer");
     if (!container) return;
 
@@ -192,12 +188,10 @@
     const lastRow = rows[rows.length - 1];
     const newRow = lastRow.cloneNode(true);
 
-    // Dapatkan hari dari baris terakhir agar mudah menambahkan jam kedua di hari yang sama
     const lastDay = lastRow.querySelector(".slot-day").value;
     const daySelect = newRow.querySelector(".slot-day");
     if (daySelect) daySelect.value = lastDay;
 
-    // Reset default waktu untuk slot tambahan berikutnya (misal sore 16:00 - 19:00)
     const startInput = newRow.querySelector(".slot-start");
     const endInput = newRow.querySelector(".slot-end");
     if (startInput && endInput) {
@@ -232,11 +226,10 @@
     if (!container) return;
     const rows = container.querySelectorAll(".avail-slot-row");
     rows.forEach((r, idx) => {
-      // Update nomor slot
+
       const numSpan = r.querySelector(".slot-number");
       if (numSpan) numSpan.textContent = (idx + 1);
 
-      // Tampilkan tombol hapus jika lebih dari 1 baris
       const btn = r.querySelector(".btn-remove-avail-slot");
       if (btn) btn.style.display = (rows.length > 1) ? "inline-flex" : "none";
     });

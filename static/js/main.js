@@ -1,13 +1,3 @@
-/**
- * DESI PRIVAT - Lightweight Core UI Script (V12)
- * Zero heavy vendor dependencies for instant load & smooth 60fps interaction:
- * - Viewport-centered modals & drawers
- * - Responsive sidebar & landing mobile menu
- * - Animated password eye swap
- * - Seamless Login Closing-Gate (Left photo + Right empty white panel, text after)
- * - Live schedule conflict & mentor replacement handlers
- */
-
 let dpLockedScrollY = 0;
 let dpIsScrollLocked = false;
 
@@ -131,7 +121,7 @@ function playOpenGateAnimation() {
   openGate.dataset.animating = "1";
   document.documentElement.classList.add("dp-opening-gate");
   openGate.classList.remove("is-opening");
-  // Force layout so browser paints closed doors on frame 0 before sliding open
+
   void openGate.offsetWidth;
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
@@ -154,7 +144,6 @@ window.addEventListener("pageshow", (e) => {
   const openGate = document.getElementById("dpOpenGate");
   const shouldKeepOpening = !isMobileFastMode() && Boolean(openGate) && document.documentElement.classList.contains("dp-opening-gate");
 
-  // Always remove any leftover closing curtain without interrupting an active opening gate
   const curtain = document.getElementById("dpGateCurtain");
   if (curtain) curtain.remove();
   document.body.classList.remove("dp-page-leaving", "dp-login-leaving");
@@ -228,12 +217,11 @@ function initMain() {
   } else if (!isLanding) {
     try { sessionStorage.removeItem("dp_left_login"); } catch (_) {}
   }
-  // 0. Normalize /landing -> / so Landing Page always displays root URL
+
   if (window.location.pathname === "/landing" && window.history && typeof window.history.replaceState === "function") {
     window.history.replaceState(null, "", "/" + window.location.search + window.location.hash);
   }
 
-  // 0b. Global Anti-Drag & Anti-Save Image Protection
   document.querySelectorAll("img").forEach((img) => {
     img.setAttribute("draggable", "false");
   });
@@ -252,7 +240,6 @@ function initMain() {
     }
   });
 
-  // 1. Sidebar & Drawer Mobile/Tablet
   const toggleBtn = document.getElementById("mobileToggleBtn");
   const sidebar = document.getElementById("sidebar");
   const closeBtn = document.getElementById("sidebarCloseBtn");
@@ -290,7 +277,6 @@ function initMain() {
     });
   }
 
-  // 2. Animated Password Eye Toggle (Blurred Icon Swap)
   const togglePwBtn = document.getElementById("togglePasswordBtn");
   const pwInput = document.getElementById("passwordInput");
   if (togglePwBtn && pwInput) {
@@ -304,7 +290,6 @@ function initMain() {
     });
   }
 
-  // 3. Floating Navbar, Top Scroll Progress & Icon-Only Back-to-Top (Passive rAF-free scroll)
   const heroNav = document.querySelector(".dp-nav-bar.dp-nav-hero");
   const floatBar = document.getElementById("dpFloatBar");
   const progressBar = document.getElementById("dpScrollProgress");
@@ -338,7 +323,6 @@ function initMain() {
     });
   }
 
-  // 5. Program Detail Drawer (Viewport-Fixed, locks background scroll on mobile)
   const drawer = document.getElementById("dpProgramDrawer");
   const drawerBd = document.getElementById("dpDrawerBackdrop");
   const drawerClose = document.getElementById("dpDrawerCloseBtn");
@@ -411,7 +395,6 @@ function initMain() {
     });
   }
 
-  // 6. Achievement Poster Lightbox Modal (Clickable full card + eye button)
   const openPosterModal = (trigger) => {
     if (!trigger) return;
     const src = trigger.getAttribute("data-poster-src") || "";
@@ -446,12 +429,10 @@ function initMain() {
     });
   });
 
-  // 7. Navigation Gate Transitions (Desktop only; instant on mobile for speed & reliability)
   const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
-    // 7a. Dashboard Brand Logo -> Logout + Return to Landing Page (Gate Close -> Gate Open on Desktop; instant on Mobile)
     const brandLogoutLink = e.target.closest("a.dp-brand-home-link[data-logout-url]");
     if (brandLogoutLink) {
       e.preventDefault();
@@ -505,7 +486,6 @@ function initMain() {
       return;
     }
 
-    // Login -> Home: fade out login texts first, then open gate cleanly on Landing Page
     if (document.body.classList.contains("dp-login-page") && (destPath === "/" || destPath === "/landing")) {
       e.preventDefault();
       document.body.classList.add("dp-login-leaving");
@@ -516,7 +496,6 @@ function initMain() {
     }
   });
 
-  // 8. Modal Overlay Backdrop, Touch Swipe-Down Dismiss (Mobile Thumb UX) & Escape Close
   const attachSwipeDismiss = (el, scrollChildSelector, onDismiss) => {
     if (!el) return;
     let startY = 0;
@@ -564,13 +543,12 @@ function initMain() {
     });
   }
 
-  // 8b. Dashboard Mobile Bottom-Sheet Menu (replaces clunky sidebar on mobile)
   const menuSheet = document.getElementById("dpMobileMenuSheet");
   const menuBackdrop = document.getElementById("dpMobileMenuBackdrop");
   const menuBody = document.getElementById("dpMobileMenuBody");
   const menuTriggers = document.querySelectorAll(".dp-mobile-menu-trigger");
   if (menuSheet && menuBackdrop && menuBody && menuTriggers.length > 0) {
-    // Populate clean 2-column menu sheet from sidebar nav (100% RBAC parity)
+
     const sidebarNav = document.querySelector("#sidebar .sidebar-nav");
     if (sidebarNav && !menuBody.childElementCount) {
       const grid = document.createElement("div");
@@ -681,7 +659,6 @@ function initMain() {
     }
   });
 
-  // 9. Deteksi Bentrokan Jadwal Dinamis (Admin Schedule Form)
   const scheduleForm = document.getElementById("scheduleForm");
   if (scheduleForm) {
     const mentorSelect = scheduleForm.querySelector("[name='mentor_id']");
@@ -740,7 +717,6 @@ function initMain() {
     });
   }
 
-  // 10. Modal Pergantian Mentor Dinamis
   window.prepareMentorReplacementModal = async function(scheduleId, currentMentorName) {
     const modal = document.getElementById("replacementModal");
     const schedIdInput = document.getElementById("replaceScheduleId");

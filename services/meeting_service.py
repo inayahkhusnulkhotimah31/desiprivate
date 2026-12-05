@@ -1,17 +1,3 @@
-"""
-DESI PRIVAT - Meeting & Period Calculation Service
-Layanan perhitungan otomatis siklus periode dan nomor pertemuan les:
-- 1 periode = 8 pertemuan valid dihitung dari absensi aktual (status 'hadir')
-- Rumus Periode: ((total pertemuan - 1) // 8) + 1
-- Rumus Pertemuan: ((total pertemuan - 1) % 8) + 1
-- Format:
-  * Periode 1: Pertemuan 1 s.d Pertemuan 8
-  * Periode 2: Pertemuan 1 [2] s.d Pertemuan 8 [2]
-  * Periode 3: Pertemuan 1 [3] s.d Pertemuan 8 [3]
-- Perhitungan periode INDEPENDEN untuk setiap program yang diikuti siswa
-- Pengelolaan baseline riwayat awal siswa lama per program tanpa membuat absensi fiktif
-- Resequencing otomatis dan pencegahan perhitungan ganda saat edit/reload
-"""
 from services.database_service import query_db, execute_db
 from services.audit_service import log_audit
 import datetime
@@ -19,11 +5,7 @@ import datetime
 MEETINGS_PER_PERIOD = 8
 
 def format_meeting_label(period_number, meeting_number, style="bracket"):
-    """
-    Format label nomor pertemuan dan periode:
-    - style='bracket': Periode 1 -> 'Pertemuan 1', Periode 2 -> 'Pertemuan 1 [2]'
-    - style='paren': 'Pertemuan 1 (1)', 'Pertemuan 1 (2)'
-    """
+
     try:
         p = int(period_number)
         m = int(meeting_number)
@@ -41,20 +23,7 @@ def format_meeting_label(period_number, meeting_number, style="bracket"):
         return f"Pertemuan {m} ({p})"
 
 def calculate_period_and_meeting(total_valid_meetings, meetings_per_period=8):
-    """
-    Menghitung nomor periode dan nomor pertemuan berdasarkan total pertemuan valid.
-    Mendukung paket pertemuan dinamis (4, 8, atau 12 sesi per periode).
-    Kompatibel dengan pengujian dan tampilan sistem.
-    Contoh (paket 8 sesi):
-    1 -> Periode 1, Pertemuan 1 -> 'Pertemuan 1 (1)'
-    8 -> Periode 1, Pertemuan 8 -> 'Pertemuan 8 (1)'
-    9 -> Periode 2, Pertemuan 1 -> 'Pertemuan 1 (2)'
-    16 -> Periode 2, Pertemuan 8 -> 'Pertemuan 8 (2)'
-    Contoh (paket 12 sesi):
-    8 -> Periode 1, Pertemuan 8
-    12 -> Periode 1, Pertemuan 12
-    13 -> Periode 2, Pertemuan 1
-    """
+
     try:
         mpp = int(meetings_per_period) if meetings_per_period else 8
         if mpp <= 0:
@@ -76,10 +45,7 @@ def calculate_period_and_meeting(total_valid_meetings, meetings_per_period=8):
     return period_number, meeting_number, formatted
 
 def calculate_total_from_period_and_meeting(period_number, meeting_number, meetings_per_period=8):
-    """
-    Menghitung total pertemuan kumulatif dari kombinasi periode dan nomor pertemuan terakhir.
-    Mendukung paket pertemuan dinamis (4, 8, atau 12 sesi per periode).
-    """
+
     try:
         mpp = int(meetings_per_period) if meetings_per_period else 8
         if mpp <= 0:
@@ -100,13 +66,7 @@ def calculate_total_from_period_and_meeting(period_number, meeting_number, meeti
     return ((p - 1) * mpp) + m
 
 def get_student_program_meeting_stats(student_id, program_id, db_path=None):
-    """
-    Mengambil statistik pertemuan independen untuk kombinasi (student_id, program_id):
-    - Offset awal siswa lama untuk program ini
-    - Jumlah absensi hadir tercatat di sistem untuk program ini
-    - Total pertemuan diselesaikan (offset program + absensi sistem)
-    - Periode & nomor pertemuan saat ini serta sesi berikutnya
-    """
+
     student = query_db(
         "SELECT id, full_name, initial_meeting_offset, initial_offset_notes, initial_offset_set_at FROM students WHERE id = ?",
         (student_id,),
@@ -124,7 +84,6 @@ def get_student_program_meeting_stats(student_id, program_id, db_path=None):
     )
     program_name = program["name"] if program else f"Program {program_id}"
 
-    # Cari data pendaftaran program
     sp = query_db(
         """
         SELECT id, initial_periods_completed, initial_last_meeting, initial_offset_total,
@@ -154,7 +113,7 @@ def get_student_program_meeting_stats(student_id, program_id, db_path=None):
         offset_notes = sp["initial_offset_notes"] or ""
         offset_set_at = sp["initial_offset_set_at"]
     else:
-        # Fallback kompatibilitas mundur ke initial_meeting_offset pada siswa jika hanya ada 1 program
+
         initial_offset = student["initial_meeting_offset"] or 0
         if initial_offset > 0:
             initial_period, initial_meeting, _ = calculate_period_and_meeting(initial_offset, mpp)
@@ -163,7 +122,6 @@ def get_student_program_meeting_stats(student_id, program_id, db_path=None):
         offset_notes = student["initial_offset_notes"] or ""
         offset_set_at = student["initial_offset_set_at"]
 
-    # Ambil jumlah absensi valid (status = hadir dan sesi terlaksana) KHUSUS program ini
     att_row = query_db(
         """
         SELECT COUNT(a.id) as valid_count
@@ -214,12 +172,7 @@ def get_student_program_meeting_stats(student_id, program_id, db_path=None):
     }
 
 def get_student_meeting_stats(student_id, program_id=None, db_path=None):
-    """
-    Mengambil statistik pertemuan siswa:
-    - Jika program_id diberikan: kembalikan statistik spesifik program tersebut.
-    - Jika program_id None: kembalikan agregat seluruh program yang diikuti siswa,
-      dengan daftar statistik per program pada key 'programs_stats'.
-    """
+
     if program_id is not None:
         return get_student_program_meeting_stats(student_id, program_id, db_path=db_path)
 
@@ -232,7 +185,6 @@ def get_student_meeting_stats(student_id, program_id=None, db_path=None):
     if not student:
         return None
 
-    # Cari seluruh program yang diikuti siswa
     active_progs = query_db(
         """
         SELECT sp.program_id, pr.name as program_name
@@ -259,7 +211,6 @@ def get_student_meeting_stats(student_id, program_id=None, db_path=None):
                 valid_count_all += p_stat["valid_attendance_count"]
                 initial_offset_all += p_stat["initial_offset"]
 
-    # Fallback jika belum memiliki record di student_programs
     if not programs_stats:
         initial_offset_all = student["initial_meeting_offset"] or 0
         att_all = query_db(
@@ -271,7 +222,6 @@ def get_student_meeting_stats(student_id, program_id=None, db_path=None):
         valid_count_all = att_all["c"] if att_all else 0
         total_completed_all = initial_offset_all + valid_count_all
 
-    # Ambil primary program stat untuk nilai default
     primary = programs_stats[0] if programs_stats else None
     if primary:
         last_p = primary["last_period"]
@@ -321,18 +271,7 @@ def record_or_update_attendance(
     documentation_pending_reason=None, attendance_date=None,
     db_path=None
 ):
-    """
-    Mencatat atau memperbarui absensi dengan pemisahan absensi mentor dan sesi belajar siswa (Langkah 3):
-    - Kondisi 1 (Mentor Hadir & Sesi Terlaksana):
-      mentor_status='hadir', session_status='terlaksana', status='hadir'.
-      Dihitung sebagai pertemuan valid (+1), dokumentasi foto wajib (lengkap) atau tertunda (menunggu).
-    - Kondisi 2 (Mentor Hadir, Siswa Berhalangan):
-      mentor_status='hadir', session_status='siswa_berhalangan', status='izin'.
-      Absensi mentor tercatat hadir, tetapi sesi siswa TIDAK dihitung selesai (pertemuan +0, periode +0).
-    - Kondisi 3 (Mentor Tidak Hadir):
-      mentor_status='tidak_hadir', session_status='mentor_berhalangan', status='tidak_hadir'.
-      Absensi mentor tercatat tidak hadir, sesi siswa TIDAK selesai (pertemuan +0, periode +0).
-    """
+
     sched = query_db(
         "SELECT program_id, schedule_date FROM schedules WHERE id = ?",
         (schedule_id,),
@@ -342,7 +281,6 @@ def record_or_update_attendance(
     program_id = sched["program_id"] if sched else None
     att_date = attendance_date or (sched["schedule_date"] if sched and sched["schedule_date"] else datetime.date.today().strftime("%Y-%m-%d"))
 
-    # Normalisasi status jika caller belum memberikan mentor_status/session_status spesifik
     if mentor_status is None:
         mentor_status = "hadir" if status == "hadir" else "hadir"
     if session_status is None:
@@ -357,7 +295,6 @@ def record_or_update_attendance(
     else:
         student_status = "tidak_hadir"
 
-    # Penentuan status dokumentasi foto
     if is_session_conducted:
         if documentation_photo:
             doc_status = "lengkap"
@@ -370,8 +307,6 @@ def record_or_update_attendance(
         documentation_photo = None
         documentation_pending_reason = None
 
-    # Catat absensi mandiri mentor pada tabel mentor_attendance
-    # Constraint unik: (schedule_id, mentor_id, attendance_date)
     existing_ma = query_db(
         "SELECT id FROM mentor_attendance WHERE schedule_id = ? AND mentor_id = ? AND attendance_date = ?",
         (schedule_id, mentor_id, att_date),
@@ -399,7 +334,6 @@ def record_or_update_attendance(
             db_path=db_path
         )
 
-    # Ambil statistik khusus program dari jadwal ini
     stats = get_student_program_meeting_stats(student_id, program_id, db_path=db_path) if program_id else get_student_meeting_stats(student_id, db_path=db_path)
     if not stats:
         return {"success": False, "message": "Data siswa atau program tidak ditemukan."}
@@ -414,26 +348,25 @@ def record_or_update_attendance(
     )
 
     if existing:
-        # Sedang mengedit absensi yang sudah ada
+
         existing_dict = dict(existing)
         old_conducted = (existing_dict.get("status") == "hadir" and (existing_dict.get("session_status") is None or existing_dict.get("session_status") == "terlaksana"))
         if is_session_conducted:
             if old_conducted and existing_dict.get("cumulative_meeting"):
-                # Pertahankan nomor lama yang sudah tersimpan
+
                 cum_num = existing_dict["cumulative_meeting"]
                 p_num = existing_dict["period_number"]
                 m_num = existing_dict["meeting_number"]
             else:
-                # Baru diubah menjadi terlaksana
+
                 cum_num = stats["total_completed"] + 1
                 p_num, m_num, _ = calculate_period_and_meeting(cum_num, mpp)
         else:
-            # Tidak terlaksana
+
             cum_num = None
             p_num = None
             m_num = None
 
-        # Jika foto baru tidak diunggah tetapi sesi sebelumnya sudah punya foto dan tetap terlaksana, pertahankan foto lama
         final_photo = documentation_photo if documentation_photo is not None else (existing_dict.get("documentation_photo") if is_session_conducted else None)
         if final_photo and doc_status == "tidak_ada" and is_session_conducted:
             doc_status = "lengkap"
@@ -460,7 +393,7 @@ def record_or_update_attendance(
         att_id = existing_dict["id"]
         is_update = True
     else:
-        # Absensi baru
+
         if is_session_conducted:
             cum_num = stats["total_completed"] + 1
             p_num, m_num, _ = calculate_period_and_meeting(cum_num, mpp)
@@ -488,7 +421,6 @@ def record_or_update_attendance(
         )
         is_update = False
 
-    # Tandai jadwal sebagai disetujui jika terlaksana
     if is_session_conducted:
         execute_db(
             "UPDATE schedules SET status = 'disetujui' WHERE id = ?",
@@ -496,7 +428,6 @@ def record_or_update_attendance(
             db_path=db_path
         )
 
-    # Sinkronisasi ke tabel student_progress jika ada materi/catatan dan sesi terlaksana
     if is_session_conducted and sched and (topics_covered or progress_notes or skills_mastered):
         prog_id = sched["program_id"]
         s_date = sched["schedule_date"]
@@ -551,14 +482,7 @@ def record_or_update_attendance(
     }
 
 def set_student_program_initial_history(student_id, program_id, last_period, last_meeting, notes="", admin_user_id=None, db_path=None):
-    """
-    Mengatur riwayat awal pertemuan siswa lama KHUSUS untuk satu program tertentu.
-    - last_period: Periode terakhir yang dijalani (misal 3)
-    - last_meeting: Pertemuan terakhir pada periode tersebut (1 s.d 8, misal 5)
-    - total_offset: ((last_period - 1) * 8) + last_meeting = 21 pertemuan awal
-    - Menata ulang (resequence) nomor pertemuan pada absensi hadir sistem untuk program ini.
-    - TIDAK membuat absensi fiktif/palsu.
-    """
+
     student = query_db("SELECT id, full_name FROM students WHERE id = ?", (student_id,), one=True, db_path=db_path)
     if not student:
         return {"success": False, "message": "Siswa tidak ditemukan."}
@@ -567,7 +491,6 @@ def set_student_program_initial_history(student_id, program_id, last_period, las
     if not program:
         return {"success": False, "message": "Program les tidak ditemukan."}
 
-    # Cek apakah pendaftaran student_programs ada
     sp = query_db(
         "SELECT id, meetings_per_period FROM student_programs WHERE student_id = ? AND program_id = ?",
         (student_id, program_id),
@@ -615,13 +538,10 @@ def set_student_program_initial_history(student_id, program_id, last_period, las
             db_path=db_path
         )
 
-    # Resequence absensi program ini
     resequence_student_program_attendances(student_id, program_id, db_path=db_path)
 
-    # Hitung preview hasil
     new_stats = get_student_program_meeting_stats(student_id, program_id, db_path=db_path)
 
-    # Catat ke audit log
     if admin_user_id:
         user_row = query_db("SELECT username FROM users WHERE id = ?", (admin_user_id,), one=True, db_path=db_path)
         u_name = user_row["username"] if user_row else "admin"
@@ -648,11 +568,7 @@ def set_student_program_initial_history(student_id, program_id, last_period, las
     }
 
 def set_student_initial_history(student_id, initial_offset, notes="", admin_user_id=None, db_path=None):
-    """
-    Fungsi legacy: Mengatur riwayat awal pertemuan siswa lama sebelum menggunakan sistem.
-    Tetap dipertahankan untuk backward-compatibility dengan kode dan pengujian lama.
-    Juga otomatis memperbarui program aktif pertama siswa jika ada.
-    """
+
     try:
         offset = max(0, int(initial_offset))
     except (TypeError, ValueError):
@@ -677,7 +593,6 @@ def set_student_initial_history(student_id, initial_offset, notes="", admin_user
         db_path=db_path
     )
 
-    # Sinkronisasi ke student_programs aktif pertama jika ada
     sp = query_db(
         "SELECT id, program_id FROM student_programs WHERE student_id = ? AND status = 'aktif' ORDER BY id ASC LIMIT 1",
         (student_id,),
@@ -705,10 +620,8 @@ def set_student_initial_history(student_id, initial_offset, notes="", admin_user
     else:
         resequence_student_attendances(student_id, db_path=db_path)
 
-    # Hitung preview hasil
     new_stats = get_student_meeting_stats(student_id, db_path=db_path)
 
-    # Catat ke audit log
     if admin_user_id:
         user_row = query_db("SELECT username FROM users WHERE id = ?", (admin_user_id,), one=True, db_path=db_path)
         u_name = user_row["username"] if user_row else "admin"
@@ -731,11 +644,7 @@ def set_student_initial_history(student_id, initial_offset, notes="", admin_user
     }
 
 def resequence_student_program_attendances(student_id, program_id, db_path=None):
-    """
-    Menata ulang penomoran kumulatif, periode, dan nomor pertemuan untuk
-    seluruh absensi 'hadir' siswa ini KHUSUS pada program tertentu.
-    Mendukung paket pertemuan dinamis (4, 8, atau 12 sesi).
-    """
+
     sp = query_db(
         "SELECT initial_offset_total, meetings_per_period FROM student_programs WHERE student_id = ? AND program_id = ?",
         (student_id, program_id),
@@ -775,10 +684,7 @@ def resequence_student_program_attendances(student_id, program_id, db_path=None)
         )
 
 def resequence_student_attendances(student_id, db_path=None):
-    """
-    Menata ulang penomoran kumulatif, periode, dan nomor pertemuan untuk
-    seluruh absensi 'hadir' siswa ini agar selalu runtut dan sinkron dengan initial_offset.
-    """
+
     student = query_db("SELECT initial_meeting_offset FROM students WHERE id = ?", (student_id,), one=True, db_path=db_path)
     if not student:
         return
@@ -811,6 +717,5 @@ def resequence_student_attendances(student_id, db_path=None):
             db_path=db_path
         )
 
-# Aliases for backwards compatibility
 recalculate_cumulative_meetings_for_student_program = resequence_student_program_attendances
 recalculate_cumulative_meetings = resequence_student_attendances

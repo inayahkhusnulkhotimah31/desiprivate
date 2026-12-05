@@ -1,35 +1,27 @@
-"""
-DESI PRIVAT - Audit Service
-Mencatat riwayat aktivitas penting (audit trail) untuk Admin, Pemilik, dan Developer.
-Mendukung pelacakan perubahan data siswa tingkat field (field-level diffs: old vs new values),
-pencatatan modul, status kode, dan siaran real-time untuk developer monitoring.
-Catatan audit bersifat append-only dan tidak dapat diubah/dihapus via antarmuka.
-"""
 import json
 import threading
 import queue
 from datetime import datetime
 from services.database_service import execute_db, query_db
 
-# Antrean pesan real-time (Pub/Sub) untuk Developer Live Monitoring Feed
 _dev_subscribers = []
 _dev_sub_lock = threading.Lock()
 
 def register_dev_subscriber():
-    """Mendaftarkan subscriber baru untuk Server-Sent Events (SSE) developer feed."""
+
     q = queue.Queue(maxsize=100)
     with _dev_sub_lock:
         _dev_subscribers.append(q)
     return q
 
 def unregister_dev_subscriber(q):
-    """Menghapus subscriber SSE developer feed."""
+
     with _dev_sub_lock:
         if q in _dev_subscribers:
             _dev_subscribers.remove(q)
 
 def _broadcast_to_devs(event_data):
-    """Menyiarkan aktivitas terbaru ke seluruh subscriber dashboard developer yang sedang online."""
+
     with _dev_sub_lock:
         dead = []
         for q in _dev_subscribers:
@@ -42,7 +34,7 @@ def _broadcast_to_devs(event_data):
                 _dev_subscribers.remove(d)
 
 def infer_module_name(action_type, target_entity):
-    """Menentukan modul aktivitas secara otomatis berdasarkan action_type dan target_entity."""
+
     act = (action_type or "").upper()
     ent = (target_entity or "").lower()
 
@@ -65,10 +57,7 @@ def infer_module_name(action_type, target_entity):
     return "Operasional"
 
 def compute_field_diff(old_data, new_data, ignored_keys=("created_at", "updated_at", "csrf_token")):
-    """
-    Membandingkan dictionary data lama dengan data baru.
-    Mengembalikan (fields_changed, old_values_dict, new_values_dict).
-    """
+
     if not old_data or not new_data:
         return [], {}, {}
 
@@ -81,7 +70,7 @@ def compute_field_diff(old_data, new_data, ignored_keys=("created_at", "updated_
             continue
         if key in old_data:
             old_val = old_data[key]
-            # Normalisasi perbandingan string vs None vs int
+
             str_old = "" if old_val is None else str(old_val).strip()
             str_new = "" if new_val is None else str(new_val).strip()
             if str_old != str_new:
@@ -96,19 +85,14 @@ def log_audit(
     ip_address="127.0.0.1", module_name=None, old_values=None, new_values=None,
     fields_changed=None, status_code=200
 ):
-    """
-    Mencatat aktivitas ke tabel audit_logs dengan dukungan pelacakan diff field-level.
-    Menyiarkan event secara real-time ke Developer Live Feed.
-    """
+
     if not module_name:
         module_name = infer_module_name(action_type, target_entity)
 
-    # Serialisasi diff jika berupa dictionary / list
     old_str = json.dumps(old_values, ensure_ascii=False) if isinstance(old_values, (dict, list)) else (str(old_values) if old_values else None)
     new_str = json.dumps(new_values, ensure_ascii=False) if isinstance(new_values, (dict, list)) else (str(new_values) if new_values else None)
     fields_str = json.dumps(fields_changed, ensure_ascii=False) if isinstance(fields_changed, (list, tuple)) else (str(fields_changed) if fields_changed else None)
 
-    # Pastikan user_id valid terhadap foreign key users(id), fallback None jika user tidak ada
     valid_user_id = None
     if user_id:
         try:
@@ -131,7 +115,6 @@ def log_audit(
         old_str, new_str, fields_str, status_code, ip_address
     ))
 
-    # Kirim ke real-time subscriber jika ada
     event_payload = {
         "id": row_id,
         "user_id": user_id,
@@ -156,7 +139,7 @@ def get_audit_logs(
     limit=100, action_type=None, target_entity=None, module_name=None,
     user_name=None, start_date=None, end_date=None, since_id=None
 ):
-    """Mengambil daftar riwayat audit dengan berbagai filter interaktif."""
+
     conditions = []
     args = []
 
@@ -196,7 +179,7 @@ def get_audit_logs(
     return query_db(query, args)
 
 def get_student_change_logs(student_id=None, limit=50):
-    """Mengambil riwayat khusus perubahan field-level data siswa."""
+
     query = """
         SELECT id, user_id, user_name, action_type, module_name, target_entity,
                target_id, details, old_values, new_values, fields_changed,

@@ -1,9 +1,3 @@
-"""
-DESI PRIVAT - Owner Routes & Controller
-Dashboard Pengawasan Eksekutif untuk Pemilik DESI PRIVAT.
-Pemilik hanya memiliki akses baca (READ-ONLY) yang ditegakkan secara ketat di sisi backend.
-Pemilik tidak dapat menambah, mengubah, menghapus, mengarsipkan, atau memulihkan data.
-"""
 from datetime import datetime
 from flask import (
     Blueprint, render_template, request, session,
@@ -33,13 +27,7 @@ owner_bp = Blueprint("owner", __name__, url_prefix="/owner")
 @login_required
 @role_required("owner")
 def check_owner_access():
-    # Pemilik memiliki hak akses pengawasan eksekutif (Read-Only) untuk data umum,
-    # namun memiliki wewenang eksekutif khusus pada:
-    # 1. Validasi pembayaran murid baru sebelum pembelajaran dimulai
-    # 2. Pengaturan tarif fee honor tentor per pertemuan (umum & detail per murid/program)
-    # 3. Konfirmasi pencairan/transfer fee tentor per 8 pertemuan
-    # 4. Pencatatan pembayaran tagihan & cicilan murid
-    # 5. Pencatatan dan penghapusan kas operasional mandiri (uang masuk / keluar non-otomatis)
+
     allowed_executive_endpoints = [
         "owner.validate_student_payment",
         "owner.update_mentor_fee",
@@ -61,7 +49,6 @@ def check_owner_access():
 def dashboard():
     summary = get_dashboard_summary()
 
-    # Rekap jadwal terbaru
     recent_schedules = query_db("""
         SELECT s.id, s.title, s.schedule_date, s.start_time, s.end_time, s.status,
                s.mentor_response_status, st.full_name as student_name,
@@ -74,7 +61,6 @@ def dashboard():
         LIMIT 10
     """)
 
-    # Rekap kehadiran terbaru
     recent_attendance = query_db("""
         SELECT a.*, s.schedule_date, st.full_name as student_name,
                m.full_name as mentor_name, pr.name as program_name
@@ -87,7 +73,6 @@ def dashboard():
         LIMIT 8
     """)
 
-    # Rekap perkembangan belajar siswa terbaru
     recent_progress = query_db("""
         SELECT sp.*, st.full_name as student_name, m.full_name as mentor_name, pr.name as program_name
         FROM student_progress sp
@@ -98,7 +83,6 @@ def dashboard():
         LIMIT 6
     """)
 
-    # Rekap data validasi eksekutif dan honor
     pending_new_students = get_pending_new_students()
     honor_data = sync_and_get_mentor_period_honors()
     ready_honor_count = honor_data["ready_count"]
@@ -511,7 +495,7 @@ def update_mentor_fee(mentor_id):
 
 @owner_bp.route("/mentors/<int:mentor_id>/student-fees-data")
 def mentor_student_fees_data(mentor_id):
-    """API JSON yang mengembalikan daftar murid, program, dan fee per sesi untuk mentor tertentu."""
+
     mentor = query_db("SELECT id, full_name, fee_per_session, fee_per_session_4 FROM mentors WHERE id = ?", (mentor_id,), one=True)
     if not mentor:
         return {"error": "Mentor tidak ditemukan"}, 404
@@ -785,7 +769,7 @@ def export_finance_excel():
 
 @owner_bp.route("/operational-cash/create", methods=["POST"])
 def create_operational_cash():
-    """Mencatat uang masuk atau uang keluar operasional secara mandiri oleh Owner."""
+
     validate_csrf()
     tx_type = request.form.get("transaction_type", "keluar").strip().lower()
     category = request.form.get("category", "").strip() or ("Biaya Operasional" if tx_type == "keluar" else "Pemasukan Lainnya")
@@ -832,7 +816,7 @@ def create_operational_cash():
 
 @owner_bp.route("/operational-cash/<int:tx_id>/delete", methods=["POST"])
 def delete_operational_cash(tx_id):
-    """Menghapus transaksi kas operasional yang pernah dicatat oleh Owner."""
+
     validate_csrf()
     res = delete_operational_cash_transaction(tx_id, user_id=session.get("user_id"))
     if res["success"]:
@@ -849,5 +833,4 @@ def delete_operational_cash(tx_id):
     else:
         flash(res["message"], "danger")
     return redirect(request.referrer or url_for("owner.finance_report"))
-
 

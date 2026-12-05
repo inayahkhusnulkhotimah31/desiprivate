@@ -18,15 +18,12 @@ _db_dirty = False
 _SYNC_INTERVAL_SECONDS = 15.0
 _http_session = requests.Session()
 
-
 def _enabled():
     return not getattr(Config, "TESTING", False) and bool(SUPABASE_URL and SUPABASE_KEY)
-
 
 def _storage_url(subpath, info=False):
     prefix = "storage/v1/object/info" if info else "storage/v1/object"
     return f"{SUPABASE_URL.rstrip('/')}/{prefix}/{BUCKET_NAME}/{subpath}"
-
 
 def get_headers():
     return {
@@ -34,11 +31,9 @@ def get_headers():
         "Authorization": f"Bearer {SUPABASE_KEY}",
     }
 
-
 def mark_db_dirty():
     global _db_dirty
     _db_dirty = True
-
 
 def _cleanup_wal_files(target_path):
     for suffix in ("-wal", "-shm"):
@@ -48,7 +43,6 @@ def _cleanup_wal_files(target_path):
                 sidecar.unlink()
             except OSError:
                 pass
-
 
 def _checkpoint_sqlite_wal(target_path):
     try:
@@ -67,7 +61,6 @@ def _checkpoint_sqlite_wal(target_path):
         conn.close()
     except Exception as e:
         print(f"[CLOUD SYNC] File checkpoint warning: {e}", file=sys.stderr)
-
 
 def sync_from_cloud(force=False):
     global _last_synced_etag, _last_check_time
@@ -103,7 +96,6 @@ def sync_from_cloud(force=False):
         print(f"[CLOUD SYNC] Pull note: {e}", file=sys.stderr)
         return False
 
-
 def sync_to_cloud():
     global _db_dirty, _last_synced_etag, _last_check_time
     if not _enabled() or not _db_dirty:
@@ -129,7 +121,6 @@ def sync_to_cloud():
         print(f"[CLOUD SYNC] Push note: {e}", file=sys.stderr)
         return False
 
-
 def upload_session_photo(file_bytes, filename, content_type="image/jpeg"):
     if not _enabled():
         return False
@@ -140,7 +131,6 @@ def upload_session_photo(file_bytes, filename, content_type="image/jpeg"):
     except Exception as e:
         print(f"[CLOUD SYNC] Photo upload failed: {e}", file=sys.stderr)
         return False
-
 
 def download_session_photo(filename):
     if not _enabled():

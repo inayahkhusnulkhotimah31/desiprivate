@@ -1,14 +1,3 @@
-"""
-DESI PRIVAT - Parent Routes & Controller
-Dashboard Orang Tua / Wali:
-- Akses terbatas HANYA untuk anak yang terhubung dengan akun wali
-- Pemilih anak (Child Selector) jika wali memiliki lebih dari 1 anak
-- Profil anak, program les, mentor pendamping
-- Jadwal les, status konfirmasi, dan informasi pergantian mentor
-- Riwayat absensi kehadiran
-- Laporan perkembangan siswa lengkap (Materi, Kemampuan Dikuasai, Kesulitan, Rekomendasi)
-- Notifikasi terbaru
-"""
 from flask import (
     Blueprint, render_template, request, session, abort
 )
@@ -28,10 +17,7 @@ def check_parent_access():
         abort(403, description="Akun Orang Tua/Wali tidak aktif atau tidak ditemukan.")
 
 def get_parent_and_children():
-    """
-    Mengambil data wali dan daftar anak yang terhubung dengan akun login saat ini.
-    Mencegah akses ke data siswa milik orang tua lain di sisi backend.
-    """
+
     user_id = session.get("user_id")
     parent = query_db("SELECT * FROM parents WHERE user_id = ?", (user_id,), one=True)
     if not parent:
@@ -46,7 +32,6 @@ def get_parent_and_children():
     if not children:
         return parent, [], None
 
-    # Tentukan anak yang sedang dipilih (dari parameter ?student_id= atau default ke anak pertama)
     selected_id = request.args.get("student_id")
     selected_child = None
     if selected_id:
@@ -73,7 +58,6 @@ def dashboard():
 
     child_id = selected_child["id"]
 
-    # Program yang diikuti anak yang dipilih
     raw_programs = query_db("""
         SELECT sp.*, pr.name as program_name, pr.description as program_desc,
                m.full_name as mentor_name
@@ -95,10 +79,9 @@ def dashboard():
         prd["bill"] = bill
         programs.append(prd)
 
-    # Seluruh Jadwal Belajar Siswa (Rutin dari routine_schedules)
     DAY_NAMES = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
     from datetime import datetime
-    today_dow = datetime.now().weekday() # 0 = Senin, ..., 5 = Sabtu, 6 = Minggu
+    today_dow = datetime.now().weekday()
 
     raw_routine_schedules = query_db("""
         SELECT rs.*, pr.name as program_name, m.full_name as mentor_name
@@ -117,7 +100,6 @@ def dashboard():
         rs_dict["is_today"] = (dow == today_dow)
         student_schedules.append(rs_dict)
 
-    # Laporan perkembangan terbaru
     latest_progress = query_db("""
         SELECT sp.*, pr.name as program_name, m.full_name as mentor_name
         FROM student_progress sp
@@ -128,7 +110,6 @@ def dashboard():
         LIMIT 1
     """, (child_id,), one=True)
 
-    # Riwayat kehadiran sesuai yang diabsenkan mentor
     recent_attendance = query_db("""
         SELECT a.*, s.schedule_date, s.start_time, s.end_time,
                pr.name as program_name, m.full_name as mentor_name,
@@ -145,7 +126,6 @@ def dashboard():
 
     notifications = get_user_notifications(session["user_id"], limit=5)
 
-    # Tagihan aktif, sisa tunggakan, dan notifikasi periode 8 pertemuan selesai
     from services.finance_service import get_student_bills
     child_bills = get_student_bills(student_id=child_id)
     unpaid_bills = [b for b in child_bills if b["status"] in ("belum_lunas", "sebagian", "tunggakan")]
@@ -263,7 +243,7 @@ def progress():
         return render_template("parent/no_children.html", parent=parent)
 
     child_id = selected_child["id"]
-    # Laporan diurutkan berdasarkan tanggal terbaru terlebih dahulu
+
     progress_list = query_db("""
         SELECT sp.*, pr.name as program_name, m.full_name as mentor_name
         FROM student_progress sp

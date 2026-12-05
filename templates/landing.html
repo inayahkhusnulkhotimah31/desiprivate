@@ -53,15 +53,15 @@
     }
   </script>
   <style>
-    @media (min-width: 1025px) {
+@media (min-width: 1025px) {
       html.dp-opening-gate,
       html.dp-opening-gate body {
         background: linear-gradient(90deg, #075B8E 0, #075B8E calc(100% - clamp(540px, 40%, 580px)), #FFFFFF calc(100% - clamp(540px, 40%, 580px)), #FFFFFF 100%) !important;
       }
     }
-  </style>
+</style>
   <script>
-    (function () {
+(function () {
       try {
         var rawRestoreScroll = sessionStorage.getItem("dp_restore_scroll");
         if (rawRestoreScroll !== null) {
@@ -109,7 +109,7 @@
         }
       } catch (_) {}
     })();
-  </script>
+</script>
 </head>
 <body class="dp-landing-body" data-login-photo="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <div class="dp-gate-curtain dp-gate-curtain--open" id="dpOpenGate" aria-hidden="true">
@@ -163,7 +163,7 @@
   </header>
 
   <main>
-    <!-- SCREEN 1: FRAMED HERO DENGAN WHITE SPACE + KOLASE 4x2 MIRING DI ATAS (8 FOTO UNIK, ZERO DUPLIKAT) -->
+
     <section class="dp-hero dp-hero--framed" id="hero">
       <div class="dp-hero-stage dp-hero-stage--framed">
         <div class="dp-hero-mosaic-bg dp-hero-mosaic-bg--4x2" aria-hidden="true">
@@ -230,7 +230,6 @@
       </div>
     </section>
 
-    <!-- SCREEN 2: PENCAPAIAN SISWA (KARTU CONCENTRIC + IKON MATA BERANIMASI CENTERED) -->
     <section class="dp-section-simple dp-section-alabaster dp-cv-auto" id="pencapaian">
       <div class="dp-container">
         <div class="dp-section-head">
@@ -373,7 +372,6 @@
       </div>
     </section>
 
-    <!-- SCREEN 3: PROGRAM BIMBINGAN (RINGKAS 1 BARIS, 4 KARTU SERAGAM) -->
     <section class="dp-section-simple dp-section-surface dp-cv-auto" id="program">
       <div class="dp-container">
         <div class="dp-section-head">
@@ -421,7 +419,6 @@
       </div>
     </section>
 
-    <!-- SCREEN 4: PENUTUP & KONTAK TRANSPARAN (TANPA FOOTER WARNA SOLID) -->
     <section class="dp-closing-minimal dp-cv-auto" id="kontak">
       <div class="dp-container">
         <div class="dp-closing-card dp-scroll-reveal">
@@ -450,7 +447,6 @@
     </section>
   </main>
 
-  <!-- INTERACTIVE PROGRAM DETAIL DRAWER (VIEWPORT-FIXED) -->
   <div class="dp-drawer-backdrop" id="dpDrawerBackdrop" aria-hidden="true"></div>
   <aside class="dp-drawer-panel" id="dpProgramDrawer" role="dialog" aria-modal="true" aria-labelledby="dpDrawerTitle" aria-hidden="true">
     <div class="dp-drawer-head">
@@ -479,7 +475,6 @@
     </div>
   </aside>
 
-  <!-- MODAL PRATINJAU POSTER PENCAPAIAN (VIEWPORT-FIXED, CONCENTRIC 28/18 RADIUS, BALANCED WHITESPACE) -->
   <div class="modal-overlay" id="dpPosterModal" role="dialog" aria-modal="true" aria-labelledby="dpPosterModalTitle">
     <div class="modal-dialog dp-poster-modal-dialog">
       <div class="modal-header">
@@ -545,7 +540,6 @@
   </div>
   {% endif %}
 
-  <!-- FLOATING BACK TO TOP (ICON ONLY, PERFECTLY CENTERED) -->
   <div class="dp-float-bar" id="dpFloatBar" role="region" aria-label="Kembali ke atas">
     <button type="button" class="dp-float-icon-btn" id="dpFloatTopBtn" aria-label="Kembali ke atas" title="Kembali ke atas">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -557,7 +551,7 @@
 
   <script src="{{ url_for('static', filename='js/main.js') }}?v=36" defer></script>
   <script>
-    (function () {
+(function () {
       const roleLink = document.querySelector("a.dp-nav-role-link");
       if (roleLink) {
         roleLink.addEventListener("click", function () {
@@ -715,6 +709,6 @@
         });
       }
     })();
-  </script>
+</script>
 </body>
 </html>

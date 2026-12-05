@@ -1,8 +1,3 @@
-"""
-DESI PRIVAT - Report & Export Service
-Layanan agregasi data laporan untuk Admin dan Pemilik serta pembuatan file ekspor CSV.
-Semua data rahasia seperti hash password dan token disaring keluar dari laporan.
-"""
 import csv
 import io
 import time
@@ -12,15 +7,13 @@ from services.database_service import query_db
 _SUMMARY_CACHE = {"data": None, "ts": 0.0, "day": None}
 _SUMMARY_TTL_SECONDS = 5.0
 
-
 def invalidate_dashboard_cache():
     _SUMMARY_CACHE["data"] = None
     _SUMMARY_CACHE["ts"] = 0.0
     _SUMMARY_CACHE["day"] = None
 
-
 def get_dashboard_summary():
-    """Mengambil kartu ringkasan untuk dashboard Admin dan Pemilik (1 query agregasi + micro-cache 5 detik)."""
+
     today = datetime.date.today()
     today_str = today.strftime("%Y-%m-%d")
     now = time.monotonic()
@@ -90,7 +83,7 @@ def get_dashboard_summary():
     return dict(result)
 
 def get_students_report(status_filter=None, program_filter=None, search=None):
-    """Laporan data siswa dengan filter."""
+
     conditions = []
     args = []
 
@@ -121,7 +114,7 @@ def get_students_report(status_filter=None, program_filter=None, search=None):
     return query_db(query, args)
 
 def get_mentors_report(status_filter=None, search=None):
-    """Laporan data mentor beserta beban mengajar aktif."""
+
     conditions = []
     args = []
     if status_filter:
@@ -146,11 +139,7 @@ def get_mentors_report(status_filter=None, search=None):
     return query_db(query, args)
 
 def _enrich_schedule_meeting_info(rows, db_path=None):
-    """
-    Memperkaya data jadwal/absensi dengan nomor pertemuan & periode jika sesi terlaksana.
-    Menggunakan data tersimpan di DB, atau menghitung dinamis jika belum terisi.
-    Sesi siswa berhalangan atau mentor berhalangan tidak menambah hitungan pertemuan (None).
-    """
+
     results = []
     stats_cache = {}
 
@@ -163,10 +152,10 @@ def _enrich_schedule_meeting_info(rows, db_path=None):
 
         if is_conducted:
             if item.get("meeting_number") and item.get("period_number"):
-                # Data sudah tersedia lengkap di attendance
+
                 pass
             else:
-                # Sesi terlaksana tapi belum tercatat di kolom meeting_number (data historis/awal)
+
                 s_id = item.get("student_id")
                 p_id = item.get("program_id")
                 if s_id and p_id:
@@ -188,7 +177,7 @@ def _enrich_schedule_meeting_info(rows, db_path=None):
                         except Exception:
                             pass
         else:
-            # Sesi tidak terlaksana (siswa berhalangan, mentor tidak hadir, atau belum terlaksana)
+
             item["meeting_number"] = None
             item["period_number"] = None
             item["cumulative_meeting"] = None
@@ -197,7 +186,7 @@ def _enrich_schedule_meeting_info(rows, db_path=None):
     return results
 
 def get_schedules_report(start_date=None, end_date=None, student_id=None, mentor_id=None, program_id=None, status=None, db_path=None):
-    """Laporan rekap jadwal dengan filter multi-dimensi."""
+
     conditions = []
     args = []
     if start_date:
@@ -252,7 +241,7 @@ def get_schedules_report(start_date=None, end_date=None, student_id=None, mentor
     return _enrich_schedule_meeting_info(rows, db_path=db_path)
 
 def get_attendance_report(start_date=None, end_date=None, student_id=None, mentor_id=None, db_path=None):
-    """Laporan rekap kehadiran siswa."""
+
     conditions = []
     args = []
     if start_date:
@@ -293,7 +282,7 @@ def get_attendance_report(start_date=None, end_date=None, student_id=None, mento
     return _enrich_schedule_meeting_info(rows, db_path=db_path)
 
 def get_progress_report(student_id=None, mentor_id=None, program_id=None):
-    """Laporan riwayat perkembangan belajar siswa."""
+
     conditions = []
     args = []
     if student_id:
@@ -323,7 +312,7 @@ def get_progress_report(student_id=None, mentor_id=None, program_id=None):
     return query_db(query, args)
 
 def get_mentor_replacements_report():
-    """Laporan riwayat pergantian mentor."""
+
     query = """
         SELECT r.id, r.reason, r.created_at,
                s.schedule_date, s.start_time, s.end_time, s.title as schedule_title,
@@ -342,10 +331,7 @@ def get_mentor_replacements_report():
     return query_db(query)
 
 def generate_csv_string(headers, rows_dict_list, key_map):
-    """
-    Membuat string CSV dari daftar dictionary.
-    key_map adalah list tuple: (header_name, dict_key)
-    """
+
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(headers)

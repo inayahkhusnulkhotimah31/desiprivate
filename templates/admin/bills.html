@@ -211,7 +211,6 @@
   </div>
 </div>
 
-<!-- MODAL BUAT TAGIHAN -->
 <div class="modal-overlay" id="addBillModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -278,7 +277,6 @@
   </div>
 </div>
 
-<!-- MODAL CATAT PEMBAYARAN / CICILAN -->
 <div class="modal-overlay" id="payModal">
   <div class="modal-content" style="max-width: 480px;">
     <div class="modal-header">
@@ -332,7 +330,7 @@
 </div>
 
 <script>
-  function openPayModal(billId, billCode, studentName, remainingAmount) {
+function openPayModal(billId, billCode, studentName, remainingAmount) {
     document.getElementById("payForm").action = "/admin/bills/" + billId + "/pay";
     document.getElementById("payBillCode").innerText = billCode;
     document.getElementById("payStudentName").innerText = studentName;

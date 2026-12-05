@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="grid-2-col">
-  <!-- FORM LAPORAN PERKEMBANGAN -->
+
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span>{{ icon('pencil') }}</span> Formulir Perkembangan Belajar Siswa</div>
@@ -71,7 +71,6 @@
     </div>
   </div>
 
-  <!-- RIWAYAT LAPORAN YANG TELAH DIBUAT MENTOR -->
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span>{{ icon('clipboard') }}</span> Riwayat Laporan yang Pernah Dibuat</div>
@@ -123,7 +122,7 @@
 </div>
 
 <script>
-  function populateProgressFields(sel) {
+function populateProgressFields(sel) {
     const opt = sel.options[sel.selectedIndex];
     document.getElementById("fTopics").value = opt.getAttribute("data-topics") || "";
     document.getElementById("fSkills").value = opt.getAttribute("data-skills") || "";
@@ -132,7 +131,6 @@
     document.getElementById("fNotes").value = opt.getAttribute("data-notes") || "";
   }
 
-  // Isi otomatis jika target_schedule_id sudah terpilih
   window.addEventListener("DOMContentLoaded", () => {
     const sel = document.getElementById("progressScheduleSelect");
     if (sel && sel.value) {

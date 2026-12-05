@@ -83,7 +83,6 @@
   </div>
 </div>
 
-<!-- MODAL TAMBAH PROGRAM -->
 <div class="modal-overlay" id="addProgramModal">
   <div class="modal-content" style="max-width: 560px;">
     <div class="modal-header">
@@ -136,7 +135,6 @@
   </div>
 </div>
 
-<!-- MODAL UBAH PROGRAM -->
 <div class="modal-overlay" id="editProgramModal">
   <div class="modal-content" style="max-width: 560px;">
     <div class="modal-header">
@@ -199,7 +197,7 @@
 </div>
 
 <script>
-  function openEditProgramModal(id, name, code, level, serviceType, desc, status) {
+function openEditProgramModal(id, name, code, level, serviceType, desc, status) {
     document.getElementById("editProgramForm").action = "/admin/programs/" + id + "/edit";
     document.getElementById("editProgramName").value = name;
     document.getElementById("editProgramCode").value = code;

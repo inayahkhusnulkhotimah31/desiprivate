@@ -81,7 +81,6 @@
   </div>
 </div>
 
-<!-- MODAL KONFIRMASI RESTORE -->
 <div class="modal-overlay" id="restoreModal">
   <div class="modal-content">
     <div class="modal-header" style="background: var(--danger-bg);">
@@ -114,7 +113,7 @@
 </div>
 
 <script>
-  function openRestoreModal(id, filename) {
+function openRestoreModal(id, filename) {
     document.getElementById("restoreForm").action = "/admin/backups/" + id + "/restore";
     document.getElementById("restoreTargetFilename").innerText = filename;
     openModal("restoreModal");

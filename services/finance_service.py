@@ -1,25 +1,20 @@
-"""
-DESI PRIVAT - Finance Service
-Layanan Pengelolaan Keuangan, Tagihan Periode Siswa, Pembayaran Cicilan,
-Kuitansi Transaksi, dan Rekapitulasi Honor Mentor Berdasarkan Sesi Terlaksana.
-"""
 from datetime import datetime, date
 from services.database_service import query_db, execute_db
 
 def generate_bill_code(student_id, period_number):
-    """Menghasilkan kode unik tagihan periode (INV-YYYYMM-XXXX)."""
+
     now_str = datetime.now().strftime("%Y%m")
     return f"INV-{now_str}-{student_id:03d}-P{period_number}"
 
 def generate_receipt_number(payment_id=None):
-    """Menghasilkan nomor unik kuitansi pembayaran (KW-YYYYMM-XXXX)."""
+
     now_str = datetime.now().strftime("%Y%m%d")
     import secrets
     rnd = secrets.token_hex(2).upper()
     return f"KW-{now_str}-{rnd}"
 
 def get_student_bills(student_id=None, program_id=None, status=None, search=None, db_path=None):
-    """Mengambil daftar tagihan periode siswa dengan filter."""
+
     query = """
         SELECT b.*,
                st.full_name as student_name, st.grade as student_grade,
@@ -55,10 +50,9 @@ def get_student_bills(student_id=None, program_id=None, status=None, search=None
     return query_db(query, args, db_path=db_path)
 
 def create_student_bill(student_id, program_id, period_number, title, total_amount, due_date=None, notes=None, db_path=None):
-    """Membuat tagihan periode baru untuk siswa pada program tertentu."""
+
     bill_code = generate_bill_code(int(student_id), int(period_number))
 
-    # Cek duplikasi kode tagihan
     existing = query_db("SELECT id FROM student_bills WHERE bill_code = ?", (bill_code,), one=True, db_path=db_path)
     if existing:
         import secrets
@@ -78,7 +72,7 @@ def create_student_bill(student_id, program_id, period_number, title, total_amou
     return bill_id
 
 def record_bill_payment(bill_id, amount, payment_date, payment_method="Transfer Bank", recorded_by=None, notes=None, db_path=None):
-    """Mencatat pembayaran/cicilan tagihan dan memperbarui sisa tagihan secara atomik."""
+
     bill = query_db("SELECT * FROM student_bills WHERE id = ?", (bill_id,), one=True, db_path=db_path)
     if not bill:
         raise ValueError("Tagihan tidak ditemukan.")
@@ -101,7 +95,6 @@ def record_bill_payment(bill_id, amount, payment_date, payment_method="Transfer 
 
     receipt_number = generate_receipt_number()
 
-    # Catat pembayaran
     payment_id = execute_db("""
         INSERT INTO bill_payments (
             receipt_number, bill_id, student_id, program_id,
@@ -109,14 +102,12 @@ def record_bill_payment(bill_id, amount, payment_date, payment_method="Transfer 
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (receipt_number, bill_id, bill["student_id"], bill["program_id"], amount, payment_date, payment_method, recorded_by, notes), db_path=db_path)
 
-    # Perbarui tagihan
     execute_db("""
         UPDATE student_bills
         SET paid_amount = ?, remaining_amount = ?, status = ?, updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
     """, (new_paid, new_remaining, new_status, bill_id), db_path=db_path)
 
-    # Jika tagihan sudah lunas, nonaktifkan peringatan tagihan periode baru terkait periode sebelumnya
     if new_remaining == 0 or new_status == "lunas":
         execute_db("""
             UPDATE mentor_period_honor
@@ -127,7 +118,7 @@ def record_bill_payment(bill_id, amount, payment_date, payment_method="Transfer 
     return payment_id, receipt_number
 
 def get_student_bill_detail(bill_id, db_path=None):
-    """Mengambil rincian tagihan beserta histori seluruh cicilan/pembayarannya."""
+
     bill = query_db("""
         SELECT b.*,
                st.full_name as student_name, st.grade as student_grade, st.school as student_school,
@@ -154,7 +145,7 @@ def get_student_bill_detail(bill_id, db_path=None):
     return bill, payments
 
 def get_bill_payment_receipt(payment_id, db_path=None):
-    """Mengambil rincian lengkap kuitansi pembayaran untuk keperluan cetak/PDF."""
+
     return query_db("""
         SELECT bp.*,
                b.bill_code, b.title as bill_title, b.period_number,
@@ -173,7 +164,7 @@ def get_bill_payment_receipt(payment_id, db_path=None):
     """, (payment_id,), one=True, db_path=db_path)
 
 def get_all_payments(start_date=None, end_date=None, student_id=None, bill_id=None, db_path=None):
-    """Mengambil seluruh riwayat transaksi pembayaran murid."""
+
     query = """
         SELECT bp.*,
                b.bill_code, b.period_number,
@@ -211,7 +202,7 @@ def get_all_payments(start_date=None, end_date=None, student_id=None, bill_id=No
     return query_db(query, args, db_path=db_path)
 
 def get_financial_overview(db_path=None):
-    """Menghitung agregasi keuangan eksekutif untuk Admin dan Pemilik."""
+
     bills = query_db("""
         SELECT
             COUNT(id) as total_bills_count,
@@ -244,12 +235,7 @@ def get_financial_overview(db_path=None):
     }
 
 def get_mentor_honor_summary(mentor_id=None, start_date=None, end_date=None, rate_per_session=None, db_path=None):
-    """
-    Menghitung rekapitulasi realisasi mengajar mentor dan perkiraan honor:
-    - Hanya menghitung sesi yang BENAR-BENAR TERLAKSANA (session_status='terlaksana' / status='hadir').
-    - Sesi siswa_berhalangan atau mentor_berhalangan TIDAK dihitung sebagai sesi terlaksana.
-    - Tarif per sesi opsional (default None = Menunggu Penetapan Pemilik).
-    """
+
     query = """
         SELECT m.id as mentor_id, m.full_name as mentor_name, m.phone as mentor_phone,
                m.expertise, m.status as mentor_status,
@@ -310,13 +296,8 @@ def get_mentor_honor_summary(mentor_id=None, start_date=None, end_date=None, rat
 
     return result
 
-
 def get_pending_new_students(db_path=None):
-    """
-    Mengambil data siswa yang telah ditambahkan jadwal belajarnya oleh Admin namun
-    pembayaran paketnya belum divalidasi oleh Pemilik (Owner).
-    Jika baru menginput data siswa saja (belum ada jadwal), tidak perlu validasi / tidak muncul di sini.
-    """
+
     return query_db("""
         SELECT st.*, p.full_name as parent_name, p.phone as parent_phone,
                GROUP_CONCAT(DISTINCT pr.name) as enrolled_programs,
@@ -337,9 +318,8 @@ def get_pending_new_students(db_path=None):
         ORDER BY st.created_at DESC
     """, db_path=db_path)
 
-
 def validate_new_student_payment(student_id, validated_by_user_id, db_path=None):
-    """Owner memvalidasi pembayaran murid baru dan membuka izin pembelajaran."""
+
     student = query_db("SELECT id, full_name, status FROM students WHERE id = ?", (student_id,), one=True, db_path=db_path)
     if not student:
         raise ValueError("Data siswa tidak ditemukan.")
@@ -358,9 +338,8 @@ def validate_new_student_payment(student_id, validated_by_user_id, db_path=None)
 
     return student
 
-
 def update_mentor_fee_rate(mentor_id, fee_per_session, fee_per_session_4=None, db_path=None):
-    """Owner memperbarui tarif honor default mentor per satu pertemuan (sesi) untuk paket 8 dan paket 4 pertemuan."""
+
     fee = float(fee_per_session)
     if fee < 0:
         raise ValueError("Tarif fee tidak boleh bernilai negatif.")
@@ -369,7 +348,7 @@ def update_mentor_fee_rate(mentor_id, fee_per_session, fee_per_session_4=None, d
         raise ValueError("Tarif fee paket 4 tidak boleh bernilai negatif.")
 
     execute_db("UPDATE mentors SET fee_per_session = ?, fee_per_session_4 = ? WHERE id = ?", (fee, fee_4, mentor_id), db_path=db_path)
-    # Perbarui kalkulasi honor yang belum ditransfer (siap_ditransfer) yang TIDAK memiliki tarif fee khusus
+
     execute_db("""
         UPDATE mentor_period_honor
         SET fee_per_session = ?, total_fee = completed_meetings * ?, updated_at = CURRENT_TIMESTAMP
@@ -383,14 +362,8 @@ def update_mentor_fee_rate(mentor_id, fee_per_session, fee_per_session_4=None, d
     """, (fee, fee, mentor_id), db_path=db_path)
     return fee, fee_4
 
-
 def get_mentor_student_program_fees(mentor_id, db_path=None):
-    """
-    Mengambil daftar murid dan program yang diajar oleh mentor tertentu,
-    beserta tarif fee khusus per sesi yang telah ditetapkan oleh Owner.
-    Jika satu siswa mengambil 2 program dengan mentor yang sama,
-    keduanya muncul sebagai baris terpisah sehingga Owner dapat menetapkan tarif berbeda untuk masing-masing program.
-    """
+
     query = """
         SELECT DISTINCT pairs.student_id, st.full_name as student_name, st.grade as student_grade,
                pairs.program_id, pr.name as program_name,
@@ -407,9 +380,9 @@ def get_mentor_student_program_fees(mentor_id, db_path=None):
             UNION
             SELECT student_id, program_id FROM schedules WHERE mentor_id = ? AND student_id IS NOT NULL AND program_id IS NOT NULL
             UNION
-            SELECT a.student_id, COALESCE(a.program_id, s.program_id) as program_id 
-            FROM attendance a 
-            LEFT JOIN schedules s ON a.schedule_id = s.id 
+            SELECT a.student_id, COALESCE(a.program_id, s.program_id) as program_id
+            FROM attendance a
+            LEFT JOIN schedules s ON a.schedule_id = s.id
             WHERE a.mentor_id = ? AND a.student_id IS NOT NULL AND COALESCE(a.program_id, s.program_id) IS NOT NULL
         ) pairs
         JOIN students st ON pairs.student_id = st.id
@@ -446,12 +419,8 @@ def get_mentor_student_program_fees(mentor_id, db_path=None):
 
     return results
 
-
 def save_mentor_student_program_fee(mentor_id, student_id, program_id, fee_per_session, notes=None, db_path=None):
-    """
-    Menyimpan atau memperbarui tarif fee per sesi untuk kombinasi mentor, murid, dan program tertentu.
-    Juga memperbarui kalkulasi honor periode yang belum ditransfer (siap_ditransfer) untuk kombinasi ini.
-    """
+
     fee = float(fee_per_session)
     if fee < 0:
         raise ValueError("Tarif fee per sesi tidak boleh bernilai negatif.")
@@ -473,7 +442,6 @@ def save_mentor_student_program_fee(mentor_id, student_id, program_id, fee_per_s
             VALUES (?, ?, ?, ?, ?)
         """, (mentor_id, student_id, program_id, fee, notes), db_path=db_path)
 
-    # Sinkronisasi ke honor yang belum ditransfer
     execute_db("""
         UPDATE mentor_period_honor
         SET fee_per_session = ?, total_fee = completed_meetings * ?, updated_at = CURRENT_TIMESTAMP
@@ -482,15 +450,13 @@ def save_mentor_student_program_fee(mentor_id, student_id, program_id, fee_per_s
 
     return fee
 
-
 def delete_mentor_student_program_fee(mentor_id, student_id, program_id, db_path=None):
-    """Menghapus tarif khusus murid & program mentor sehingga kembali ke tarif default mentor."""
+
     execute_db("""
         DELETE FROM mentor_student_program_fees
         WHERE mentor_id = ? AND student_id = ? AND program_id = ?
     """, (mentor_id, student_id, program_id), db_path=db_path)
 
-    # Kembalikan honor yang belum ditransfer ke tarif default
     m = query_db("SELECT fee_per_session, fee_per_session_4 FROM mentors WHERE id = ?", (mentor_id,), one=True, db_path=db_path)
     sp = query_db("SELECT meetings_per_period FROM student_programs WHERE student_id = ? AND program_id = ?", (student_id, program_id), one=True, db_path=db_path)
     mpp = int(sp["meetings_per_period"]) if (sp and "meetings_per_period" in sp.keys() and sp["meetings_per_period"]) else 8
@@ -507,12 +473,8 @@ def delete_mentor_student_program_fee(mentor_id, student_id, program_id, db_path
             WHERE mentor_id = ? AND student_id = ? AND program_id = ? AND status = 'siap_ditransfer'
         """, (rate, rate, mentor_id, student_id, program_id), db_path=db_path)
 
-
 def trigger_period_completion_billing_wa(student_id, program_id, completed_period_number, db_path=None):
-    """
-    Mengirim (atau mencatat simulasi) pesan penagihan WhatsApp secara otomatis
-    ketika suatu periode pembelajaran telah selesai (idempoten per siswa, program, dan periode).
-    """
+
     if db_path is not None:
         return None
     try:
@@ -571,19 +533,10 @@ def trigger_period_completion_billing_wa(student_id, program_id, completed_perio
     except Exception:
         return None
 
-
 def sync_and_get_mentor_period_honors(db_path=None):
-    """
-    Menyelaraskan data absensi (per 8 pertemuan terlaksana) ke dalam pencatatan fee honor mentor:
-    - 1 Periode Fee = 8 Pertemuan Selesai Terlaksana.
-    - Terdeteksi saat ada sesi absensi ke-8 (meeting_number = 8 atau kelipatan 8) yang telah diisi dan terlaksana.
-    - Fee dihitung per mentor yang mengajar di periode tersebut: (jumlah sesi diajar) × (fee_per_session).
-    - Menghasilkan status 'siap_ditransfer' bagi Owner jika sudah 8 pertemuan tapi belum ditransfer.
-    - Menyajikan peringatan bagi Pemilik untuk memberikan fee.
-    """
+
     from services.meeting_service import MEETINGS_PER_PERIOD
 
-    # Dapatkan seluruh kombinasi siswa & program yang memiliki absensi terlaksana
     pairs = query_db("""
         SELECT a.student_id, COALESCE(a.program_id, s.program_id) as program_id,
                st.full_name as student_name, pr.name as program_name
@@ -599,7 +552,6 @@ def sync_and_get_mentor_period_honors(db_path=None):
         st_id = pair["student_id"]
         pr_id = pair["program_id"]
 
-        # Dapatkan jumlah pertemuan per periode untuk siswa & program ini (default 8, atau 4 pertemuan)
         sp = query_db("""
             SELECT initial_periods_completed, initial_last_meeting, meetings_per_period
             FROM student_programs
@@ -608,7 +560,6 @@ def sync_and_get_mentor_period_honors(db_path=None):
         mpp = int(sp["meetings_per_period"]) if (sp and "meetings_per_period" in sp.keys() and sp["meetings_per_period"]) else 8
         mpp = mpp or 8
 
-        # Cari periode-periode yang sudah memiliki pertemuan ke-mpp selesai (atau minimal mpp pertemuan)
         periods_raw = query_db("""
             SELECT COALESCE(a.period_number, 1) as period_num,
                    COUNT(a.id) as sessions_in_period,
@@ -624,7 +575,6 @@ def sync_and_get_mentor_period_honors(db_path=None):
         for p_row in periods_raw:
             period_num = p_row["period_num"]
 
-            # Cek apakah ada offset pertemuan pra-sistem di periode ini dari student_programs
             pre_system_offset = 0
             if sp:
                 init_p = sp["initial_periods_completed"] or 1
@@ -632,7 +582,6 @@ def sync_and_get_mentor_period_honors(db_path=None):
                 if init_p == period_num and init_m > 0:
                     pre_system_offset = int(init_m)
 
-            # Cari mentor siapa saja yang mengajar dalam periode pertemuan ini
             mentor_sessions = query_db("""
                 SELECT a.mentor_id, m.full_name as mentor_name, m.fee_per_session, m.fee_per_session_4, COUNT(a.id) as count_sessions
                 FROM attendance a
@@ -645,7 +594,7 @@ def sync_and_get_mentor_period_honors(db_path=None):
 
             for ms in mentor_sessions:
                 m_id = ms["mentor_id"]
-                # Cek apakah ada tarif khusus mentor untuk murid dan program spesifik ini (Detail Fee Tentor)
+
                 custom_fee_row = query_db("""
                     SELECT fee_per_session FROM mentor_student_program_fees
                     WHERE mentor_id = ? AND student_id = ? AND program_id = ?
@@ -659,12 +608,9 @@ def sync_and_get_mentor_period_honors(db_path=None):
                     rate = float(ms["fee_per_session"] if ms["fee_per_session"] is not None else 35000.0)
                 sessions_count = int(ms["count_sessions"])
 
-                # Jika ada offset sesi pra-sistem (pertemuan 1-3 sebelum sistem),
-                # tambahkan ke mentor yang mengajar di periode ini agar total siklus menjadi lengkap
                 if pre_system_offset > 0:
                     sessions_count += pre_system_offset
 
-                # Batas maksimal per periode adalah mpp sesi pertemuan (misal 4 atau 8)
                 sessions_count = min(mpp, sessions_count)
                 total_fee = sessions_count * rate
 
@@ -715,12 +661,8 @@ def sync_and_get_mentor_period_honors(db_path=None):
         "transferred_count": transferred_count
     }
 
-
 def mark_mentor_honor_as_transferred(honor_id, transferred_by_user_id, notes=None, db_path=None):
-    """
-    Owner menandai bahwa fee honor 8 pertemuan untuk mentor sudah ditransfer.
-    Otomatis mengaktifkan peringatan penagihan ke wali murid untuk periode berikutnya!
-    """
+
     honor = query_db("SELECT * FROM mentor_period_honor WHERE id = ?", (honor_id,), one=True, db_path=db_path)
     if not honor:
         raise ValueError("Data honor tidak ditemukan.")
@@ -776,12 +718,8 @@ def mark_mentor_honor_as_transferred(honor_id, transferred_by_user_id, notes=Non
 
     return honor
 
-
 def update_mentor_period_honor_meetings(honor_id, meetings_count, db_path=None):
-    """
-    Owner menyesuaikan jumlah pertemuan/sesi yang dihitung untuk honor periode tertentu.
-    Misalnya jika ada pembagian sesi antar tentor atau penyesuaian sesi manual.
-    """
+
     honor = query_db("SELECT * FROM mentor_period_honor WHERE id = ?", (honor_id,), one=True, db_path=db_path)
     if not honor:
         raise ValueError("Data honor tidak ditemukan.")
@@ -797,13 +735,8 @@ def update_mentor_period_honor_meetings(honor_id, meetings_count, db_path=None):
     """, (count, total, honor_id), db_path=db_path)
     return {"id": honor_id, "completed_meetings": count, "total_fee": total}
 
-
 def get_billing_alerts_summary(db_path=None):
-    """
-    Mengambil daftar peringatan penagihan ke wali murid:
-    - Muncul saat fee mentor periode sebelumnya telah dibagikan (status 'sudah_ditransfer').
-    - Mengingatkan Admin dan Owner untuk menagih wali murid untuk periode berikutnya.
-    """
+
     return query_db("""
         SELECT h.id as honor_id, h.period_number, h.transferred_at, h.total_fee,
                m.full_name as mentor_name,
@@ -817,7 +750,7 @@ def get_billing_alerts_summary(db_path=None):
         JOIN programs pr ON h.program_id = pr.id
         LEFT JOIN parents p ON st.parent_id = p.id
         LEFT JOIN student_bills b ON st.id = b.student_id AND pr.id = b.program_id AND b.period_number = (h.period_number + 1)
-        WHERE h.status = 'sudah_ditransfer' 
+        WHERE h.status = 'sudah_ditransfer'
           AND h.billing_alert_active = 1
           AND b.id IS NOT NULL
           AND b.status != 'lunas'
@@ -825,13 +758,8 @@ def get_billing_alerts_summary(db_path=None):
         ORDER BY h.transferred_at DESC
     """, db_path=db_path)
 
-
 def record_owner_custom_payment(bill_id, amount, payment_option, target_total_amount=None, payment_date=None, payment_method="Transfer Bank", notes=None, recorded_by=None, db_path=None):
-    """
-    Owner mencatat pembayaran dari wali murid (bisa tunai / transfer):
-    - Jika 'lunas': Tagihan langsung lunas, sisa tunggakan = 0.
-    - Jika 'cicilan': Owner menentukan target nominal agar lunas, sistem mendeteksi sisa tunggakan yang belum dibayar.
-    """
+
     bill = query_db("SELECT * FROM student_bills WHERE id = ?", (bill_id,), one=True, db_path=db_path)
     if not bill:
         raise ValueError("Tagihan tidak ditemukan.")
@@ -851,7 +779,7 @@ def record_owner_custom_payment(bill_id, amount, payment_option, target_total_am
         new_total = max(current_total, new_paid)
         new_remaining = 0.0
         new_status = "lunas"
-    else:  # cicilan
+    else:
         if target_total_amount is not None and str(target_total_amount).strip() != "":
             new_total = float(target_total_amount)
         else:
@@ -863,7 +791,6 @@ def record_owner_custom_payment(bill_id, amount, payment_option, target_total_am
 
     receipt_number = generate_receipt_number()
 
-    # Catat ke bill_payments
     payment_id = execute_db("""
         INSERT INTO bill_payments (
             receipt_number, bill_id, student_id, program_id,
@@ -871,14 +798,12 @@ def record_owner_custom_payment(bill_id, amount, payment_option, target_total_am
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (receipt_number, bill_id, bill["student_id"], bill["program_id"], amount, payment_date, payment_method, recorded_by, notes), db_path=db_path)
 
-    # Perbarui student_bills
     execute_db("""
         UPDATE student_bills
         SET total_amount = ?, paid_amount = ?, remaining_amount = ?, status = ?, updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
     """, (new_total, new_paid, new_remaining, new_status, bill_id), db_path=db_path)
 
-    # Jika tagihan sudah lunas, nonaktifkan peringatan tagihan periode baru terkait periode sebelumnya
     if new_remaining == 0 or new_status == "lunas":
         execute_db("""
             UPDATE mentor_period_honor
@@ -886,24 +811,18 @@ def record_owner_custom_payment(bill_id, amount, payment_option, target_total_am
             WHERE student_id = ? AND program_id = ? AND period_number <= ?
         """, (bill["student_id"], bill["program_id"], int(bill["period_number"] or 1)), db_path=db_path)
 
-    # Jika siswa baru masih dalam status menunggu_validasi, otomatis validasi jika pembayaran lunas
     st = query_db("SELECT payment_status FROM students WHERE id = ?", (bill["student_id"],), one=True, db_path=db_path)
     if st and st["payment_status"] == "menunggu_validasi" and (payment_option == "lunas" or new_remaining == 0):
         validate_new_student_payment(bill["student_id"], recorded_by, db_path=db_path)
 
     return payment_id, receipt_number, new_remaining
 
-
 def record_operational_cash_transaction(
     transaction_type, category, amount, transaction_date=None,
     description="", payment_method="Tunai", receipt_ref=None,
     recorded_by=None, db_path=None
 ):
-    """
-    Mencatat transaksi kas operasional manual (kas masuk atau keluar):
-    - Digunakan oleh Owner untuk mencatat pemasukan non-les (misal modul, pendaftaran manual)
-      atau pengeluaran operasional (sewa, listrik, internet, ATK, konsumsi, dll).
-    """
+
     if transaction_type not in ("masuk", "keluar"):
         raise ValueError("Tipe transaksi harus 'masuk' atau 'keluar'.")
     amount = float(amount or 0)
@@ -932,11 +851,8 @@ def record_operational_cash_transaction(
 
     return tx_id
 
-
 def delete_operational_cash_transaction(tx_id, user_id=None, db_path=None):
-    """
-    Menghapus rekaman transaksi kas operasional manual.
-    """
+
     tx = query_db("SELECT * FROM operational_cash_transactions WHERE id = ?", (tx_id,), one=True, db_path=db_path)
     if not tx:
         return {"success": False, "message": "Transaksi kas operasional tidak ditemukan."}
@@ -944,19 +860,12 @@ def delete_operational_cash_transaction(tx_id, user_id=None, db_path=None):
     execute_db("DELETE FROM operational_cash_transactions WHERE id = ?", (tx_id,), db_path=db_path)
     return {"success": True, "message": f"Transaksi kas {tx['transaction_type']} #{tx_id} ({tx['category']}) berhasil dihapus."}
 
-
 def get_monthly_finance_report(month_str=None, db_path=None):
-    """
-    Menghasilkan laporan keuangan kas masuk (pembayaran orang tua) & kas keluar (honor mentor):
-    - Filter per bulan (format 'YYYY-MM', misal '2026-11' atau 'all').
-    - Menghitung Total Uang Masuk, Total Uang Keluar, dan Saldo Kas Bersih.
-    - Menghasilkan daftar riwayat transaksi kas terpadu (kronologis descending).
-    """
+
     now = datetime.now()
     if not month_str:
         month_str = now.strftime("%Y-%m")
 
-    # Ambil daftar bulan yang tersedia dari riwayat transaksi
     months_query = query_db("""
         SELECT DISTINCT strftime('%Y-%m', payment_date) as ym FROM bill_payments WHERE payment_date IS NOT NULL
         UNION
@@ -969,7 +878,6 @@ def get_monthly_finance_report(month_str=None, db_path=None):
     if month_str != "all" and month_str not in available_months:
         available_months.insert(0, month_str)
 
-    # 1. Uang Masuk (Pembayaran Tagihan / Cicilan dari Orang Tua)
     in_query = """
         SELECT bp.id, bp.receipt_number, bp.amount, bp.payment_date, bp.payment_method, bp.notes,
                st.id as student_id, st.full_name as student_name,
@@ -991,7 +899,6 @@ def get_monthly_finance_report(month_str=None, db_path=None):
     in_query += " ORDER BY bp.payment_date DESC, bp.created_at DESC"
     income_records = query_db(in_query, in_args, db_path=db_path)
 
-    # 2. Uang Keluar (Honor / Fee Mengajar Tentor yang Telah Ditransfer)
     out_query = """
         SELECT h.id, h.total_fee as amount, h.transferred_at as expense_date, h.transfer_notes as notes,
                h.period_number, h.completed_meetings, h.fee_per_session,
@@ -1013,7 +920,6 @@ def get_monthly_finance_report(month_str=None, db_path=None):
     out_query += " ORDER BY h.transferred_at DESC"
     expense_records = query_db(out_query, out_args, db_path=db_path)
 
-    # 3. Transaksi Kas Operasional Manual (Kas Masuk & Keluar)
     op_query = """
         SELECT op.*, u.full_name as recorder_name
         FROM operational_cash_transactions op
@@ -1033,7 +939,6 @@ def get_monthly_finance_report(month_str=None, db_path=None):
     total_expense = sum(float(r["amount"] or 0) for r in expense_records) + sum(float(r["amount"] or 0) for r in op_expense)
     net_balance = total_income - total_expense
 
-    # Susun transaksi kas terpadu (gabungan masuk & keluar)
     transactions = []
     for inc in income_records:
         transactions.append({
@@ -1110,9 +1015,8 @@ def get_monthly_finance_report(month_str=None, db_path=None):
         "total_transactions_count": len(transactions)
     }
 
-
 def generate_finance_excel_report(month_str=None, db_path=None):
-    """Menghasilkan file Excel (.xlsx) resmi untuk rekapitulasi laporan keuangan bulanan."""
+
     import openpyxl
     from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
     from openpyxl.utils import get_column_letter
@@ -1121,11 +1025,9 @@ def generate_finance_excel_report(month_str=None, db_path=None):
     data = get_monthly_finance_report(month_str=month_str, db_path=db_path)
     wb = openpyxl.Workbook()
 
-    # Sheet 1: Rekap Buku Kas
     ws = wb.active
     ws.title = "Rekap Buku Kas"
 
-    # Styling constants
     navy_fill = PatternFill(start_color="1E3A8A", end_color="1E3A8A", fill_type="solid")
     header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
     title_font = Font(name="Calibri", size=15, bold=True, color="1E3A8A")
@@ -1141,14 +1043,12 @@ def generate_finance_excel_report(month_str=None, db_path=None):
     )
     summary_fill = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
 
-    # Header title
     ws["A1"] = "BIMBEL DESI PRIVAT - REKAPITULASI LAPORAN KEUANGAN KAS"
     ws["A1"].font = title_font
     period_label = "Semua Riwayat Transaksi" if data["selected_month"] == "all" else f"Periode: {data['selected_month']}"
     ws["A2"] = f"{period_label} | Dicetak otomatis oleh Sistem Desi Privat pada {datetime.now().strftime('%d-%m-%Y %H:%M')}"
     ws["A2"].font = subtitle_font
 
-    # Summary KPI block
     ws["A4"] = "RINGKASAN EKSEKUTIF"
     ws["A4"].font = bold_font
     ws["A5"] = "Total Uang Masuk (Wali Murid & Operasional):"
@@ -1166,7 +1066,6 @@ def generate_finance_excel_report(month_str=None, db_path=None):
     ws["B7"].number_format = '"Rp "#,##0'
     ws["B7"].font = bold_font
 
-    # Table headers
     headers = ["No", "Tanggal", "Jenis Kas", "Kategori", "Pihak Terkait", "Deskripsi / Program", "Uang Masuk (Rp)", "Uang Keluar (Rp)", "Keterangan / Ref", "Petugas"]
     row_idx = 9
     for col_idx, h in enumerate(headers, 1):
@@ -1175,12 +1074,11 @@ def generate_finance_excel_report(month_str=None, db_path=None):
         cell.font = header_font
         cell.alignment = Alignment(horizontal="center", vertical="center")
 
-    # Populate rows
     for i, t in enumerate(data["transactions"], 1):
         row_idx += 1
         ws.cell(row=row_idx, column=1, value=i).alignment = Alignment(horizontal="center")
         ws.cell(row=row_idx, column=2, value=str(t["date"])[:19]).alignment = Alignment(horizontal="center")
-        
+
         type_cell = ws.cell(row=row_idx, column=3, value=t["type_label"])
         type_cell.alignment = Alignment(horizontal="center")
         if t["type"] == "masuk":
@@ -1206,7 +1104,6 @@ def generate_finance_excel_report(month_str=None, db_path=None):
         for c in range(1, 11):
             ws.cell(row=row_idx, column=c).border = thin_border
 
-    # Total row
     row_idx += 1
     total_label = ws.cell(row=row_idx, column=1, value="TOTAL KESELURUHAN")
     total_label.font = bold_font
@@ -1228,7 +1125,6 @@ def generate_finance_excel_report(month_str=None, db_path=None):
         cell.fill = summary_fill
         cell.border = thin_border
 
-    # Adjust column widths
     for col in ws.columns:
         max_len = 0
         col_letter = get_column_letter(col[0].column)
@@ -1245,12 +1141,7 @@ def generate_finance_excel_report(month_str=None, db_path=None):
     return output
 
 def correct_bill_payment(payment_id, new_amount, reason="", user_id=None, db_path=None):
-    """
-    Mengoreksi nominal pembayaran salah ketik oleh admin/owner:
-    - Menyesuaikan nominal pembayaran di bill_payments
-    - Menghitung ulang paid_amount, remaining_amount, dan status tagihan di student_bills
-    - Mencatat audit trail dengan alasan koreksi
-    """
+
     from services.audit_service import log_audit
 
     if isinstance(payment_id, (tuple, list)):
@@ -1275,7 +1166,6 @@ def correct_bill_payment(payment_id, new_amount, reason="", user_id=None, db_pat
     old_amount = float(pay["amount"] or 0)
     diff = new_amount - old_amount
 
-    # Hitung total pembayaran baru untuk tagihan ini
     curr_paid = float(bill["paid_amount"] or 0)
     new_paid = max(0.0, curr_paid + diff)
     total_bill = float(bill["total_amount"] or 0)
@@ -1288,7 +1178,6 @@ def correct_bill_payment(payment_id, new_amount, reason="", user_id=None, db_pat
     else:
         new_status = "belum_lunas"
 
-    # Update payment
     correction_note = f" [Koreksi Rp {old_amount:,.0f} -> Rp {new_amount:,.0f}: {reason.strip()}]"
     execute_db("""
         UPDATE bill_payments
@@ -1296,14 +1185,12 @@ def correct_bill_payment(payment_id, new_amount, reason="", user_id=None, db_pat
         WHERE id = ?
     """, (new_amount, correction_note, payment_id), db_path=db_path)
 
-    # Update bill
     execute_db("""
         UPDATE student_bills
         SET paid_amount = ?, remaining_amount = ?, status = ?, updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
     """, (new_paid, new_remaining, new_status, bill["id"]), db_path=db_path)
 
-    # Audit log
     if user_id:
         user = query_db("SELECT username FROM users WHERE id = ?", (user_id,), one=True, db_path=db_path)
         u_name = user["username"] if user else "system"
@@ -1323,12 +1210,7 @@ def correct_bill_payment(payment_id, new_amount, reason="", user_id=None, db_pat
     }
 
 def cancel_bill_payment(payment_id, reason="", user_id=None, db_path=None):
-    """
-    Membatalkan transaksi pembayaran (rollback):
-    - Mengurangi nominal terbayar dari tagihan student_bills
-    - Menghapus record dari bill_payments
-    - Mencatat audit trail dengan alasan pembatalan
-    """
+
     from services.audit_service import log_audit
 
     if isinstance(payment_id, (tuple, list)):
@@ -1359,17 +1241,14 @@ def cancel_bill_payment(payment_id, reason="", user_id=None, db_path=None):
 
     receipt_num = pay["receipt_number"]
 
-    # Hapus pembayaran
     execute_db("DELETE FROM bill_payments WHERE id = ?", (payment_id,), db_path=db_path)
 
-    # Update status dan nominal tagihan
     execute_db("""
         UPDATE student_bills
         SET paid_amount = ?, remaining_amount = ?, status = ?, updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
     """, (new_paid, new_remaining, new_status, bill["id"]), db_path=db_path)
 
-    # Audit log
     if user_id:
         user = query_db("SELECT username FROM users WHERE id = ?", (user_id,), one=True, db_path=db_path)
         u_name = user["username"] if user else "system"

@@ -19,7 +19,7 @@
     </div>
   </div>
   <div class="card-body">
-    <!-- PENCARIAN & FILTER -->
+
     <form method="GET" action="{{ url_for('admin.mentors') }}" class="filter-bar">
       <input
         type="text"
@@ -114,7 +114,6 @@
   </div>
 </div>
 
-<!-- MODAL TAMBAH MENTOR -->
 <div class="modal-overlay" id="addMentorModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -188,7 +187,6 @@
   </div>
 </div>
 
-<!-- MODAL UBAH MENTOR -->
 <div class="modal-overlay" id="editMentorModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -266,7 +264,7 @@
 </div>
 
 <script>
-  function togglePasswordField(btn) {
+function togglePasswordField(btn) {
     const input = btn.parentElement.querySelector("input");
     if (!input) return;
     const isPassword = input.type === "password";
@@ -357,7 +355,6 @@
   }
 </script>
 
-<!-- MODAL KELOLA KETERSEDIAAN WAKTU MENTOR -->
 <div class="modal-overlay" id="mentorAvailabilityModal">
   <div class="modal-content" style="max-width: 640px;">
     <div class="modal-header">
@@ -365,7 +362,7 @@
       <button class="modal-close-btn" onclick="closeModal('mentorAvailabilityModal')">&times;</button>
     </div>
     <div class="modal-body">
-      <!-- DAFTAR SLOT SAAT INI -->
+
       <div style="margin-bottom: 18px;">
         <label class="form-label" style="font-weight: 700; margin-bottom: 8px;">Daftar Slot Ketersediaan Waktu Saat Ini</label>
         <div id="availSlotsListContainer">
@@ -386,7 +383,6 @@
   </div>
 </div>
 
-<!-- MODAL PILIHAN HAPUS / NONAKTIFKAN MENTOR -->
 <div class="modal-overlay" id="deleteMentorModal">
   <div class="modal-content" style="max-width: 520px;">
     <div class="modal-header">
@@ -400,7 +396,6 @@
           Pilih tindakan untuk data mentor <strong id="deleteMentorName" style="color: var(--navy-dark);"></strong>:
         </p>
 
-        <!-- OPSI 1: HANYA ARSIP / NONAKTIFKAN -->
         <div style="background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
             <strong style="color: #92400E; font-size: 14px;">{{ icon('package') }} Opsi 1: Hanya Arsip / Nonaktifkan</strong>
@@ -414,7 +409,6 @@
           </button>
         </div>
 
-        <!-- OPSI 2: HAPUS OTOMATIS (PERMANEN) -->
         <div style="background: #FEF2F2; border: 1.5px solid #FCA5A5; border-radius: 8px; padding: 14px;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
             <strong style="color: #991B1B; font-size: 14px;">{{ icon('trash') }} Opsi 2: Hapus Otomatis (Permanen)</strong>
@@ -435,7 +429,7 @@
   </div>
 </div>
 <script>
-  let selectedMentorRow = null;
+let selectedMentorRow = null;
   let mentorEditMode = false;
 
   function toggleMentorEditMode() {
