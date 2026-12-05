@@ -10844,13 +10844,28 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
   }
 
   .dp-nav-login-btn,
+  .dp-login-home-btn,
   .dp-dash-logout-btn {
-    width: auto !important;
-    min-width: 78px !important;
+    width: 82px !important;
+    min-width: 82px !important;
     height: 36px !important;
     min-height: 36px !important;
-    padding: 0 14px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
     font-size: 0.84rem !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .dp-login-home-btn {
+    top: 18px !important;
+    right: 26px !important;
+  }
+
+  .dp-login-photo {
+    padding: 18px 26px 32px !important;
   }
 }
 
