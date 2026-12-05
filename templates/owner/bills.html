@@ -259,7 +259,6 @@
           <tr>
             <th>Kode</th>
             <th>Siswa &amp; Program</th>
-            <th>Periode</th>
             <th>Total</th>
             <th>Dibayar</th>
             <th>Sisa</th>
@@ -272,13 +271,12 @@
           <tr class="bill-row" data-status="{{ b.status }}">
             <td>
               <strong class="dp-tabular" style="color: var(--blue-brand);">{{ b.bill_code }}</strong>
-              <div style="font-size: 11px; color: var(--text-muted);">{{ b.created_at|date_indo if b.created_at else '-' }}</div>
+              <div style="font-size: 11px; color: var(--text-muted);">P{{ b.period_number }} · {{ b.created_at|date_indo if b.created_at else '-' }}</div>
             </td>
             <td>
               <strong style="color: var(--navy-dark); text-transform: capitalize;">{{ b.student_name }}</strong>
               <div style="font-size: 11.5px; color: var(--text-muted);">{{ b.program_name }}{% if b.parent_name %} · <span style="text-transform: capitalize;">{{ b.parent_name }}</span>{% endif %}</div>
             </td>
-            <td class="dp-tabular">P{{ b.period_number }}</td>
             <td class="dp-tabular" style="font-weight: 600; color: var(--navy-dark);">
               Rp {{ "{:,.0f}".format(b.total_amount).replace(",", ".") }}
             </td>
@@ -319,7 +317,7 @@
           </tr>
           {% else %}
           <tr>
-            <td colspan="8" style="text-align: center; padding: 24px; color: var(--gray-500);">
+            <td colspan="7" style="text-align: center; padding: 24px; color: var(--gray-500);">
               Belum ada data tagihan periode yang tercatat.
             </td>
           </tr>
