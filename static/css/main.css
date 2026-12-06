@@ -11762,6 +11762,37 @@ button[id^="btnToggle"][id$="Edit"] svg,
 }
 
 @media (max-width: 1024px) {
+  .dp-poster-edit-btn {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    font-size: 0 !important;
+  }
+
+  .dp-poster-edit-btn.dp-drawer-edit-btn {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+  }
+
+  .dp-poster-edit-btn span {
+    display: none !important;
+  }
+
+  .dp-sel-action[onclick*="edit"],
+  .dp-sel-action[onclick*="correct"] {
+    font-size: 0 !important;
+    gap: 0 !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+
   .dashboard-layout-grid.dp-admin-grid-v13 {
     display: flex !important;
     flex-direction: column !important;
@@ -12883,6 +12914,34 @@ button[id^="btnToggle"][id$="Edit"] svg,
   flex: 1;
 }
 
+.dp-bank-num-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.dp-bank-copy-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #64748B;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.dp-bank-copy-plain:hover {
+  color: #083A54;
+  background: #F1F5F9;
+}
+
 .dp-bank-number {
   font-size: 0.92rem;
   font-weight: 700;
@@ -13092,6 +13151,34 @@ button[id^="btnToggle"][id$="Edit"] svg,
 
 .dp-bank-info {
   min-width: 0;
+}
+
+.dp-bank-num-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.dp-bank-copy-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #64748B;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.dp-bank-copy-plain:hover {
+  color: #083A54;
+  background: #F1F5F9;
 }
 
 .dp-bank-number {

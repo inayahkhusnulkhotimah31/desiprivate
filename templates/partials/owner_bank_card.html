@@ -96,23 +96,25 @@
             <img src="{{ url_for('static', filename='images/banks/' ~ bank_slug ~ '.svg') }}" alt="{{ b.channel }}" class="dp-bank-logo-img" id="dpBankLogoImg-{{ bid }}" data-base-url="{{ url_for('static', filename='images/banks/') }}" width="76" height="26" decoding="async">
           </div>
           <div class="dp-bank-info">
-            <div class="dp-bank-number">{{ b.account_number }}</div>
+            <div class="dp-bank-num-row">
+              <div class="dp-bank-number">{{ b.account_number }}</div>
+              <button type="button" class="dp-bank-copy-plain" onclick="event.stopPropagation(); copyOwnerBankNumber(this)" data-acc="{{ b.account_number }}" title="Salin nomor rekening" aria-label="Salin nomor rekening">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
             <div class="dp-bank-sub">
               <span class="dp-bank-holder">a.n. {{ b.account_name }}</span>
               <span class="dp-bank-channel" id="dpBankChannelDisplay-{{ bid }}">{{ b.channel }}</span>
             </div>
           </div>
         </div>
+        {% if can_edit_banks and banks_list|length == 1 %}
         <div class="dp-bank-actions">
-          <button type="button" class="dp-bank-btn dp-bank-btn--primary dp-bank-btn--icon" onclick="event.stopPropagation(); copyOwnerBankNumber(this)" data-acc="{{ b.account_number }}" title="Salin nomor rekening" aria-label="Salin nomor rekening">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <button type="button" class="dp-bank-btn dp-bank-btn--ghost dp-bank-btn--icon" onclick="event.stopPropagation(); toggleBankEditById('{{ bid }}')" title="Ubah rekening" aria-label="Ubah rekening">
+            {{ icon('edit') }}
           </button>
-          {% if can_edit_banks and banks_list|length == 1 %}
-            <button type="button" class="dp-bank-btn dp-bank-btn--ghost dp-bank-btn--icon" onclick="event.stopPropagation(); toggleBankEditById('{{ bid }}')" title="Ubah rekening" aria-label="Ubah rekening">
-              {{ icon('edit') }}
-            </button>
-          {% endif %}
         </div>
+        {% endif %}
       </div>
 
       {% if can_edit_banks %}
