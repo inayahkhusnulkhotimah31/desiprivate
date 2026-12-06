@@ -95,91 +95,62 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="mentorFeeModal">
-  <div class="modal-content" style="max-width: 900px; width: 95%;">
+<div class="modal-overlay" id="mentorFeeModal" role="dialog" aria-modal="true">
+  <div class="modal-dialog" style="max-width: 780px; width: 94vw;">
     <div class="modal-header">
-      <div>
-        <div class="modal-title">
-          Detail Honor Mentor: <span id="modalMentorName" style="color: var(--blue-brand); font-weight: 700;">-</span>
-        </div>
-        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-          Pengaturan tarif honor mengajar per sesi untuk setiap murid &amp; program bimbingan privat.
-        </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="modal-title">Honor <span id="modalMentorName" style="color: var(--blue-brand);">-</span></div>
+        <span id="modalTableCount" class="badge badge-info" style="font-size: 11px;">0</span>
       </div>
       <button type="button" class="modal-close-btn" onclick="closeModal('mentorFeeModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
 
-    <div class="modal-body" style="padding: 20px;">
+    <div class="modal-body" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div id="modalAlertBox" style="display: none; padding: 9px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;"></div>
 
-      <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <div style="font-size: 12.5px; color: var(--navy-dark); line-height: 1.5;">
-          <strong>Penetapan Fee Per Program:</strong> Tarif fee diatur spesifik untuk setiap kombinasi murid dan program les. Jika 1 murid mengambil 2 program berbeda (misalnya Matematika &amp; Bahasa Inggris), tarif fee masing-masing program dapat ditentukan secara terpisah oleh Pemilik.
+      <div class="table-responsive" style="max-height: 290px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <table class="table-desi" style="margin: 0; font-size: 12.5px;">
+          <thead style="position: sticky; top: 0; background: #f8fafc; z-index: 2;">
+            <tr>
+              <th>Siswa</th>
+              <th>Program</th>
+              <th style="width: 150px;">Tarif / Sesi</th>
+              <th style="text-align: right; width: 120px;">Per Periode</th>
+              <th style="text-align: right; width: 130px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="modalFeeTableBody">
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 24px; color: var(--gray-500);">Memuat...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <form id="addStudentFeeForm" onsubmit="submitNewStudentFee(event)" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: grid; grid-template-columns: 1fr 1fr 140px auto; gap: 8px; align-items: end;">
+        <div>
+          <label class="form-label" style="font-size: 11px; margin-bottom: 4px;">Siswa</label>
+          <select id="newFeeStudentSelect" required class="form-select form-select-sm" style="font-size: 12px;">
+            <option value="">Pilih siswa</option>
+          </select>
         </div>
-      </div>
-
-      <div id="modalAlertBox" style="display: none; padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 14px; font-size: 13px; font-weight: 600;"></div>
-
-      <div style="margin-bottom: 12px;">
-        <h4 style="font-size: 14px; font-weight: 700; color: var(--navy-dark); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
-          <span>Daftar Murid &amp; Program Bimbingan</span>
-          <span id="modalTableCount" class="badge badge-info" style="font-size: 11px;">0 Program</span>
-        </h4>
-        <div class="table-responsive" style="max-height: 280px; overflow-y: auto; border: 1px solid var(--gray-200); border-radius: var(--radius-sm);">
-          <table class="table-desi" style="margin: 0; font-size: 12px;">
-            <thead style="position: sticky; top: 0; background: var(--gray-50); z-index: 2;">
-              <tr>
-                <th style="width: 35px; text-align: center;">No</th>
-                <th>Nama Murid</th>
-                <th>Program Les</th>
-                <th style="text-align: center;">Paket</th>
-                <th style="min-width: 140px;">Tarif Fee / Sesi</th>
-                <th style="min-width: 130px; text-align: right;">Estimasi 1 Periode</th>
-                <th style="text-align: center; width: 140px;">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="modalFeeTableBody">
-              <tr>
-                <td colspan="7" style="text-align: center; padding: 24px; color: var(--gray-500);">
-                  Memuat data murid &amp; program mentor...
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div>
+          <label class="form-label" style="font-size: 11px; margin-bottom: 4px;">Program</label>
+          <select id="newFeeProgramSelect" required class="form-select form-select-sm" style="font-size: 12px;">
+            <option value="">Pilih program</option>
+          </select>
         </div>
-      </div>
-
-      <div style="background: var(--blue-soft); border: 1px dashed var(--blue-brand); border-radius: var(--radius-md); padding: 16px;">
-        <h4 style="font-size: 13px; font-weight: 700; color: var(--navy-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-          <span>{{ icon('plus') }}</span> Tetapkan Fee Murid &amp; Program Baru untuk Mentor Ini
-        </h4>
-        <form id="addStudentFeeForm" onsubmit="submitNewStudentFee(event)" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) 120px; gap: 10px; align-items: flex-end;">
-          <div>
-            <label class="form-label" style="font-size: 11px; margin-bottom: 3px;">Pilih Siswa</label>
-            <select id="newFeeStudentSelect" required class="form-select form-select-sm" style="font-size: 12px;">
-              <option value="">Pilih siswa</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" style="font-size: 11px; margin-bottom: 3px;">Pilih Program Les</label>
-            <select id="newFeeProgramSelect" required class="form-select form-select-sm" style="font-size: 12px;">
-              <option value="">Pilih program</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" style="font-size: 11px; margin-bottom: 3px;">Tarif Fee / Sesi (Rp)</label>
-            <input type="number" id="newFeeRateInput" step="1000" min="0" required placeholder="Contoh: 40000" class="form-control form-control-sm" style="font-size: 12px; font-weight: 700;">
-          </div>
-          <button type="submit" class="btn btn-primary btn-sm" style="height: 31px; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px;">
-            Simpan Fee
-          </button>
-        </form>
-      </div>
+        <div>
+          <label class="form-label" style="font-size: 11px; margin-bottom: 4px;">Tarif / Sesi (Rp)</label>
+          <input type="number" id="newFeeRateInput" step="1000" min="0" required placeholder="40000" class="form-control form-control-sm" style="font-size: 12px; font-weight: 700;">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="height: 34px; font-size: 12px; white-space: nowrap;">
+          Simpan
+        </button>
+      </form>
     </div>
 
-    <div class="modal-footer" style="padding: 12px 20px; background: var(--gray-50); display: flex; justify-content: space-between; align-items: center;">
-      <span style="font-size: 11.5px; color: var(--text-muted);">
-        Perubahan fee langsung disinkronkan ke kalkulasi pencairan honor mentor yang belum ditransfer.
-      </span>
+    <div class="modal-footer" style="padding: 12px 20px; display: flex; justify-content: flex-end;">
       <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('mentorFeeModal')">Tutup</button>
     </div>
   </div>
@@ -272,46 +243,41 @@ async function loadMentorFeeData(mentorId) {
       const estHonor = effectiveFee * mpp;
 
       tr.innerHTML = `
-        <td style="text-align: center; font-weight: 600; color: var(--text-muted);">${index + 1}</td>
         <td>
           <strong style="color: var(--navy-dark);">${item.student_name}</strong>
-          <div style="font-size: 11px; color: var(--text-muted);">${item.student_grade || '-'}</div>
+          ${item.student_grade ? `<div style="font-size: 11px; color: var(--text-muted);">${item.student_grade}</div>` : ''}
         </td>
         <td>
-          <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-weight: 600;">${item.program_name}</span>
-        </td>
-        <td style="text-align: center;">
-          <span class="badge ${mpp === 4 ? 'badge-warning' : 'badge-info'}" style="font-size: 10.5px;">${mpp} Sesi</span>
+          <div style="font-weight: 600; color: var(--navy-primary);">${item.program_name}</div>
+          <div style="font-size: 11px; color: var(--text-muted);">${mpp} sesi / periode</div>
         </td>
         <td>
-          <div style="position: relative; max-width: 140px;">
-            <span style="position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font-size: 10px; font-weight: 700; color: var(--text-muted);">Rp</span>
+          <div style="position: relative; max-width: 132px;">
+            <span style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 600; color: var(--text-muted);">Rp</span>
             <input type="number" id="fee_input_${item.student_id}_${item.program_id}"
                    value="${Math.round(effectiveFee)}"
                    step="1000" min="0"
                    class="form-control form-control-sm"
-                   style="padding-left: 24px; font-size: 12px; font-weight: 700; color: var(--navy-dark); height: 28px;"
+                   style="padding-left: 26px; font-size: 12px; font-weight: 700; color: var(--navy-dark); height: 30px;"
                    oninput="updateRowEstimate(${item.student_id}, ${item.program_id}, ${mpp}, this.value)">
           </div>
         </td>
-        <td style="text-align: right; font-weight: 700; color: var(--navy-primary);" id="est_cell_${item.student_id}_${item.program_id}">
+        <td class="dp-tabular" style="text-align: right; font-weight: 700; color: var(--navy-dark); white-space: nowrap;" id="est_cell_${item.student_id}_${item.program_id}">
           ${formatRupiah(estHonor)}
         </td>
-        <td style="text-align: center;">
-          <div style="display: flex; gap: 4px; justify-content: center; align-items: center;">
-            <button type="button" class="btn btn-outline-primary btn-sm" style="padding: 2px 8px; font-size: 11px; font-weight: 600;"
+        <td style="text-align: right; white-space: nowrap;">
+          <div style="display: inline-flex; gap: 4px; align-items: center;">
+            <button type="button" class="btn btn-outline-primary btn-sm" style="padding: 3px 8px; font-size: 11px; font-weight: 600;"
                     onclick="saveSingleFee(${item.student_id}, ${item.program_id})">
               Simpan
             </button>
             ${isCustom ? `
-              <button type="button" class="btn btn-outline-secondary btn-sm" style="padding: 2px 6px; font-size: 11px;"
-                      title="Kembalikan ke tarif default mentor"
+              <button type="button" class="btn btn-secondary btn-sm" style="padding: 3px 7px; font-size: 11px;"
+                      title="Reset ke default"
                       onclick="resetSingleFee(${item.student_id}, ${item.program_id})">
                 Reset
               </button>
-            ` : `
-              <span class="badge badge-secondary" style="font-size: 10px; padding: 2px 5px;" title="Menggunakan tarif default">Default</span>
-            `}
+            ` : ''}
           </div>
         </td>
       `;
