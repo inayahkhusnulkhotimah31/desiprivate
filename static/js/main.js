@@ -288,6 +288,36 @@ document.addEventListener("focusout", function (e) {
       lbl.dataset.dpReqMarked = "1";
       lbl.insertAdjacentHTML("beforeend", ' <span style="color: #DC2626;" aria-hidden="true">*</span>');
     });
+
+    scope.querySelectorAll('input[type="password"]').forEach(function (pw) {
+      if (pw.dataset.dpPwEye || !pw.parentNode) return;
+      pw.dataset.dpPwEye = "1";
+      const parent = pw.parentElement;
+      if (parent && parent.querySelector('button[onclick*="togglePassword"]')) return;
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "position: relative; display: flex; align-items: center; width: 100%;";
+      pw.parentNode.insertBefore(wrap, pw);
+      wrap.appendChild(pw);
+      pw.style.paddingRight = "42px";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-no-auto-icon", "1");
+      btn.setAttribute("aria-label", "Tampilkan kata sandi");
+      btn.setAttribute("aria-pressed", "false");
+      btn.title = "Tampilkan kata sandi";
+      btn.style.cssText = "position: absolute; right: 8px; background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-muted, #64748b); display: inline-flex; align-items: center; justify-content: center;";
+      const eyeOpen = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const eyeClosed = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      btn.innerHTML = eyeOpen;
+      btn.addEventListener("click", function () {
+        const show = pw.type === "password";
+        pw.type = show ? "text" : "password";
+        btn.setAttribute("aria-pressed", show ? "true" : "false");
+        btn.title = show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi";
+        btn.innerHTML = show ? eyeClosed : eyeOpen;
+      });
+      wrap.appendChild(btn);
+    });
   }
 
   let timer = null;

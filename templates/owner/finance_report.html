@@ -32,16 +32,16 @@
 </style>
 
 <div class="dp-bill-kpis">
-  <div class="dp-bill-kpi" onclick="filterFinanceType('masuk')" style="cursor: pointer;" title="Filter uang masuk">
-    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total uang masuk</span><span class="dp-bill-kpi-sub">{{ report.income_records|length }} transaksi</span></div>
-    <div class="dp-bill-kpi-val dp-tabular">Rp {{ "{:,.0f}".format(report.total_income).replace(",", ".") }}</div>
+  <div class="dp-bill-kpi dp-bill-kpi--primary" onclick="filterFinanceType('masuk')" style="cursor: pointer;" title="Filter uang masuk">
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total uang masuk</span></div>
+    <div class="dp-bill-kpi-val dp-tabular"><span style="color: #059669;">Rp</span> {{ "{:,.0f}".format(report.total_income).replace(",", ".") }}</div>
   </div>
   <div class="dp-bill-kpi" onclick="filterFinanceType('keluar')" style="cursor: pointer;" title="Filter uang keluar">
-    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total uang keluar</span><span class="dp-bill-kpi-sub">{{ report.expense_records|length }} transaksi</span></div>
-    <div class="dp-bill-kpi-val dp-tabular">Rp {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }}</div>
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total uang keluar</span></div>
+    <div class="dp-bill-kpi-val dp-tabular"><span style="color: #dc2626;">Rp</span> {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }}</div>
   </div>
   <div class="dp-bill-kpi" onclick="filterFinanceType('all')" style="cursor: pointer;" title="Lihat semua mutasi">
-    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Saldo kas bersih</span><span class="dp-bill-kpi-sub">{{ report.transactions|length }} mutasi</span></div>
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Saldo kas bersih</span></div>
     <div class="dp-bill-kpi-val dp-tabular">Rp {{ "{:,.0f}".format(report.net_balance).replace(",", ".") }}</div>
   </div>
 </div>
@@ -364,18 +364,19 @@ const opExpenseCategories = [
       }
     });
     const kpis = document.querySelectorAll(".dp-bill-kpis .dp-bill-kpi");
+    const fmtHtml = function (n, color) {
+      const val = Math.round(n).toLocaleString("id-ID");
+      return color ? '<span style="color:' + color + ';">Rp</span> ' + val : "Rp " + val;
+    };
     const fmt = function (n) { return "Rp " + Math.round(n).toLocaleString("id-ID"); };
     if (kpis[0]) {
-      kpis[0].querySelector(".dp-bill-kpi-val").textContent = fmt(sumIn);
-      kpis[0].querySelector(".dp-bill-kpi-sub").textContent = cntIn + " transaksi";
+      kpis[0].querySelector(".dp-bill-kpi-val").innerHTML = fmtHtml(sumIn, "#059669");
     }
     if (kpis[1]) {
-      kpis[1].querySelector(".dp-bill-kpi-val").textContent = fmt(sumOut);
-      kpis[1].querySelector(".dp-bill-kpi-sub").textContent = cntOut + " transaksi";
+      kpis[1].querySelector(".dp-bill-kpi-val").innerHTML = fmtHtml(sumOut, "#dc2626");
     }
     if (kpis[2]) {
       kpis[2].querySelector(".dp-bill-kpi-val").textContent = fmt(sumIn - sumOut);
-      kpis[2].querySelector(".dp-bill-kpi-sub").textContent = (cntIn + cntOut) + " mutasi";
     }
     const tf = document.querySelector("tfoot tr");
     if (tf && tf.children.length >= 3) {
