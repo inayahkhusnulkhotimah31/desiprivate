@@ -1,30 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Riwayat Absensi: {{ student.full_name }} (Pemilik){% endblock %}
-{% block page_title %}Detail Riwayat Absensi &amp; Bukti Dokumentasi{% endblock %}
-{% block page_subtitle %}Pemeriksaan sesi bimbingan, pencapaian materi, dan verifikasi foto kehadiran mentor untuk {{ student.full_name }}{% endblock %}
+{% block title %}Riwayat Absensi: {{ student.full_name }}{% endblock %}
+{% block page_title %}Detail Absensi Siswa{% endblock %}
+{% block page_subtitle %}Riwayat sesi bimbingan, materi, dan dokumentasi foto{% endblock %}
 
 {% block content %}
 <style>
-.doc-thumb {
-    width: 60px;
-    height: 60px;
+  .doc-thumb {
+    width: 48px;
+    height: 48px;
     border-radius: 8px;
     object-fit: cover;
-    border: 1.5px solid var(--border-subtle, #cbd5e1);
+    border: 1px solid #cbd5e1;
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
   .doc-thumb:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transform: scale(1.06);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
     border-color: var(--blue-brand);
   }
-
   .lightbox-backdrop {
     display: none;
     position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(15, 23, 42, 0.85);
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
     z-index: 9999;
     align-items: center;
     justify-content: center;
@@ -32,165 +31,127 @@
   }
   .lightbox-content {
     background: #ffffff;
-    border-radius: 12px;
-    max-width: 680px;
+    border-radius: 14px;
+    max-width: 640px;
     width: 100%;
     max-height: 90vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
-    animation: zoomIn 0.2s ease;
-  }
-  @keyframes zoomIn {
-    from { transform: scale(0.95); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.3);
   }
 </style>
 
-<div class="card" style="margin-bottom: 12px; border-left: 4px solid var(--blue-brand);">
-  <div class="card-body" style="padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-    <div>
-      <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--blue-brand); letter-spacing: 0.5px;">
-        Profil Siswa Bimbingan
+{% set g = (student.grade or '')|string|trim %}
+{% set g_disp = ('Kelas ' ~ g) if g.isdigit() else g %}
+<div class="dp-bill-kpis" style="margin-bottom: 12px;">
+  <div class="dp-bill-kpi">
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Siswa</span></div>
+    <div class="dp-bill-kpi-val" style="font-size: 1.05rem; text-transform: capitalize;">{{ student.full_name }}</div>
+    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">{{ student.school or '—' }}{% if g_disp %} · {{ g_disp }}{% endif %}</div>
+  </div>
+  <div class="dp-bill-kpi">
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Wali Murid</span></div>
+    <div class="dp-bill-kpi-val" style="font-size: 1.05rem; text-transform: capitalize;">{{ student.parent_name or '—' }}</div>
+    {% if student.parent_phone %}
+      <div style="font-size: 12px; margin-top: 2px;">
+        <a href="{{ wa_direct_url(student.parent_phone, 'Halo Bapak/Ibu ' ~ (student.parent_name or '') ~ ', saya dari DESI PRIVATE ingin berkoordinasi terkait absensi pembelajaran ' ~ (student.full_name or '') ~ '.') }}" target="_blank" rel="noopener noreferrer" class="dp-tabular" style="color: var(--blue-brand); font-weight: 600; text-decoration: none;">{{ student.parent_phone|phone_indo }}</a>
       </div>
-      <h2 style="margin: 4px 0 0 0; font-size: 20px; color: var(--navy-dark); font-weight: 800;">
-        {{ student.full_name }}
-      </h2>
-      <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">
-        {{ student.school or 'Sekolah' }} - {{ student.grade or '-' }} - Wali: <strong>{{ student.parent_name or '-' }}</strong>
-        {% if student.parent_phone %}
-          ({{ student.parent_phone }})
-        {% endif %}
-      </div>
-    </div>
-    <div style="display: flex; gap: 8px;">
-      <a href="{{ url_for('owner.attendance') }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
-        {{ icon('arrow-left') }} Kembali ke Dashboard Absensi
-      </a>
-    </div>
+    {% endif %}
+  </div>
+  <div class="dp-bill-kpi">
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total Sesi</span></div>
+    <div class="dp-bill-kpi-val dp-tabular">{{ attendance_list|length }}</div>
+    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">{{ student_programs|length }} program aktif</div>
   </div>
 </div>
 
 <div class="card">
-  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-    <div class="card-title">Riwayat Absensi &amp; Dokumentasi Sesi
-    </div>
-
-    <form method="GET" action="{{ url_for('owner.student_attendance_detail', student_id=student.id) }}" style="display: flex; align-items: center; gap: 10px; margin: 0;">
-      <label for="programFilter" style="font-size: 12.5px; font-weight: 600; color: var(--navy-dark); white-space: nowrap;">
-        Filter Program:
-      </label>
-      <select id="programFilter" name="program_id" class="form-select form-select-sm" onchange="this.form.submit()" style="font-size: 12.5px; min-width: 220px; border-radius: 6px;">
-        <option value="">Semua Program Les ({{ all_attendance_count }})</option>
+  <div class="card-header">
+    <div class="card-title">Riwayat Absensi &amp; Dokumentasi</div>
+    <a href="{{ url_for('owner.attendance') }}" class="btn btn-secondary btn-sm">
+      {{ icon('arrow-left') }} Kembali
+    </a>
+  </div>
+  <div class="card-body">
+    <form method="GET" action="{{ url_for('owner.student_attendance_detail', student_id=student.id) }}" class="filter-bar">
+      <select id="programFilter" name="program_id" class="form-select" style="max-width: 260px;" onchange="this.form.submit()">
+        <option value="">Semua program ({{ all_attendance_count }})</option>
         {% for pr in student_programs %}
-          <option value="{{ pr.id }}" {% if selected_program_id == pr.id %}selected{% endif %}>
-            {{ pr.name }}
-          </option>
+          <option value="{{ pr.id }}" {% if selected_program_id == pr.id %}selected{% endif %}>{{ pr.name }}</option>
         {% endfor %}
       </select>
     </form>
-  </div>
-  <div class="card-body" style="padding: 0;">
-    <div class="table-responsive">
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Riwayat Absensi Siswa">
       <table class="table-desi">
         <thead>
           <tr>
-            <th style="width: 18%;">Tanggal &amp; Waktu</th>
-            <th style="width: 14%;">Program Les</th>
-            <th style="width: 16%;">Sesi &amp; Periode</th>
-            <th style="width: 14%;">Mentor</th>
-            <th style="width: 12%;">Status Kehadiran</th>
-            <th style="width: 16%;">Materi &amp; Catatan</th>
-            <th style="width: 10%; text-align: center;">Dokumentasi Foto</th>
+            <th>Tanggal &amp; Waktu</th>
+            <th>Program &amp; Sesi</th>
+            <th>Mentor</th>
+            <th>Status</th>
+            <th>Materi &amp; Catatan</th>
+            <th style="text-align: center; width: 90px;">Foto</th>
           </tr>
         </thead>
         <tbody>
           {% for a in attendance_list %}
           <tr>
-            <td>
-              <strong style="color: var(--navy-dark); font-size: 13.5px;">{{ a.schedule_date|date_indo }}</strong>
-              <div style="font-size: 11.5px; color: var(--blue-brand); margin-top: 2px;">
-                {{ a.start_time }} - {{ a.end_time }}
-              </div>
+            <td style="white-space: nowrap;">
+              <strong style="color: var(--navy-dark); font-size: 13px;">{{ a.schedule_date|date_indo }}</strong>
+              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;" class="dp-tabular">{{ a.start_time }} – {{ a.end_time }}</div>
             </td>
             <td>
-              <strong style="color: var(--navy-primary); font-size: 13px;">{{ a.program_name }}</strong>
-            </td>
-            <td>
+              <div style="font-weight: 600; color: var(--navy-dark);">{{ a.program_name }}</div>
               {% if a.meeting_number and a.period_number %}
-                <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 11.5px; font-weight: 700; border-radius: 4px;">
-                  Periode {{ a.period_number }} - Pertemuan {{ a.meeting_number }}
-                </span>
-                {% if a.cumulative_meeting %}
-                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">
-                    Total Pertemuan Ke-{{ a.cumulative_meeting }}
-                  </div>
-                {% endif %}
-              {% else %}
-                <span style="font-size: 12px; color: var(--gray-400);">-</span>
+                <div style="font-size: 11.5px; color: var(--blue-brand); font-weight: 600; margin-top: 2px;">
+                  Periode {{ a.period_number }} · Pertemuan {{ a.meeting_number }}
+                </div>
               {% endif %}
             </td>
             <td>
-              <strong style="color: var(--navy-dark); font-size: 13px;">{{ a.mentor_name }}</strong>
+              <strong style="color: var(--navy-dark); text-transform: capitalize;">{{ a.mentor_name }}</strong>
             </td>
             <td>
               {% if a.status == 'hadir' and (a.session_status == 'terlaksana' or not a.session_status) %}
-                <span class="badge badge-success" style="font-size: 11px;">Hadir (Terlaksana)</span>
+                <span class="badge badge-success">Hadir</span>
               {% elif a.session_status == 'siswa_berhalangan' or a.status == 'izin' %}
-                <span class="badge badge-warning" style="font-size: 11px;">Siswa Berhalangan</span>
+                <span class="badge badge-warning">Berhalangan</span>
               {% else %}
-                <span class="badge badge-danger" style="font-size: 11px;">{{ a.status|capitalize }}</span>
+                <span class="badge badge-danger">{{ a.status|capitalize }}</span>
               {% endif %}
             </td>
-            <td>
+            <td style="max-width: 260px; white-space: normal; word-break: break-word;">
               {% if a.topics_covered %}
-                <div style="font-size: 12.5px; font-weight: 600; color: var(--navy-dark);">
-                  {{ a.topics_covered }}
-                </div>
+                <div style="font-size: 12.5px; font-weight: 600; color: var(--navy-dark);">{{ a.topics_covered }}</div>
               {% endif %}
               {% if a.progress_notes or a.notes %}
-                <div style="font-size: 11.5px; color: var(--gray-600); margin-top: 3px;">
-                  {{ a.progress_notes or a.notes }}
-                </div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">{{ a.progress_notes or a.notes }}</div>
               {% elif not a.topics_covered %}
-                <span style="font-size: 11.5px; color: var(--gray-400); font-style: italic;">Sesi bimbingan selesai</span>
+                <span style="font-size: 12px; color: var(--text-muted);">—</span>
               {% endif %}
             </td>
             <td style="text-align: center;">
               {% if a.documentation_photo %}
-                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                  <img
-                    src="{{ url_for('serve_session_photo', filename=a.documentation_photo) }}"
-                    alt="Foto Sesi"
-                    class="doc-thumb"
-                    onclick="openPhotoLightbox('{{ url_for('serve_session_photo', filename=a.documentation_photo) }}', '{{ student.full_name }}', '{{ a.program_name }}', '{{ a.schedule_date|date_indo }}', 'Periode {{ a.period_number }} - Pertemuan {{ a.meeting_number }}')"
-                    title="Klik untuk memperbesar foto bukti"
-                  >
-                  <button
-                    type="button"
-                    class="btn btn-link btn-sm"
-                    style="font-size: 10.5px; padding: 0; color: var(--blue-brand); text-decoration: none;"
-                    onclick="openPhotoLightbox('{{ url_for('serve_session_photo', filename=a.documentation_photo) }}', '{{ student.full_name }}', '{{ a.program_name }}', '{{ a.schedule_date|date_indo }}', 'Periode {{ a.period_number }} - Pertemuan {{ a.meeting_number }}')"
-                  >
-                    Perbesar
-                  </button>
-                </div>
+                <img
+                  src="{{ url_for('serve_session_photo', filename=a.documentation_photo) }}"
+                  alt="Foto Sesi"
+                  class="doc-thumb"
+                  onclick="openPhotoLightbox('{{ url_for('serve_session_photo', filename=a.documentation_photo) }}', '{{ student.full_name|escape }}', '{{ a.program_name|escape }}', '{{ a.schedule_date|date_indo }}', 'Periode {{ a.period_number }} · Pertemuan {{ a.meeting_number }}')"
+                  title="Klik untuk perbesar"
+                >
               {% elif a.documentation_status == 'menunggu' %}
-                <span class="badge badge-warning" style="font-size: 10.5px;" title="{{ a.documentation_pending_reason or 'Menunggu unggahan foto' }}">
-                  Foto Tertunda
-                </span>
+                <span class="badge badge-warning" title="{{ a.documentation_pending_reason or 'Menunggu foto' }}">Tertunda</span>
               {% else %}
-                <span style="font-size: 11px; color: var(--gray-400); font-style: italic;">
-                  Tidak ada foto
-                </span>
+                <span style="color: var(--text-muted);">—</span>
               {% endif %}
             </td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="7" style="text-align: center; padding: 40px; color: var(--gray-500);">
-              Belum ada riwayat absensi untuk kriteria program yang dipilih.
+            <td colspan="6" style="text-align: center; padding: 32px; color: var(--text-muted);">
+              Belum ada riwayat absensi untuk program yang dipilih.
             </td>
           </tr>
           {% endfor %}
@@ -202,22 +163,17 @@
 
 <div id="photoLightboxModal" class="lightbox-backdrop" onclick="if(event.target === this) closePhotoLightbox()">
   <div class="lightbox-content">
-    <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border-subtle, #e2e8f0); background: #f8fafc;">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid #e2e8f0;">
       <div>
-        <h4 id="lightboxTitle" style="margin: 0; font-size: 15px; color: var(--navy-dark); font-weight: 700;">
-          Bukti Dokumentasi Sesi Belajar
-        </h4>
+        <h4 id="lightboxTitle" style="margin: 0; font-size: 14.5px; color: var(--navy-dark); font-weight: 700;">Dokumentasi Sesi</h4>
         <div id="lightboxSubtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></div>
       </div>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="closePhotoLightbox()" style="padding: 4px 10px;">
-        Tutup
+      <button type="button" class="modal-close-btn" onclick="closePhotoLightbox()" aria-label="Tutup">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <div style="padding: 16px; background: #0f172a; text-align: center; max-height: 70vh; overflow-y: auto;">
-      <img id="lightboxImage" src="" alt="Bukti Sesi" style="max-width: 100%; max-height: 60vh; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
-    </div>
-    <div style="padding: 10px 20px; font-size: 12px; color: var(--text-muted); background: #f8fafc; border-top: 1px solid var(--border-subtle, #e2e8f0); text-align: right;">
-      Dokumentasi hanya dapat diakses oleh Admin &amp; Pemilik (Owner) untuk verifikasi kehadiran.
+    <div style="padding: 16px; background: #0f172a; text-align: center; max-height: 72vh; overflow-y: auto;">
+      <img id="lightboxImage" src="" alt="Bukti Sesi" style="max-width: 100%; max-height: 64vh; border-radius: 8px;">
     </div>
   </div>
 </div>
