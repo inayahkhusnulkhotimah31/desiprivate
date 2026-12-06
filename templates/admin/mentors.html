@@ -78,7 +78,7 @@
             </td>
             <td>
               {% if m.phone %}
-                <a href="{{ wa_direct_url(m.phone, site_settings.wa_tpl_mentor) }}" target="_blank" rel="noopener noreferrer" class="dp-tabular" style="color: var(--blue-brand); font-weight: 600; text-decoration: none;" onclick="event.stopPropagation()" title="Chat WhatsApp {{ m.full_name }}">{{ m.phone }}</a>
+                <a href="{{ wa_direct_url(m.phone, site_settings.wa_tpl_mentor) }}" target="_blank" rel="noopener noreferrer" class="dp-tabular" style="color: var(--blue-brand); font-weight: 600; text-decoration: none;" onclick="event.stopPropagation()" title="Chat WhatsApp {{ m.full_name }}">{{ m.phone|phone_indo }}</a>
               {% else %}
                 <div class="dp-tabular">—</div>
               {% endif %}

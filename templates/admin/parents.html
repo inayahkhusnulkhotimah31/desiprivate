@@ -75,7 +75,11 @@
               <strong style="color: var(--navy-dark); text-transform: capitalize;">{{ p.full_name }}</strong>
             </td>
             <td>
-              <div class="dp-tabular">{{ p.phone or '—' }}</div>
+              {% if p.phone %}
+                <a href="{{ wa_direct_url(p.phone, 'Halo Bapak/Ibu ' ~ (p.full_name or '') ~ ', saya dari DESI PRIVATE ingin berkoordinasi terkait bimbingan belajar ananda.') }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="dp-tabular" style="color: var(--blue-brand); font-weight: 600; text-decoration: none;">{{ p.phone|phone_indo }}</a>
+              {% else %}
+                <div class="dp-tabular">—</div>
+              {% endif %}
               {% if p.email %}
                 <div style="font-size: 11.5px; color: var(--text-muted);">{{ p.email }}</div>
               {% endif %}

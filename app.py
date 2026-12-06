@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from datetime import datetime
 from flask import Flask, Response, abort, redirect, render_template, request, send_from_directory, session, url_for
 from markupsafe import escape
@@ -149,6 +150,21 @@ def create_app(config_class=None):
 
     app.jinja_env.globals["wa_billing_url"] = format_wa_billing_url
     app.jinja_env.globals["wa_direct_url"] = build_wa_direct_url
+
+    @app.template_filter("phone_indo")
+    def phone_indo_filter(raw):
+        digits = re.sub(r"\D+", "", str(raw or ""))
+        if not digits:
+            return "—"
+        if digits.startswith("62"):
+            digits = "0" + digits[2:]
+        if len(digits) <= 4:
+            return digits
+        if len(digits) <= 8:
+            return f"{digits[:4]}-{digits[4:]}"
+        if len(digits) <= 12:
+            return f"{digits[:4]}-{digits[4:8]}-{digits[8:]}"
+        return f"{digits[:4]}-{digits[4:8]}-{digits[8:12]}-{digits[12:15]}"
 
     @app.context_processor
     def inject_global_data():

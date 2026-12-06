@@ -86,6 +86,74 @@ document.addEventListener("input", function (e) {
       el.value = nextVal;
       el.setSelectionRange(pos, pos);
     }
+    return;
+  }
+
+  if (el.id !== "dpSetWhatsapp" && (el.type === "tel" || nameAttr.indexOf("phone") !== -1 || idAttr.indexOf("phone") !== -1)) {
+    const formatPhone = function (digits) {
+      const d = digits.slice(0, 15);
+      if (d.length <= 4) return d;
+      if (d.length <= 8) return d.slice(0, 4) + "-" + d.slice(4);
+      if (d.length <= 12) return d.slice(0, 4) + "-" + d.slice(4, 8) + "-" + d.slice(8);
+      return d.slice(0, 4) + "-" + d.slice(4, 8) + "-" + d.slice(8, 12) + "-" + d.slice(12);
+    };
+    const posFromCount = function (formatted, count) {
+      if (count <= 0) return 0;
+      let seen = 0;
+      for (let i = 0; i < formatted.length; i++) {
+        if (/\d/.test(formatted[i])) {
+          seen++;
+          if (seen === count) return i + 1;
+        }
+      }
+      return formatted.length;
+    };
+    const pos = el.selectionStart || 0;
+    const digitsBefore = el.value.slice(0, pos).replace(/\D/g, "").length;
+    const formatted = formatPhone(el.value.replace(/\D/g, ""));
+    if (formatted !== el.value) {
+      el.value = formatted;
+      const nextPos = posFromCount(formatted, digitsBefore);
+      el.setSelectionRange(nextPos, nextPos);
+    }
+  }
+});
+
+document.addEventListener("keydown", function (e) {
+  const el = e.target;
+  if (!el || el.tagName !== "INPUT" || el.id === "dpSetWhatsapp") return;
+  const nameAttr = (el.getAttribute("name") || "").toLowerCase();
+  const idAttr = (el.id || "").toLowerCase();
+  if (!(el.type === "tel" || nameAttr.indexOf("phone") !== -1 || idAttr.indexOf("phone") !== -1)) return;
+  if (e.key === "-") {
+    e.preventDefault();
+    return;
+  }
+  if (e.key === "Backspace" && el.selectionStart === el.selectionEnd) {
+    const pos = el.selectionStart || 0;
+    if (pos > 0 && el.value[pos - 1] === "-") {
+      e.preventDefault();
+      const before = el.value.slice(0, pos).replace(/\D/g, "");
+      const after = el.value.slice(pos).replace(/\D/g, "");
+      const d = (before.slice(0, -1) + after).slice(0, 15);
+      let formatted = d;
+      if (d.length > 12) formatted = d.slice(0, 4) + "-" + d.slice(4, 8) + "-" + d.slice(8, 12) + "-" + d.slice(12);
+      else if (d.length > 8) formatted = d.slice(0, 4) + "-" + d.slice(4, 8) + "-" + d.slice(8);
+      else if (d.length > 4) formatted = d.slice(0, 4) + "-" + d.slice(4);
+      el.value = formatted;
+      let targetCount = Math.max(0, before.length - 1);
+      let nextPos = 0;
+      if (targetCount > 0) {
+        let seen = 0;
+        for (let i = 0; i < formatted.length; i++) {
+          if (/\d/.test(formatted[i])) {
+            seen++;
+            if (seen === targetCount) { nextPos = i + 1; break; }
+          }
+        }
+      }
+      el.setSelectionRange(nextPos, nextPos);
+    }
   }
 });
 
