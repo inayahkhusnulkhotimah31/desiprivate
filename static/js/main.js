@@ -9,9 +9,31 @@ window.addEventListener("wheel", dpPreventBackgroundScroll, { passive: false });
 window.addEventListener("touchmove", dpPreventBackgroundScroll, { passive: false });
 
 document.addEventListener("keydown", function (e) {
-  if (e.key !== "Enter" || e.isComposing) return;
+  if (e.isComposing) return;
   const ta = e.target && e.target.closest ? e.target.closest(".modal-dialog textarea") : null;
   if (!ta) return;
+
+  if (e.key === "Backspace" && (ta.id === "dpProgDesc" || ta.id === "dpProgFocus") && ta.selectionStart === ta.selectionEnd) {
+    const pos = ta.selectionStart || 0;
+    const val = ta.value || "";
+    const lineStart = val.lastIndexOf("\n", pos - 1) + 1;
+    const nextNl = val.indexOf("\n", pos);
+    const lineEnd = nextNl === -1 ? val.length : nextNl;
+    const lineText = val.slice(lineStart, lineEnd);
+    if (lineText.startsWith("• ") && pos <= lineStart + 2) {
+      e.preventDefault();
+      if (lineText.slice(2).trim() === "") {
+        const removeStart = lineStart > 0 ? lineStart - 1 : 0;
+        ta.value = val.slice(0, removeStart) + val.slice(lineEnd);
+        ta.setSelectionRange(removeStart, removeStart);
+      } else {
+        ta.setSelectionRange(lineStart + 2, lineStart + 2);
+      }
+      return;
+    }
+  }
+
+  if (e.key !== "Enter") return;
   if (e.shiftKey) {
     if (ta.id === "dpProgDesc" || ta.id === "dpProgFocus") {
       e.preventDefault();
@@ -33,6 +55,18 @@ document.addEventListener("keydown", function (e) {
   } else {
     form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
   }
+});
+
+document.addEventListener("focusout", function (e) {
+  const ta = e.target;
+  if (!ta || (ta.id !== "dpProgDesc" && ta.id !== "dpProgFocus")) return;
+  const cleaned = (ta.value || "")
+    .split(/\r?\n/)
+    .filter(function (line) {
+      return line.replace(/^[•\-*]\s*/, "").trim().length > 0;
+    })
+    .join("\n");
+  if (cleaned !== ta.value) ta.value = cleaned;
 });
 
 function lockPageScroll() {

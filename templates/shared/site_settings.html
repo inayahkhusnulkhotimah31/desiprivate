@@ -15,7 +15,7 @@
       <div class="dp-bank-edit-grid">
         <div class="dp-bank-field">
           <label for="dpSetWhatsapp">Nomor WhatsApp Admin</label>
-          <input type="text" id="dpSetWhatsapp" name="whatsapp_number" value="{{ settings.whatsapp_display }}" placeholder="08xx-xxxx-xxxx" required>
+          <input type="text" id="dpSetWhatsapp" name="whatsapp_number" value="{{ settings.whatsapp_display }}" placeholder="08xx-xxxx-xxxx" inputmode="numeric" autocomplete="tel" required>
         </div>
         <div class="dp-bank-field">
           <label for="dpSetInstagram">Instagram</label>
@@ -64,4 +64,62 @@
     {% include 'partials/owner_bank_card.html' %}
   </div>
 </div>
+<script>
+(function () {
+  const waInput = document.getElementById("dpSetWhatsapp");
+  if (!waInput) return;
+
+  function formatWa(digits) {
+    const d = digits.slice(0, 15);
+    if (d.length <= 4) return d;
+    if (d.length <= 8) return d.slice(0, 4) + "-" + d.slice(4);
+    if (d.length <= 12) return d.slice(0, 4) + "-" + d.slice(4, 8) + "-" + d.slice(8);
+    return d.slice(0, 4) + "-" + d.slice(4, 8) + "-" + d.slice(8, 12) + "-" + d.slice(12);
+  }
+
+  function posFromDigitCount(formatted, digitCount) {
+    if (digitCount <= 0) return 0;
+    let seen = 0;
+    for (let i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) {
+        seen++;
+        if (seen === digitCount) return i + 1;
+      }
+    }
+    return formatted.length;
+  }
+
+  waInput.addEventListener("keydown", function (e) {
+    if (e.key === "-") {
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "Backspace" && waInput.selectionStart === waInput.selectionEnd) {
+      const pos = waInput.selectionStart || 0;
+      if (pos > 0 && waInput.value[pos - 1] === "-") {
+        e.preventDefault();
+        const beforeDigits = waInput.value.slice(0, pos).replace(/\D/g, "");
+        const afterDigits = waInput.value.slice(pos).replace(/\D/g, "");
+        const nextDigits = beforeDigits.slice(0, -1) + afterDigits;
+        const formatted = formatWa(nextDigits);
+        waInput.value = formatted;
+        const nextPos = posFromDigitCount(formatted, Math.max(0, beforeDigits.length - 1));
+        waInput.setSelectionRange(nextPos, nextPos);
+      }
+    }
+  });
+
+  waInput.addEventListener("input", function () {
+    const pos = waInput.selectionStart || 0;
+    const digitsBefore = waInput.value.slice(0, pos).replace(/\D/g, "").length;
+    const allDigits = waInput.value.replace(/\D/g, "");
+    const formatted = formatWa(allDigits);
+    waInput.value = formatted;
+    const nextPos = posFromDigitCount(formatted, digitsBefore);
+    waInput.setSelectionRange(nextPos, nextPos);
+  });
+
+  waInput.value = formatWa(waInput.value.replace(/\D/g, ""));
+})();
+</script>
 {% endblock %}
