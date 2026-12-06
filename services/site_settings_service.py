@@ -206,16 +206,19 @@ def get_landing_achievements():
     if entry and isinstance(entry[1], dict):
         custom = entry[1].get("custom")
         overrides = entry[1].get("overrides")
+        order = entry[1].get("order")
         return {
             "custom": custom if isinstance(custom, list) else [],
             "overrides": overrides if isinstance(overrides, dict) else {},
+            "order": order if isinstance(order, list) else [],
         }
-    return {"custom": [], "overrides": {}}
+    return {"custom": [], "overrides": {}, "order": []}
 
 def save_landing_achievements(state, user_id, username, ip_address="127.0.0.1"):
     clean = {
         "custom": state.get("custom") if isinstance(state.get("custom"), list) else [],
         "overrides": state.get("overrides") if isinstance(state.get("overrides"), dict) else {},
+        "order": state.get("order") if isinstance(state.get("order"), list) else [],
     }
     log_audit(
         user_id,

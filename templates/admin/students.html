@@ -13,6 +13,9 @@
         <button type="button" class="dp-sel-action" onclick="runSelectedStudentAction('archive')" title="Ubah status arsip">{{ icon('refresh') }} Status</button>
         <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedStudentAction('delete')" title="Hapus siswa">{{ icon('trash') }} Hapus</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addStudentModal')">
+        {{ icon('plus') }} Siswa
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleStudentEdit" onclick="toggleStudentEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -52,7 +55,7 @@
         <thead>
           <tr>
             <th class="dp-sel-col"></th>
-            <th>ID</th>
+            <th style="width: 48px;">No</th>
             <th>Nama Siswa</th>
             <th>Sekolah &amp; Kelas</th>
             <th>Wali Murid</th>
@@ -72,15 +75,16 @@
             <td class="dp-sel-col">
               <input type="radio" name="selectedStudent" class="dp-row-radio" aria-label="Pilih {{ st.full_name }}" onclick="event.stopPropagation(); selectStudentRow(this.closest('tr'));">
             </td>
-            <td><strong>#{{ st.id }}</strong></td>
+            <td class="dp-tabular" style="color: var(--text-muted); font-weight: 600;">{{ loop.index }}</td>
             <td>
-              <a href="{{ url_for('admin.student_detail', student_id=st.id) }}" style="font-weight: 600; color: var(--navy-dark); text-decoration: none; text-transform: capitalize;">
+              <a href="{{ url_for('admin.student_detail', student_id=st.id) }}" style="font-weight: 600; color: var(--blue-brand); text-decoration: none; text-transform: capitalize;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
                 {{ st.full_name }}
               </a>
             </td>
             <td>
               <div>{{ st.school or '—' }}</div>
-              <div style="font-size: 11.5px; color: var(--text-muted);">{{ st.grade or '—' }}</div>
+              {% set g = (st.grade or '')|string|trim %}
+              <div style="font-size: 11.5px; color: var(--text-muted);">{{ ('Kelas ' ~ g) if g.isdigit() else (g or '—') }}</div>
             </td>
             <td>
               <div style="text-transform: capitalize;">{{ st.parent_name }}</div>

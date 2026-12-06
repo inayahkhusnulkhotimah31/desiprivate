@@ -522,7 +522,7 @@
               <button type="button" id="dpAchOptAutoBtn" onclick="selectAchPhotoTab('auto')" style="height: 32px; border: none; border-radius: 7px; background: transparent; color: #475569; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Edit Card Otomatis</button>
             </div>
             <div class="form-group" id="dpAchFileInputWrap" style="margin-bottom: 0;">
-              <label class="form-label" style="margin-bottom: 5px; font-size: 0.78rem; font-weight: 600; color: #334155;">Foto Poster</label>
+              <label class="form-label" style="margin-bottom: 5px; font-size: 0.78rem; font-weight: 600; color: #334155;">Foto Poster <span style="color: #DC2626;">*</span></label>
               <input type="file" id="dpAchPhoto" accept="image/*" hidden>
               <div style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; border: 1px solid #CBD5E1; border-radius: 10px; background: #FFFFFF; cursor: pointer;" onclick="document.getElementById('dpAchPhoto').click()">
                 <button type="button" style="height: 26px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 7px; background: #F8FAFC; color: #0F172A; font-size: 0.76rem; font-weight: 600; cursor: pointer; flex-shrink: 0;">Pilih File</button>
@@ -564,7 +564,7 @@
         </div>
       </form>
       <div id="dpAchCardEditorPane" style="position: absolute; inset: 0; display: flex; flex-direction: column; background: #F1F5F9; visibility: hidden; opacity: 0; pointer-events: none; z-index: 2;">
-        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=141" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block; background: #F1F5F9;"></iframe>
+        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=142" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block; background: #F1F5F9;"></iframe>
       </div>
       </div>
     </div>
@@ -778,11 +778,14 @@
         editingCard = card;
         if (typeof window.clearGeneratedAchCard === "function") window.clearGeneratedAchCard();
         if (typeof window.setAchCardMode === "function") window.setAchCardMode(false);
+        const cardImg = card.querySelector("img");
+        const existingSrc = (cardImg && cardImg.getAttribute("src")) || card.getAttribute("data-poster-img") || "";
+        if (typeof window.setAchExistingPreview === "function" && existingSrc) window.setAchExistingPreview(existingSrc);
         const stats = card.querySelectorAll(".dp-sophie-stat");
         document.getElementById("dpAchName").value = (card.querySelector(".dp-sophie-name") && card.querySelector(".dp-sophie-name").textContent.trim()) || card.getAttribute("data-poster-title") || "";
         document.getElementById("dpAchDesc").value = (card.querySelector(".dp-sophie-desc") && card.querySelector(".dp-sophie-desc").textContent.trim()) || "";
         document.getElementById("dpAchBadge").value = (stats[0] && stats[0].textContent.trim()) || "Prestasi";
-        document.getElementById("dpAchYear").value = (stats[1] && stats[1].textContent.trim()) || "2026";
+        document.getElementById("dpAchYear").value = (stats[1] && stats[1].textContent.trim()) || String(new Date().getFullYear());
         const photoEl = document.getElementById("dpAchPhoto");
         if (photoEl) photoEl.value = "";
         if (modalTitleEl) modalTitleEl.textContent = "Sunting Pencapaian";
@@ -1218,6 +1221,15 @@
         updateAchPhotoTabUI();
       };
 
+      window.setAchExistingPreview = function (src) {
+        if (!src) return;
+        generatedCardDataUrl = null;
+        filePreviewDataUrl = src;
+        achPhotoTab = "file";
+        if (achFileNameEl) achFileNameEl.textContent = "Poster saat ini";
+        updateAchPhotoTabUI();
+      };
+
       function preloadAchCardFrame() {
         if (achCardFrame && !achCardFrame.getAttribute("src")) {
           achCardFrame.setAttribute("src", achCardFrame.getAttribute("data-src"));
@@ -1316,7 +1328,7 @@
             descEl.value = msg.desc || (msg.contestSub ? (msg.contestName + " · " + msg.contestSub) : (msg.contestName || descEl.value));
           }
           if (badgeEl) badgeEl.value = msg.badge || badgeEl.value || "Prestasi";
-          if (yearEl) yearEl.value = msg.year || yearEl.value || "2026";
+          if (yearEl) yearEl.value = msg.year || yearEl.value || String(new Date().getFullYear());
           if (achForm && typeof achForm.requestSubmit === "function") {
             achForm.requestSubmit();
           } else if (achForm) {
@@ -1332,7 +1344,7 @@
           window.clearGeneratedAchCard();
           window.setAchCardMode(false);
           const yearEl = document.getElementById("dpAchYear");
-          if (yearEl) yearEl.value = "2026";
+          if (yearEl) yearEl.value = String(new Date().getFullYear());
           if (modalTitleEl) modalTitleEl.textContent = "Tambah Pencapaian";
           if (delBtn) delBtn.style.display = "none";
           if (typeof window.openModal === "function") window.openModal("dpAddAchievementModal");
@@ -1347,11 +1359,14 @@
           editingCard = card;
           window.clearGeneratedAchCard();
           window.setAchCardMode(false);
+          const cardImg = card.querySelector("img");
+          const existingSrc = (cardImg && cardImg.getAttribute("src")) || card.getAttribute("data-poster-img") || "";
+          if (typeof window.setAchExistingPreview === "function" && existingSrc) window.setAchExistingPreview(existingSrc);
           const stats = card.querySelectorAll(".dp-sophie-stat");
           document.getElementById("dpAchName").value = (card.querySelector(".dp-sophie-name") && card.querySelector(".dp-sophie-name").textContent.trim()) || card.getAttribute("data-poster-title") || "";
           document.getElementById("dpAchDesc").value = (card.querySelector(".dp-sophie-desc") && card.querySelector(".dp-sophie-desc").textContent.trim()) || "";
           document.getElementById("dpAchBadge").value = (stats[0] && stats[0].textContent.trim()) || "Prestasi";
-          document.getElementById("dpAchYear").value = (stats[1] && stats[1].textContent.trim()) || "2026";
+          document.getElementById("dpAchYear").value = (stats[1] && stats[1].textContent.trim()) || String(new Date().getFullYear());
           const photoEl = document.getElementById("dpAchPhoto");
           if (photoEl) photoEl.value = "";
           if (modalTitleEl) modalTitleEl.textContent = "Sunting Pencapaian";
@@ -1430,7 +1445,7 @@
             window.clearGeneratedAchCard();
             window.setAchCardMode(false);
             const yearEl = document.getElementById("dpAchYear");
-            if (yearEl) yearEl.value = "2026";
+            if (yearEl) yearEl.value = String(new Date().getFullYear());
             if (typeof window.closeModal === "function") window.closeModal("dpAddAchievementModal");
           };
           if (generatedCardDataUrl) {
@@ -1439,6 +1454,105 @@
             readCompressedImage(file, existingSrc, finishSave);
           }
         });
+
+        function getCardOrderKey(c) {
+          return c.getAttribute("data-ach-id") || c.getAttribute("data-ach-key") || "";
+        }
+
+        function applySavedCardOrder() {
+          const order = serverAchState && Array.isArray(serverAchState.order) ? serverAchState.order : [];
+          if (!order.length) return;
+          const cardMap = {};
+          grid.querySelectorAll(".dp-sophie-card:not(.dp-sophie-card--add)").forEach(function (c) {
+            const k = getCardOrderKey(c);
+            if (k) cardMap[k] = c;
+          });
+          order.forEach(function (k) {
+            if (cardMap[k]) grid.insertBefore(cardMap[k], addCard);
+          });
+        }
+        applySavedCardOrder();
+
+        let holdTimer = null;
+        let dragCard = null;
+        let suppressClickUntil = 0;
+
+        function finishHoldDrag() {
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+          if (!dragCard) return;
+          dragCard.style.transform = "";
+          dragCard.style.boxShadow = "";
+          dragCard.style.opacity = "";
+          dragCard.style.zIndex = "";
+          dragCard.style.cursor = "";
+          dragCard = null;
+          suppressClickUntil = Date.now() + 260;
+          const nextOrder = [];
+          grid.querySelectorAll(".dp-sophie-card:not(.dp-sophie-card--add)").forEach(function (c) {
+            const k = getCardOrderKey(c);
+            if (k) nextOrder.push(k);
+          });
+          serverAchState.order = nextOrder;
+          syncAchievementsToServer();
+        }
+
+        grid.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          const card = e.target.closest(".dp-sophie-card:not(.dp-sophie-card--add)");
+          if (!card || e.target.closest("button")) return;
+          const startX = e.clientX;
+          const startY = e.clientY;
+          holdTimer = setTimeout(function () {
+            dragCard = card;
+            dragCard.style.transform = "scale(1.03)";
+            dragCard.style.boxShadow = "0 18px 40px rgba(8, 58, 84, 0.28)";
+            dragCard.style.opacity = "0.92";
+            dragCard.style.zIndex = "10";
+            dragCard.style.cursor = "grabbing";
+          }, 260);
+          const cancelOnEarlyMove = function (ev) {
+            if (!dragCard && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) {
+              clearTimeout(holdTimer);
+              holdTimer = null;
+              window.removeEventListener("pointermove", cancelOnEarlyMove);
+            }
+          };
+          window.addEventListener("pointermove", cancelOnEarlyMove);
+          window.addEventListener("pointerup", function cleanup() {
+            window.removeEventListener("pointermove", cancelOnEarlyMove);
+            window.removeEventListener("pointerup", cleanup);
+          }, { once: true });
+        });
+
+        window.addEventListener("pointermove", function (e) {
+          if (!dragCard) return;
+          e.preventDefault();
+          dragCard.style.pointerEvents = "none";
+          const under = document.elementFromPoint(e.clientX, e.clientY);
+          dragCard.style.pointerEvents = "";
+          const target = under && under.closest ? under.closest(".dp-sophie-card:not(.dp-sophie-card--add)") : null;
+          if (!target || target === dragCard) return;
+          const cards = Array.prototype.slice.call(grid.querySelectorAll(".dp-sophie-card:not(.dp-sophie-card--add)"));
+          const dragIdx = cards.indexOf(dragCard);
+          const targetIdx = cards.indexOf(target);
+          if (dragIdx < targetIdx) {
+            grid.insertBefore(dragCard, target.nextSibling);
+          } else {
+            grid.insertBefore(dragCard, target);
+          }
+        }, { passive: false });
+
+        window.addEventListener("pointerup", finishHoldDrag);
+        window.addEventListener("pointercancel", finishHoldDrag);
+        grid.addEventListener("click", function (e) {
+          if (Date.now() < suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
       }
 
       function loadProgOverrides() {

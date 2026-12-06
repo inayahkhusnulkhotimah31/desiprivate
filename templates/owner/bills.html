@@ -230,12 +230,27 @@
 </div>
 {% endif %}
 
-<div class="card">
+<div class="card" id="ownerBillsCard">
   <div class="card-header">
-    <div class="card-title">Daftar Tagihan Siswa</div>
-    <a href="{{ url_for('owner.payments') }}" class="btn btn-secondary btn-sm">
-      {{ icon('receipt') }} Riwayat Pembayaran
-    </a>
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <div class="card-title">Daftar Tagihan Siswa</div>
+      <div style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px;">
+        <a href="{{ url_for('owner.bills') }}" style="padding: 4px 12px; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 12px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Tagihan</a>
+        <a href="{{ url_for('owner.payments') }}" style="padding: 4px 12px; border-radius: 6px; color: #475569; font-size: 12px; font-weight: 600; text-decoration: none;">Riwayat Pembayaran</a>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      {% if bills %}
+      <div class="dp-selection-bar" id="ownerBillSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedOwnerBillAction('receipt')" title="Lihat Kuitansi">{{ icon('receipt') }} Kuitansi</button>
+        <button type="button" class="dp-sel-action" id="ownerBillSelPayBtn" onclick="runSelectedOwnerBillAction('pay')" title="Catat Bayar">{{ icon('plus') }} Bayar</button>
+        <button type="button" class="dp-sel-action" id="ownerBillSelWaBtn" onclick="runSelectedOwnerBillAction('wa')" title="Tagih WA">{{ icon('phone') }} WA</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleOwnerBillEdit" onclick="toggleOwnerBillEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+      {% endif %}
+    </div>
   </div>
   <div class="card-body">
 
@@ -257,18 +272,36 @@
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>Kode</th>
             <th>Siswa &amp; Program</th>
-            <th>Total</th>
-            <th>Dibayar</th>
-            <th>Sisa</th>
+            <th style="text-align: right;">Total</th>
+            <th style="text-align: right;">Dibayar</th>
+            <th style="text-align: right;">Sisa</th>
             <th>Status</th>
-            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for b in bills %}
-          <tr class="bill-row" data-status="{{ b.status }}">
+          {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
+          {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
+          <tr
+            class="bill-row dp-selectable-row"
+            onclick="selectOwnerBillRow(this, event)"
+            data-status="{{ b.status }}"
+            data-id="{{ b.id }}"
+            data-code="{{ b.bill_code }}"
+            data-student="{{ b.student_name|escape }}"
+            data-program="{{ b.program_name|escape }}"
+            data-total="{{ b.total_amount }}"
+            data-paid="{{ b.paid_amount or 0 }}"
+            data-remaining="{{ b.remaining_amount or 0 }}"
+            data-receipt-url="{{ url_for('owner.payments', bill_id=b.id) }}"
+            data-wa-url="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) if (b.status != 'lunas' and b.parent_phone) else '' }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedOwnerBill" class="dp-row-radio" aria-label="Pilih {{ b.bill_code }}" onclick="event.stopPropagation(); selectOwnerBillRow(this.closest('tr'));">
+            </td>
             <td>
               <strong class="dp-tabular" style="color: var(--blue-brand);">{{ b.bill_code }}</strong>
               <div style="font-size: 11px; color: var(--text-muted);">P{{ b.period_number }} · {{ b.created_at|date_indo if b.created_at else '-' }}</div>
@@ -277,13 +310,13 @@
               <strong style="color: var(--navy-dark); text-transform: capitalize;">{{ b.student_name }}</strong>
               <div style="font-size: 11.5px; color: var(--text-muted);">{{ b.program_name }}{% if b.parent_name %} · <span style="text-transform: capitalize;">{{ b.parent_name }}</span>{% endif %}</div>
             </td>
-            <td class="dp-tabular" style="font-weight: 600; color: var(--navy-dark);">
+            <td class="dp-tabular" style="text-align: right; font-weight: 600; color: var(--navy-dark); white-space: nowrap;">
               Rp {{ "{:,.0f}".format(b.total_amount).replace(",", ".") }}
             </td>
-            <td class="dp-tabular" style="font-weight: 600; color: var(--green-success);">
+            <td class="dp-tabular" style="text-align: right; font-weight: 600; color: var(--green-success); white-space: nowrap;">
               Rp {{ "{:,.0f}".format(b.paid_amount or 0).replace(",", ".") }}
             </td>
-            <td class="dp-tabular">
+            <td class="dp-tabular" style="text-align: right; white-space: nowrap;">
               {% if b.remaining_amount and b.remaining_amount > 0 %}
                 <span style="font-weight: 700; color: #B91C1C;">Rp {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</span>
               {% else %}
@@ -298,21 +331,6 @@
               {% else %}
                 <span class="badge badge-danger">Belum Lunas</span>
               {% endif %}
-            </td>
-            <td style="text-align: right;">
-              <div style="display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; flex-wrap: nowrap;">
-                <a href="{{ url_for('owner.payments', bill_id=b.id) }}" class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 11.5px; white-space: nowrap;" title="Lihat Kuitansi">Kuitansi</a>
-                {% if b.status != 'lunas' and b.parent_phone %}
-                  {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
-                  {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
-                  <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm" style="padding: 4px 8px; font-size: 11.5px; white-space: nowrap;" title="{{ 'Kirim WA Validasi Siswa Baru' if is_new_val else 'Kirim WA Tagihan' }}">
-                    Tagih WA
-                  </a>
-                {% endif %}
-                <button type="button" class="btn btn-outline-primary btn-sm" style="padding: 4px 8px; font-size: 11.5px; white-space: nowrap;" onclick="openPaymentModal({{ b.id }}, '{{ b.bill_code }}', '{{ b.student_name|escape }}', '{{ b.program_name|escape }}', {{ b.total_amount }}, {{ b.paid_amount or 0 }}, {{ b.remaining_amount or 0 }})">
-                  Bayar
-                </button>
-              </div>
             </td>
           </tr>
           {% else %}
@@ -504,6 +522,72 @@ function openPaymentModal(billId, billCode, studentName, progName, totalAmount, 
       calcBox.style.borderColor = "#fde68a";
       calcText.style.color = "#b45309";
       calcText.innerHTML = "Status: <strong>Sedang Mencicil</strong> - Sisa Tunggakan: <strong style='color:#dc2626;'>Rp " + remainingNew.toLocaleString("id-ID") + "</strong>";
+    }
+  }
+
+  let ownerBillEditMode = false;
+  let selectedOwnerBillRow = null;
+
+  function toggleOwnerBillEditMode() {
+    const card = document.getElementById("ownerBillsCard");
+    const bar = document.getElementById("ownerBillSelectionBar");
+    const btn = document.getElementById("btnToggleOwnerBillEdit");
+    ownerBillEditMode = !ownerBillEditMode;
+    if (card) card.classList.toggle("is-edit-mode", ownerBillEditMode);
+    if (bar) bar.hidden = !ownerBillEditMode;
+    if (btn) {
+      btn.innerHTML = ownerBillEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", ownerBillEditMode);
+      btn.classList.toggle("btn-secondary", !ownerBillEditMode);
+    }
+    if (ownerBillEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedOwnerBillRow) selectOwnerBillRow(first);
+    } else if (selectedOwnerBillRow) {
+      selectedOwnerBillRow.classList.remove("is-selected");
+      const r = selectedOwnerBillRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedOwnerBillRow = null;
+    }
+  }
+
+  function selectOwnerBillRow(tr, e) {
+    if (e && e.target.closest("a, button, input:not(.dp-row-radio)")) return;
+    if (!ownerBillEditMode || !tr) return;
+    if (selectedOwnerBillRow) {
+      selectedOwnerBillRow.classList.remove("is-selected");
+      const pr = selectedOwnerBillRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedOwnerBillRow = tr;
+    tr.classList.add("is-selected");
+    const r = tr.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+    const waBtn = document.getElementById("ownerBillSelWaBtn");
+    if (waBtn) waBtn.hidden = !tr.getAttribute("data-wa-url");
+  }
+
+  function runSelectedOwnerBillAction(action) {
+    if (!selectedOwnerBillRow) {
+      alert("Pilih tagihan terlebih dahulu.");
+      return;
+    }
+    if (action === "receipt") {
+      const url = selectedOwnerBillRow.getAttribute("data-receipt-url");
+      if (url) window.location.href = url;
+    } else if (action === "wa") {
+      const url = selectedOwnerBillRow.getAttribute("data-wa-url");
+      if (url) window.open(url, "_blank", "noopener");
+    } else if (action === "pay") {
+      openPaymentModal(
+        Number(selectedOwnerBillRow.getAttribute("data-id")),
+        selectedOwnerBillRow.getAttribute("data-code"),
+        selectedOwnerBillRow.getAttribute("data-student"),
+        selectedOwnerBillRow.getAttribute("data-program"),
+        Number(selectedOwnerBillRow.getAttribute("data-total")),
+        Number(selectedOwnerBillRow.getAttribute("data-paid")),
+        Number(selectedOwnerBillRow.getAttribute("data-remaining"))
+      );
     }
   }
 

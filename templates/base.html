@@ -202,7 +202,7 @@
           <a href="{{ url_for('admin.schedules') }}" class="nav-link {% if 'admin.schedules' in ep %}active{% endif %}" title="Jadwal">
             <span class="nav-icon">{{ icon('calendar-check') }}</span><span class="nav-text">Jadwal</span>
           </a>
-          <a href="{{ url_for('admin.bills') }}" class="nav-link {% if 'admin.bills' in ep %}active{% endif %}" title="Tagihan">
+          <a href="{{ url_for('admin.bills') }}" class="nav-link {% if 'admin.bills' in ep or 'admin.payments' in ep %}active{% endif %}" title="Tagihan">
             <span class="nav-icon">{{ icon('receipt') }}</span><span class="nav-text">Tagihan</span>
           </a>
           <a href="{{ url_for('admin.reports') }}" class="nav-link {% if 'admin.reports' in ep %}active{% endif %}" title="Laporan">
@@ -233,7 +233,7 @@
 
         {% elif current_user.role == 'owner' %}
           {% set ep = request.endpoint or '' %}
-          {% set is_fin_active = ('owner.bills' in ep) or ('owner.honor' in ep) or ('owner.finance' in ep) %}
+          {% set is_fin_active = ('owner.bills' in ep) or ('owner.payments' in ep) or ('owner.honor' in ep) or ('owner.finance' in ep) %}
           {% set is_dir_active = ep in ('owner.students', 'owner.mentors', 'owner.parents', 'owner.admins') %}
 
           <div class="nav-section-title">Utama</div>
@@ -254,7 +254,7 @@
               <span class="nav-group-chevron" aria-hidden="true">▾</span>
             </summary>
             <div class="nav-group-items">
-              <a href="{{ url_for('owner.bills') }}" class="nav-link {% if 'owner.bills' in ep %}active{% endif %}" title="Tagihan">
+              <a href="{{ url_for('owner.bills') }}" class="nav-link {% if 'owner.bills' in ep or 'owner.payments' in ep %}active{% endif %}" title="Tagihan">
                 <span class="nav-icon">{{ icon('receipt') }}</span><span class="nav-text">Tagihan</span>
               </a>
               <a href="{{ url_for('owner.honor') }}" class="nav-link {% if 'owner.honor' in ep %}active{% endif %}" title="Honor">

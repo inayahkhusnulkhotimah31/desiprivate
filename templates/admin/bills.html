@@ -88,13 +88,22 @@
 
 <div class="card" id="billsCard">
   <div class="card-header">
-    <div class="card-title">Daftar Tagihan Siswa</div>
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <div class="card-title">Daftar Tagihan Siswa</div>
+      <div style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px;">
+        <a href="{{ url_for('admin.bills') }}" style="padding: 4px 12px; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 12px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Tagihan</a>
+        <a href="{{ url_for('admin.payments') }}" style="padding: 4px 12px; border-radius: 6px; color: #475569; font-size: 12px; font-weight: 600; text-decoration: none;">Riwayat Pembayaran</a>
+      </div>
+    </div>
     <div style="display: flex; align-items: center; gap: 8px;">
       <div class="dp-selection-bar" id="billSelectionBar" hidden>
         <button type="button" class="dp-sel-action" onclick="runSelectedBillAction('receipt')" title="Lihat kuitansi">{{ icon('receipt') }} Kuitansi</button>
         <button type="button" class="dp-sel-action" id="billSelPayBtn" onclick="runSelectedBillAction('pay')" title="Catat bayar">{{ icon('plus') }} Bayar</button>
         <button type="button" class="dp-sel-action" id="billSelWaBtn" onclick="runSelectedBillAction('wa')" title="Tagih via WA">{{ icon('phone') }} WA</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('createBillModal')">
+        {{ icon('plus') }} Tagihan
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleBillEdit" onclick="toggleBillEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -108,21 +117,15 @@
         value="{{ search }}"
         placeholder="Cari siswa, kode, atau wali..."
         class="form-control"
-        style="max-width: 240px;"
+        style="max-width: 260px;"
       >
-      <select name="status" class="form-select" style="max-width: 160px;">
+      <select name="status" class="form-select" style="max-width: 165px;">
         <option value="">Semua status</option>
         <option value="belum_lunas" {% if status_filter == 'belum_lunas' %}selected{% endif %}>Belum lunas</option>
         <option value="sebagian" {% if status_filter == 'sebagian' %}selected{% endif %}>Cicilan</option>
         <option value="lunas" {% if status_filter == 'lunas' %}selected{% endif %}>Lunas</option>
       </select>
-      <select name="student_id" class="form-select" style="max-width: 180px;">
-        <option value="">Semua siswa</option>
-        {% for s in students %}
-          <option value="{{ s.id }}" {% if student_filter == s.id|string %}selected{% endif %}>{{ s.full_name }}</option>
-        {% endfor %}
-      </select>
-      <select name="program_id" class="form-select" style="max-width: 170px;">
+      <select name="program_id" class="form-select" style="max-width: 185px;">
         <option value="">Semua program</option>
         {% for pr in programs %}
           <option value="{{ pr.id }}" {% if program_filter == pr.id|string %}selected{% endif %}>{{ pr.name }}</option>
@@ -132,7 +135,6 @@
       {% if search or status_filter or student_filter or program_filter %}
         <a href="{{ url_for('admin.bills') }}" class="btn btn-secondary">Reset</a>
       {% endif %}
-      <a href="{{ url_for('admin.payments') }}" class="btn btn-secondary" style="margin-left: auto;">Riwayat Pembayaran</a>
     </form>
 
     <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar Tagihan dan Cicilan Siswa">

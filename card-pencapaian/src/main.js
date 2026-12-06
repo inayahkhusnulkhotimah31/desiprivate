@@ -186,6 +186,9 @@ async function bootstrap() {
   const achDescInput = document.getElementById("achDescInput");
   const achBadgeInput = document.getElementById("achBadgeInput");
   const achYearInput = document.getElementById("achYearInput");
+  if (achYearInput && !achYearInput.value) {
+    achYearInput.value = String(new Date().getFullYear());
+  }
 
   if (isEmbedded) {
     if (modeSwitch) modeSwitch.hidden = false;

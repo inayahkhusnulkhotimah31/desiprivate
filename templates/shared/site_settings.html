@@ -194,5 +194,42 @@
   billRaw.value = initDigits || "0";
   billDisplay.value = formatRp(initDigits);
 })();
+(function () {
+  const igInput = document.getElementById("dpSetInstagram");
+  if (!igInput) return;
+
+  function formatIg(raw) {
+    const clean = String(raw || "").replace(/^@+/, "").replace(/[^a-zA-Z0-9._]/g, "").toLowerCase();
+    return "@" + clean;
+  }
+
+  igInput.addEventListener("keydown", function (e) {
+    if (e.key === "@") {
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "Backspace" && igInput.selectionStart === igInput.selectionEnd && (igInput.selectionStart || 0) <= 1) {
+      e.preventDefault();
+      igInput.setSelectionRange(1, 1);
+    }
+  });
+
+  igInput.addEventListener("input", function () {
+    const pos = igInput.selectionStart || 1;
+    const before = igInput.value;
+    const formatted = formatIg(before);
+    igInput.value = formatted;
+    const nextPos = Math.max(1, Math.min(formatted.length, pos + (formatted.length - before.length)));
+    igInput.setSelectionRange(nextPos, nextPos);
+  });
+
+  igInput.addEventListener("click", function () {
+    if ((igInput.selectionStart || 0) < 1) {
+      igInput.setSelectionRange(1, 1);
+    }
+  });
+
+  igInput.value = formatIg(igInput.value);
+})();
 </script>
 {% endblock %}
