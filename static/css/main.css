@@ -12026,6 +12026,43 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   gap: 10px;
 }
 
+.dp-auto-btn-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: -2px;
+}
+
+.dp-search-input-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 200px;
+  max-width: 280px;
+  min-width: 0;
+}
+
+.dp-search-input-wrap > .dp-search-input-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: #94a3b8;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dp-search-input-wrap > input {
+  padding-left: 34px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
 .dp-bank-toolbar {
   display: flex;
   align-items: center;
@@ -12111,6 +12148,43 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.dp-auto-btn-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: -2px;
+}
+
+.dp-search-input-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 200px;
+  max-width: 280px;
+  min-width: 0;
+}
+
+.dp-search-input-wrap > .dp-search-input-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: #94a3b8;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dp-search-input-wrap > input {
+  padding-left: 34px !important;
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 .dp-bank-toolbar {

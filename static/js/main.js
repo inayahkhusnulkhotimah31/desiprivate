@@ -101,6 +101,122 @@ document.addEventListener("focusout", function (e) {
   if (cleaned !== ta.value) ta.value = cleaned;
 });
 
+(function () {
+  const path = window.location.pathname || "/";
+  if (path === "/" || path === "/landing" || path.indexOf("/login") === 0) return;
+
+  const ICONS = {
+    filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    reset: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+    printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+    wallet: '<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+    checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    arrow: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'
+  };
+
+  function makeSvg(key, cls) {
+    return '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[key] || ICONS.arrow) + "</svg>";
+  }
+
+  function pickIconKey(label) {
+    const t = label.toLowerCase();
+    if (/(filter|tampilkan|terapkan)/.test(t)) return "filter";
+    if (/(cari|search)/.test(t)) return "search";
+    if (/(reset|kembali|pulih|default)/.test(t)) return "reset";
+    if (/(hapus)/.test(t)) return "trash";
+    if (/(batal|tutup|berhalangan)/.test(t)) return "x";
+    if (/(tambah|baru|\+)/.test(t)) return "plus";
+    if (/(cetak|pdf)/.test(t)) return "printer";
+    if (/(kuitansi|catatan|laporan)/.test(t)) return "file";
+    if (/(tagih wa|kirim)/.test(t)) return "send";
+    if (/(bayar|tagihan|honor|fee|cicilan|uang)/.test(t)) return "wallet";
+    if (/(absen|validasi|tandai)/.test(t)) return "checkCircle";
+    if (/(jadwal|kalender|periode)/.test(t)) return "calendar";
+    if (/(ubah|edit|koreksi|sunting|pengganti|tugaskan|reschedule)/.test(t)) return "edit";
+    if (/(simpan|terbitkan|buat|setujui|ya,|lanjutkan|siap|pilih)/.test(t)) return "check";
+    if (/(perhatian|merespons)/.test(t)) return "alert";
+    if (/(detail|lihat|tinjau|perbesar|buka|semua|riwayat|daftar|baseline)/.test(t)) return "eye";
+    return "arrow";
+  }
+
+  function hydrateIcons(root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    const btns = scope.querySelectorAll("button, a.btn, a.dp-bank-btn, a.dp-sel-action, a.dp-table-add-btn");
+    btns.forEach(function (el) {
+      if (el.dataset.dpIconHydrated) return;
+      el.dataset.dpIconHydrated = "1";
+      if (el.querySelector("svg")) return;
+      if (el.closest(".dp-floating-nav, .dp-shell-floating-nav, .mobile-bottom-nav, .dp-mobile-menu-sheet, .dp-cmd-palette")) return;
+      if (el.matches(".modal-close-btn, .dp-fc-bell, .dp-dash-logout-btn, .dp-notif-del-btn, .dp-cmd-trigger, .dp-brand-trigger, .dp-nav-pill, .dp-mobile-nav-item")) return;
+      const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!text || text === "×" || text === "✕") return;
+      const lower = text.toLowerCase();
+      if (lower === "kontak" || lower === "masuk" || lower === "keluar" || lower === "logout" || lower.indexOf("desi private") === 0) return;
+
+      const key = pickIconKey(text);
+      if (key === "plus" && el.firstChild && el.firstChild.nodeType === 3) {
+        el.firstChild.textContent = el.firstChild.textContent.replace(/^\s*\+\s*/, "");
+      }
+      el.insertAdjacentHTML("afterbegin", makeSvg(key, "dp-auto-btn-icon"));
+      const cs = window.getComputedStyle(el);
+      if (cs.display !== "flex" && cs.display !== "inline-flex") {
+        el.style.display = "inline-flex";
+        el.style.alignItems = "center";
+        el.style.justifyContent = "center";
+      }
+      if (!el.style.gap) el.style.gap = "6px";
+    });
+
+    const inputs = scope.querySelectorAll('input[type="search"], input[name="q"], input[name="search"], input[placeholder*="Cari"], input[placeholder*="cari"]');
+    inputs.forEach(function (inp) {
+      if (inp.dataset.dpSearchHydrated) return;
+      inp.dataset.dpSearchHydrated = "1";
+      if (inp.closest(".dp-search-input-wrap, .dp-cmd-search-row, .navbar-search")) return;
+      if (!inp.parentNode) return;
+      const wrap = document.createElement("span");
+      wrap.className = "dp-search-input-wrap";
+      if (inp.style.maxWidth) wrap.style.maxWidth = inp.style.maxWidth;
+      if (inp.style.width) wrap.style.width = inp.style.width;
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.insertAdjacentHTML("beforeend", '<span class="dp-search-input-icon">' + makeSvg("search", "dp-auto-btn-icon") + "</span>");
+      wrap.appendChild(inp);
+    });
+  }
+
+  let timer = null;
+  function scheduleHydrate() {
+    if (timer) return;
+    timer = setTimeout(function () {
+      timer = null;
+      hydrateIcons(document);
+    }, 40);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { hydrateIcons(document); });
+  } else {
+    hydrateIcons(document);
+  }
+
+  if (typeof MutationObserver === "function") {
+    const obs = new MutationObserver(scheduleHydrate);
+    document.addEventListener("DOMContentLoaded", function () {
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    });
+  }
+})();
+
 function lockPageScroll() {
   document.documentElement.classList.add("dp-scroll-lock");
 }
