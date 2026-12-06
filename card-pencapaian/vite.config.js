@@ -1,7 +1,11 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: "./",
+  base: "/static/card-pencapaian/",
+  build: {
+    outDir: "../static/card-pencapaian",
+    emptyOutDir: true
+  },
   server: {
     headers: {
       "Cross-Origin-Opener-Policy": "same-origin",
