@@ -9586,17 +9586,6 @@ html.dp-instant-hash body {
   view-transition-name: dp-floating-pill;
 }
 
-::view-transition-group(dp-floating-pill) {
-  animation-duration: 0s;
-  z-index: 999;
-}
-
-::view-transition-old(dp-floating-pill),
-::view-transition-new(dp-floating-pill) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
 .dp-shell-with-floating-nav::before {
   height: 96px !important;
   z-index: 75 !important;
@@ -9633,19 +9622,37 @@ html.dp-instant-hash body {
   -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
 
+@keyframes dpPillOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dpPillIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 ::view-transition-group(dp-floating-pill) {
   animation: none !important;
   z-index: 9999 !important;
 }
 
 ::view-transition-old(dp-floating-pill) {
-  animation: none !important;
-  opacity: 1 !important;
+  animation: dpPillOut 160ms ease forwards !important;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-new(dp-floating-pill) {
-  animation: none !important;
-  opacity: 1 !important;
+  animation: dpPillIn 160ms ease forwards !important;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-old(root),

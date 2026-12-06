@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=119">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=130">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -105,6 +105,9 @@
             window.setTimeout(function () {
               document.documentElement.classList.remove("dp-instant-hash");
             }, 120);
+            window.setTimeout(function () {
+              document.documentElement.classList.remove("dp-slide-in-rtl");
+            }, 420);
           });
         }
         var openFlag = sessionStorage.getItem("dp_gate_open") === "1";
@@ -169,6 +172,16 @@
       </div>
     </div>
   </header>
+  <script>
+  (function () {
+    var nav = document.getElementById("dpLandingNav");
+    if (!nav) return;
+    var h = window.location.hash;
+    if ((window.scrollY || 0) > 48 || (h && h !== "#hero")) {
+      nav.classList.add("is-scrolled");
+    }
+  })();
+  </script>
 
   <main>
 
