@@ -263,7 +263,7 @@ async function openMentorFeeModal(id, name) {
 
 async function loadMentorFeeData(mentorId) {
   const tbody = document.getElementById("modalFeeTableBody");
-  tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--gray-500);">Memuat data murid &amp; program...</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 24px; color: var(--gray-500);">Memuat...</td></tr>`;
 
   try {
     const res = await fetch(`/owner/mentors/${mentorId}/student-fees-data`);
@@ -271,7 +271,7 @@ async function loadMentorFeeData(mentorId) {
     const data = await res.json();
 
     const stSelect = document.getElementById("newFeeStudentSelect");
-    stSelect.innerHTML = `<option value="">-- Pilih Siswa --</option>`;
+    stSelect.innerHTML = `<option value="">Pilih Siswa</option>`;
     (data.all_students || []).forEach(s => {
       const opt = document.createElement("option");
       opt.value = s.id;
@@ -280,7 +280,7 @@ async function loadMentorFeeData(mentorId) {
     });
 
     const prSelect = document.getElementById("newFeeProgramSelect");
-    prSelect.innerHTML = `<option value="">-- Pilih Program --</option>`;
+    prSelect.innerHTML = `<option value="">Pilih Program</option>`;
     (data.all_programs || []).forEach(p => {
       const opt = document.createElement("option");
       opt.value = p.id;
@@ -288,13 +288,14 @@ async function loadMentorFeeData(mentorId) {
       prSelect.appendChild(opt);
     });
 
-    document.getElementById("newFeeRateInput").value = (data.mentor && data.mentor.fee_per_session) ? Math.round(data.mentor.fee_per_session) : 35000;
+    const defRate = (data.mentor && data.mentor.fee_per_session) ? Math.round(data.mentor.fee_per_session) : 35000;
+    document.getElementById("newFeeRateInput").value = formatRpInput(defRate);
 
     const items = data.items || [];
     document.getElementById("modalTableCount").textContent = `${items.length} Program`;
 
     if (items.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--gray-500);">Belum ada murid atau program yang tercatat untuk mentor ini.<br><span style="font-size: 11px;">Gunakan formulir di bawah untuk menetapkan murid &amp; tarif feenya.</span></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 24px; color: var(--gray-500);">Belum ada tarif khusus.</td></tr>`;
       return;
     }
 

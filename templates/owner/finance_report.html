@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Laporan Keuangan Kas (Pemilik){% endblock %}
-{% block page_title %}Laporan Keuangan &amp; Arus Kas Bimbel{% endblock %}
-{% block page_subtitle %}Rekapitulasi uang masuk dari pembayaran wali murid dan uang keluar untuk honor mengajar mentor. Tersedia filter bulanan dan ekspor Excel resmi.{% endblock %}
+{% block title %}Buku Kas{% endblock %}
+{% block page_title %}Buku Kas{% endblock %}
+{% block page_subtitle %}Rekapitulasi arus kas masuk, keluar, dan periode akuntansi{% endblock %}
 
 {% block content %}
 <style>
@@ -51,7 +51,7 @@
 
 <div class="card" id="ownerFinanceCard">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title">Buku Kas ({{ selected_month if selected_month != 'all' else 'Seluruh Periode' }})</div>
+    <div class="card-title">Buku Kas</div>
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
       <div class="dp-selection-bar" id="ownerFinanceSelectionBar" hidden>
         <button type="button" class="dp-sel-action dp-sel-action--danger" id="ownerFinanceDelBtn" onclick="runSelectedOwnerFinanceAction('delete')" title="Hapus Catatan Kas">{{ icon('trash') }} Hapus</button>
@@ -68,22 +68,19 @@
     </div>
   </div>
   <div class="card-body">
-    <div class="filter-bar" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-      <form method="GET" action="{{ url_for('owner.finance_report') }}" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;">
-        <select name="month" class="form-select" style="max-width: 210px;" onchange="this.form.submit()">
-          <option value="all" {% if selected_month == 'all' %}selected{% endif %}>Semua Periode</option>
-          {% for ym in available_months %}
-            <option value="{{ ym }}" {% if selected_month == ym %}selected{% endif %}>Bulan {{ ym }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
-      </form>
+    <form method="GET" action="{{ url_for('owner.finance_report') }}" class="filter-bar" style="margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <input type="hidden" name="month" id="dpFinanceMonthHidden" value="{{ selected_month }}">
+      <input type="date" id="dpFinanceAccDate" class="form-control" style="max-width: 165px;" value="{{ (selected_month ~ '-28') if (selected_month and selected_month != 'all' and '-' in selected_month) else (current_year ~ '-12-31') }}" title="Periode Akuntansi (dd/mm/tttt)" aria-label="Periode Akuntansi" onchange="syncFinanceAccDate(this.value)">
       <div style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px;">
         <button type="button" data-no-auto-icon="1" onclick="filterFinanceType('all')" id="btnTabAll" style="padding: 5px 12px; border: none; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Semua</button>
         <button type="button" data-no-auto-icon="1" onclick="filterFinanceType('masuk')" id="btnTabMasuk" style="padding: 5px 12px; border: none; border-radius: 6px; background: transparent; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer;">Uang Masuk</button>
         <button type="button" data-no-auto-icon="1" onclick="filterFinanceType('keluar')" id="btnTabKeluar" style="padding: 5px 12px; border: none; border-radius: 6px; background: transparent; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer;">Uang Keluar</button>
       </div>
-    </div>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+      {% if selected_month != 'all' %}
+        <a href="{{ url_for('owner.finance_report', month='all') }}" class="btn btn-secondary">Reset</a>
+      {% endif %}
+    </form>
 
     <div class="table-responsive">
       <table class="table-desi">
@@ -334,6 +331,18 @@ const opExpenseCategories = [
         item.el.style.fontWeight = item.active ? '700' : '600';
         item.el.style.boxShadow = item.active ? '0 1px 2px rgba(15,23,42,0.08)' : 'none';
       });
+    }
+  }
+
+  function syncFinanceAccDate(val) {
+    const h = document.getElementById("dpFinanceMonthHidden");
+    if (!h) return;
+    if (!val) {
+      h.value = "all";
+    } else if (val.endsWith("-12-31")) {
+      h.value = "all";
+    } else {
+      h.value = val.slice(0, 7);
     }
   }
 
