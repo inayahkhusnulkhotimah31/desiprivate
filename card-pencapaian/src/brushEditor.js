@@ -9,7 +9,7 @@ export class BrushEditor {
     this.el = elements;
     this.onApply = onApply;
     this.mode = "erase";
-    this.brushSize = 40;
+    this.brushSize = 72;
     this.zoom = 1;
     this.panX = 0;
     this.panY = 0;
@@ -96,14 +96,29 @@ export class BrushEditor {
     this.applyTransform();
   }
 
-  applyTransform() {
+  applyTransform(animate = false) {
     if (this.el.panLayer) {
+      this.el.panLayer.style.transition = animate ? "transform 220ms ease" : "none";
       this.el.panLayer.style.transform = `translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
     }
     if (this.el.zoomLabel) {
       this.el.zoomLabel.textContent = `${Math.round(this.zoom * 100)}%`;
     }
     requestAnimationFrame(() => this.updateDisplayScale());
+  }
+
+  snapBackIfOutOfBounds() {
+    const stageRect = this.el.stage.getBoundingClientRect();
+    const canvasRect = this.el.canvas.getBoundingClientRect();
+    const baseW = (canvasRect.width || stageRect.width) / (this.zoom || 1);
+    const baseH = (canvasRect.height || stageRect.height) / (this.zoom || 1);
+    const maxPanX = Math.max(40, (baseW * this.zoom) / 2);
+    const maxPanY = Math.max(40, (baseH * this.zoom) / 2);
+    if (Math.abs(this.panX) > maxPanX || Math.abs(this.panY) > maxPanY) {
+      this.panX = 0;
+      this.panY = 0;
+      this.applyTransform(true);
+    }
   }
 
   setMode(mode) {
@@ -303,7 +318,7 @@ export class BrushEditor {
     }
 
     this.el.sizeRange.addEventListener("input", () => {
-      this.brushSize = Number(this.el.sizeRange.value) || 40;
+      this.brushSize = Number(this.el.sizeRange.value) || 72;
       this.el.sizeValue.textContent = `${this.brushSize}px`;
     });
 
@@ -345,7 +360,10 @@ export class BrushEditor {
     }, { passive: false });
 
     this.el.stage.addEventListener("touchend", (e) => {
-      if (e.touches.length < 2) this.pinchState = null;
+      if (e.touches.length < 2) {
+        this.pinchState = null;
+        this.snapBackIfOutOfBounds();
+      }
     });
 
     window.addEventListener("keydown", (e) => {
@@ -397,11 +415,15 @@ export class BrushEditor {
     });
 
     const stopDrawing = () => {
+      const wasPanning = this.panning;
       this.drawing = false;
       this.panning = false;
       this.panStart = null;
       this.lastPoint = null;
       this.el.cursor.classList.remove("is-painting");
+      if (wasPanning) {
+        this.snapBackIfOutOfBounds();
+      }
     };
 
     this.el.canvas.addEventListener("pointerup", stopDrawing);
