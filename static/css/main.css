@@ -9721,10 +9721,16 @@ html.dp-instant-hash body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   align-items: start;
+  width: 100%;
+}
+
+.dp-accordion-row .dp-dash-accordion {
+  width: 100%;
 }
 
 .dp-accordion-row .dp-dash-accordion[open],
-.dp-accordion-row > .dp-dash-accordion:only-child {
+.dp-accordion-row > .dp-dash-accordion:only-child,
+.dp-accordion-row > .dp-dash-accordion:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
@@ -11796,11 +11802,19 @@ button[id^="btnToggle"][id$="Edit"] svg,
   .dashboard-layout-grid.dp-admin-grid-v13 {
     display: flex !important;
     flex-direction: column !important;
+    align-items: stretch !important;
     gap: 12px !important;
   }
 
   .dashboard-layout-grid.dp-admin-grid-v13 .dashboard-main-col {
     display: contents !important;
+  }
+
+  .dashboard-layout-grid.dp-admin-grid-v13 .dp-an-sheet,
+  .dashboard-layout-grid.dp-admin-grid-v13 .dp-ops-card,
+  .dashboard-layout-grid.dp-admin-grid-v13 .dashboard-side-col,
+  .dashboard-layout-grid.dp-admin-grid-v13 .dp-accordion-row {
+    width: 100% !important;
   }
 
   .dashboard-layout-grid.dp-admin-grid-v13 .dp-an-sheet {
