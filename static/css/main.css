@@ -12004,6 +12004,202 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   }
 }
 
+.dp-bank-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--border, #E2E8F0);
+}
+
+.dp-dash-accordion .dp-bank-strip {
+  padding: 2px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dp-bank-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.dp-bank-logo-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--border, #E2E8F0);
+  flex-shrink: 0;
+}
+
+.dp-bank-logo-img {
+  display: block;
+  height: 22px;
+  width: auto;
+  object-fit: contain;
+}
+
+.dp-bank-logo-fallback {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--navy-dark, #083A54);
+}
+
+.dp-bank-info {
+  min-width: 0;
+}
+
+.dp-bank-number {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-main, #0F172A);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.dp-bank-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  color: var(--text-muted, #64748B);
+}
+
+.dp-bank-holder {
+  color: var(--text-body, #334155);
+  font-weight: 500;
+}
+
+.dp-bank-channel {
+  color: var(--text-muted, #64748B);
+}
+
+.dp-bank-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dp-bank-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.dp-bank-btn:focus-visible {
+  outline: 2px solid var(--blue-primary, #004aad);
+  outline-offset: 2px;
+}
+
+.dp-bank-btn--primary {
+  background: var(--blue-primary, #004aad);
+  color: #FFFFFF;
+}
+
+.dp-bank-btn--primary:hover {
+  background: #003b8a;
+}
+
+.dp-bank-btn--primary.is-copied {
+  background: #15803D;
+}
+
+.dp-bank-btn--ghost {
+  background: #FFFFFF;
+  color: var(--text-body, #334155);
+  border-color: #CBD5E1;
+}
+
+.dp-bank-btn--ghost:hover {
+  background: #F8FAFC;
+  color: var(--text-main, #0F172A);
+}
+
+.dp-bank-edit-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, #E2E8F0);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dp-bank-edit-form[hidden] {
+  display: none !important;
+}
+
+.dp-bank-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dp-bank-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dp-bank-field label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-body, #334155);
+}
+
+.dp-bank-field input {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--text-main, #0F172A);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+
+.dp-bank-field input:focus-visible {
+  outline: 2px solid var(--blue-primary, #004aad);
+  outline-offset: 1px;
+  border-color: var(--blue-primary, #004aad);
+}
+
+.dp-bank-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .dp-bank-edit-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dp-nav-login-btn::after,
   .dp-login-home-btn::after,

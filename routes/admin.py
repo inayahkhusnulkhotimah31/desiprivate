@@ -2420,6 +2420,38 @@ def test_whatsapp_send():
 
     return redirect(url_for("admin.notifications_center"))
 
+@admin_bp.route("/bank-info", methods=["POST"])
+def update_bank_info():
+    import json
+    from flask import current_app
+    validate_csrf()
+    channel = (request.form.get("channel") or "").strip()[:80]
+    account_number = (request.form.get("account_number") or "").strip()[:60]
+    account_name = (request.form.get("account_name") or "").strip()[:120]
+    if not channel or not account_number or not account_name:
+        flash("Bank/channel, nomor rekening, dan atas nama wajib diisi.", "danger")
+        return redirect(request.referrer or url_for("admin.bills"))
+    payload = {
+        "bank_name": channel,
+        "channel": channel,
+        "account_number": account_number,
+        "account_name": account_name,
+    }
+    log_audit(
+        session["user_id"],
+        session["username"],
+        "UPDATE_OWNER_BANK",
+        "owner_bank",
+        1,
+        json.dumps(payload, ensure_ascii=False),
+        request.remote_addr
+    )
+    inv = current_app.config.get("INVALIDATE_BANK_CACHE")
+    if callable(inv):
+        inv()
+    flash("Rekening pembayaran resmi berhasil diperbarui.", "success")
+    return redirect(request.referrer or url_for("admin.bills"))
+
 @admin_bp.route("/bills")
 def bills():
 

@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import datetime
 from flask import Flask, Response, abort, redirect, render_template, request, send_from_directory, session, url_for
@@ -148,12 +149,36 @@ def create_app(config_class=None):
 
     app.jinja_env.globals["wa_billing_url"] = format_wa_billing_url
 
-    owner_bank_info = {
+    default_owner_bank = {
         "bank_name": Config.OWNER_BANK_NAME,
         "channel": Config.OWNER_BANK_CHANNEL,
         "account_number": Config.OWNER_BANK_ACCOUNT_NUMBER,
         "account_name": Config.OWNER_BANK_ACCOUNT_NAME,
     }
+    bank_cache = {"data": None}
+
+    def get_owner_bank_info():
+        if bank_cache["data"] is not None:
+            return bank_cache["data"]
+        info = dict(default_owner_bank)
+        try:
+            row = query_db(
+                "SELECT details FROM audit_logs WHERE action_type = 'UPDATE_OWNER_BANK' ORDER BY id DESC LIMIT 1",
+                one=True
+            )
+            if row and row["details"]:
+                parsed = json.loads(row["details"])
+                if isinstance(parsed, dict):
+                    for k in ("bank_name", "channel", "account_number", "account_name"):
+                        val = (parsed.get(k) or "").strip()
+                        if val:
+                            info[k] = val
+        except Exception:
+            pass
+        bank_cache["data"] = info
+        return info
+
+    app.config["INVALIDATE_BANK_CACHE"] = lambda: bank_cache.__setitem__("data", None)
 
     @app.context_processor
     def inject_global_data():
@@ -179,7 +204,7 @@ def create_app(config_class=None):
             "current_year": datetime.now().year,
             "icon": render_icon,
             "svg_icon": render_icon,
-            "owner_bank": owner_bank_info,
+            "owner_bank": get_owner_bank_info(),
         }
 
     @app.template_filter("date_indo")

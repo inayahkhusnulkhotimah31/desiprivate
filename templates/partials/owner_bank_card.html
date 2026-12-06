@@ -1,62 +1,74 @@
-<div class="card" style="margin-bottom: 12px; background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%); border: 1.5px solid #bae6fd; border-left: 5px solid #0284c7;">
-  <div class="card-body" style="padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
-    <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-      <div style="width: 44px; height: 44px; border-radius: 10px; background: #0284c7; color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-        {{ icon('credit-card') }}
-      </div>
-      <div>
-        <div style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.6px;">
-          Rekening Resmi Pembayaran Les (Pemilik / Owner)
-        </div>
-        <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 3px;">
-          <span class="badge badge-info" style="font-size: 12px; font-weight: 800; background: #0f172a; color: #ffffff; padding: 4px 10px;">
-            {{ owner_bank.channel }}
-          </span>
-          <span style="font-size: 19px; font-weight: 800; color: #0f172a; letter-spacing: 0.8px;" id="ownerBankNumberDisplay">
-            {{ owner_bank.account_number }}
-          </span>
-          <span style="font-size: 13.5px; color: #334155;">
-            a.n. <strong style="color: #0f172a;">{{ owner_bank.account_name }}</strong>
-          </span>
-        </div>
-        <div style="font-size: 11.5px; color: #64748b; margin-top: 3px;">
-          Mohon kirimkan bukti transfer kepada Admin / Pemilik setelah melakukan pembayaran.
-        </div>
-      </div>
+<div class="dp-bank-strip" id="dpBankStrip">
+  <div class="dp-bank-main">
+    <div class="dp-bank-logo-box">
+      {% if 'bri' in (owner_bank.channel or owner_bank.bank_name or '')|lower %}
+        <img src="{{ url_for('static', filename='images/bank_bri.svg') }}" alt="Bank BRI" class="dp-bank-logo-img" width="68" height="24" decoding="async">
+      {% else %}
+        <span class="dp-bank-logo-fallback">{{ owner_bank.channel }}</span>
+      {% endif %}
     </div>
-    <div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="copyOwnerBankNumber(this)" style="font-size: 12px; padding: 7px 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
-        {{ icon('clipboard') }} Salin No. Rekening
-      </button>
+    <div class="dp-bank-info">
+      <div class="dp-bank-number" id="ownerBankNumberDisplay">{{ owner_bank.account_number }}</div>
+      <div class="dp-bank-sub">
+        <span class="dp-bank-holder">a.n. {{ owner_bank.account_name }}</span>
+        <span class="dp-bank-channel">{{ owner_bank.channel }}</span>
+      </div>
     </div>
   </div>
+  <div class="dp-bank-actions">
+    <button type="button" class="dp-bank-btn dp-bank-btn--primary" onclick="copyOwnerBankNumber(this)" data-acc="{{ owner_bank.account_number }}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Salin</span>
+    </button>
+    {% if current_user and current_user.role == 'admin' %}
+      <button type="button" class="dp-bank-btn dp-bank-btn--ghost" onclick="toggleOwnerBankEdit()" aria-expanded="false" id="dpBankEditToggleBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        <span>Ubah</span>
+      </button>
+    {% endif %}
+  </div>
 </div>
+
+{% if current_user and current_user.role == 'admin' %}
+<form method="POST" action="{{ url_for('admin.update_bank_info') }}" class="dp-bank-edit-form" id="dpBankEditForm" hidden>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="dp-bank-edit-grid">
+    <div class="dp-bank-field">
+      <label for="dpBankChannelInput">Bank / Channel</label>
+      <input type="text" id="dpBankChannelInput" name="channel" value="{{ owner_bank.channel }}" required>
+    </div>
+    <div class="dp-bank-field">
+      <label for="dpBankNumberInput">Nomor Rekening</label>
+      <input type="text" id="dpBankNumberInput" name="account_number" value="{{ owner_bank.account_number }}" required>
+    </div>
+    <div class="dp-bank-field">
+      <label for="dpBankHolderInput">Atas Nama</label>
+      <input type="text" id="dpBankHolderInput" name="account_name" value="{{ owner_bank.account_name }}" required>
+    </div>
+  </div>
+  <div class="dp-bank-edit-actions">
+    <button type="button" class="dp-bank-btn dp-bank-btn--ghost" onclick="toggleOwnerBankEdit(false)">Batal</button>
+    <button type="submit" class="dp-bank-btn dp-bank-btn--primary">Simpan</button>
+  </div>
+</form>
+{% endif %}
+
 <script>
-if (typeof window.copyOwnerBankNumber !== 'function') {
-    window.copyOwnerBankNumber = function(btn) {
-      const acc = "{{ owner_bank.account_number }}";
-      const origHtml = btn.innerHTML;
-      const done = function() {
-        btn.innerText = "Tersalin (" + acc + ")";
-        btn.classList.remove("btn-primary");
-        btn.classList.add("btn-success");
-        setTimeout(function() {
-          btn.innerHTML = origHtml;
-          btn.classList.remove("btn-success");
-          btn.classList.add("btn-primary");
-        }, 2000);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(acc).then(done).catch(function() {
-          const inp = document.createElement("input");
-          inp.value = acc;
-          document.body.appendChild(inp);
-          inp.select();
-          document.execCommand("copy");
-          document.body.removeChild(inp);
-          done();
-        });
-      } else {
+if (typeof window.copyOwnerBankNumber !== "function") {
+  window.copyOwnerBankNumber = function (btn) {
+    const acc = btn.getAttribute("data-acc") || "";
+    if (!acc) return;
+    const origHtml = btn.innerHTML;
+    const done = function () {
+      btn.classList.add("is-copied");
+      btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Tersalin</span>';
+      window.setTimeout(function () {
+        btn.classList.remove("is-copied");
+        btn.innerHTML = origHtml;
+      }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(acc).then(done).catch(function () {
         const inp = document.createElement("input");
         inp.value = acc;
         document.body.appendChild(inp);
@@ -64,7 +76,30 @@ if (typeof window.copyOwnerBankNumber !== 'function') {
         document.execCommand("copy");
         document.body.removeChild(inp);
         done();
-      }
-    };
-  }
+      });
+    } else {
+      const inp = document.createElement("input");
+      inp.value = acc;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand("copy");
+      document.body.removeChild(inp);
+      done();
+    }
+  };
+}
+if (typeof window.toggleOwnerBankEdit !== "function") {
+  window.toggleOwnerBankEdit = function (forceState) {
+    const form = document.getElementById("dpBankEditForm");
+    const btn = document.getElementById("dpBankEditToggleBtn");
+    if (!form) return;
+    const nextOpen = typeof forceState === "boolean" ? forceState : form.hidden;
+    form.hidden = !nextOpen;
+    if (btn) btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+    if (nextOpen) {
+      const inp = document.getElementById("dpBankNumberInput");
+      if (inp) inp.focus();
+    }
+  };
+}
 </script>
