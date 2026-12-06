@@ -1,36 +1,3 @@
-{% set ch_l = (owner_bank.channel or owner_bank.bank_name or 'Bank BRI')|lower %}
-{% set bank_slug = 'bri' %}
-{% if 'bca' in ch_l %}{% set bank_slug = 'bca' %}
-{% elif 'mandiri' in ch_l %}{% set bank_slug = 'mandiri' %}
-{% elif 'bni' in ch_l %}{% set bank_slug = 'bni' %}
-{% elif 'bsi' in ch_l or 'syariah indonesia' in ch_l %}{% set bank_slug = 'bsi' %}
-{% elif 'btn' in ch_l %}{% set bank_slug = 'btn' %}
-{% elif 'cimb' in ch_l %}{% set bank_slug = 'cimb' %}
-{% elif 'danamon' in ch_l %}{% set bank_slug = 'danamon' %}
-{% elif 'permata' in ch_l %}{% set bank_slug = 'permata' %}
-{% elif 'mega' in ch_l %}{% set bank_slug = 'mega' %}
-{% elif 'ocbc' in ch_l %}{% set bank_slug = 'ocbc' %}
-{% elif 'panin' in ch_l %}{% set bank_slug = 'panin' %}
-{% elif 'maybank' in ch_l %}{% set bank_slug = 'maybank' %}
-{% elif 'sinarmas' in ch_l %}{% set bank_slug = 'sinarmas' %}
-{% elif 'jenius' in ch_l or 'btpn' in ch_l %}{% set bank_slug = 'jenius' %}
-{% elif 'jago' in ch_l %}{% set bank_slug = 'jago' %}
-{% elif 'seabank' in ch_l %}{% set bank_slug = 'seabank' %}
-{% elif 'allo' in ch_l %}{% set bank_slug = 'allobank' %}
-{% elif 'neo' in ch_l %}{% set bank_slug = 'neobank' %}
-{% elif 'sulselbar' in ch_l %}{% set bank_slug = 'sulselbar' %}
-{% elif 'jatim' in ch_l %}{% set bank_slug = 'jatim' %}
-{% elif 'jateng' in ch_l %}{% set bank_slug = 'jateng' %}
-{% elif 'dki' in ch_l %}{% set bank_slug = 'dki' %}
-{% elif 'bjb' in ch_l %}{% set bank_slug = 'bjb' %}
-{% elif 'dana' in ch_l %}{% set bank_slug = 'dana' %}
-{% elif 'ovo' in ch_l %}{% set bank_slug = 'ovo' %}
-{% elif 'gopay' in ch_l %}{% set bank_slug = 'gopay' %}
-{% elif 'shopee' in ch_l %}{% set bank_slug = 'shopeepay' %}
-{% elif 'linkaja' in ch_l %}{% set bank_slug = 'linkaja' %}
-{% elif 'qris' in ch_l %}{% set bank_slug = 'qris' %}
-{% endif %}
-
 {% set bank_options_atm = [
   ('Bank BRI', 'bri'),
   ('Bank BCA', 'bca'),
@@ -65,74 +32,168 @@
   ('LinkAja', 'linkaja'),
   ('QRIS', 'qris')
 ] %}
+{% set can_edit_banks = current_user and current_user.role in ('admin', 'owner') %}
+{% set banks_list = owner_banks if owner_banks else [owner_bank] %}
 
-<div class="dp-bank-strip" id="dpBankStrip">
-  <div class="dp-bank-main">
-    <div class="dp-bank-logo-box">
-      <img src="{{ url_for('static', filename='images/banks/' ~ bank_slug ~ '.svg') }}" alt="{{ owner_bank.channel }}" class="dp-bank-logo-img" id="dpBankLogoImg" data-base-url="{{ url_for('static', filename='images/banks/') }}" width="76" height="26" decoding="async">
-    </div>
-    <div class="dp-bank-info">
-      <div class="dp-bank-number" id="ownerBankNumberDisplay">{{ owner_bank.account_number }}</div>
-      <div class="dp-bank-sub">
-        <span class="dp-bank-holder">a.n. {{ owner_bank.account_name }}</span>
-        <span class="dp-bank-channel" id="dpBankChannelDisplay">{{ owner_bank.channel }}</span>
-      </div>
-    </div>
-  </div>
-  <div class="dp-bank-actions">
-    <button type="button" class="dp-bank-btn dp-bank-btn--primary" onclick="copyOwnerBankNumber(this)" data-acc="{{ owner_bank.account_number }}">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-      <span>Salin</span>
-    </button>
-    {% if current_user and current_user.role == 'admin' %}
-      <button type="button" class="dp-bank-btn dp-bank-btn--ghost" onclick="toggleOwnerBankEdit()" aria-expanded="false" id="dpBankEditToggleBtn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-        <span>Ubah</span>
-      </button>
+<div class="dp-bank-stack">
+  {% for b in banks_list %}
+    {% set ch_l = (b.channel or b.bank_name or 'Bank BRI')|lower %}
+    {% set bank_slug = 'bri' %}
+    {% if 'bca' in ch_l %}{% set bank_slug = 'bca' %}
+    {% elif 'mandiri' in ch_l %}{% set bank_slug = 'mandiri' %}
+    {% elif 'bni' in ch_l %}{% set bank_slug = 'bni' %}
+    {% elif 'bsi' in ch_l or 'syariah indonesia' in ch_l %}{% set bank_slug = 'bsi' %}
+    {% elif 'btn' in ch_l %}{% set bank_slug = 'btn' %}
+    {% elif 'cimb' in ch_l %}{% set bank_slug = 'cimb' %}
+    {% elif 'danamon' in ch_l %}{% set bank_slug = 'danamon' %}
+    {% elif 'permata' in ch_l %}{% set bank_slug = 'permata' %}
+    {% elif 'mega' in ch_l %}{% set bank_slug = 'mega' %}
+    {% elif 'ocbc' in ch_l %}{% set bank_slug = 'ocbc' %}
+    {% elif 'panin' in ch_l %}{% set bank_slug = 'panin' %}
+    {% elif 'maybank' in ch_l %}{% set bank_slug = 'maybank' %}
+    {% elif 'sinarmas' in ch_l %}{% set bank_slug = 'sinarmas' %}
+    {% elif 'jenius' in ch_l or 'btpn' in ch_l %}{% set bank_slug = 'jenius' %}
+    {% elif 'jago' in ch_l %}{% set bank_slug = 'jago' %}
+    {% elif 'seabank' in ch_l %}{% set bank_slug = 'seabank' %}
+    {% elif 'allo' in ch_l %}{% set bank_slug = 'allobank' %}
+    {% elif 'neo' in ch_l %}{% set bank_slug = 'neobank' %}
+    {% elif 'sulselbar' in ch_l %}{% set bank_slug = 'sulselbar' %}
+    {% elif 'jatim' in ch_l %}{% set bank_slug = 'jatim' %}
+    {% elif 'jateng' in ch_l %}{% set bank_slug = 'jateng' %}
+    {% elif 'dki' in ch_l %}{% set bank_slug = 'dki' %}
+    {% elif 'bjb' in ch_l %}{% set bank_slug = 'bjb' %}
+    {% elif 'dana' in ch_l %}{% set bank_slug = 'dana' %}
+    {% elif 'ovo' in ch_l %}{% set bank_slug = 'ovo' %}
+    {% elif 'gopay' in ch_l %}{% set bank_slug = 'gopay' %}
+    {% elif 'shopee' in ch_l %}{% set bank_slug = 'shopeepay' %}
+    {% elif 'linkaja' in ch_l %}{% set bank_slug = 'linkaja' %}
+    {% elif 'qris' in ch_l %}{% set bank_slug = 'qris' %}
     {% endif %}
-  </div>
+    {% set bid = b.id or ('bank_' ~ loop.index) %}
+
+    <div class="dp-bank-item">
+      <div class="dp-bank-strip">
+        <div class="dp-bank-main">
+          <div class="dp-bank-logo-box">
+            <img src="{{ url_for('static', filename='images/banks/' ~ bank_slug ~ '.svg') }}" alt="{{ b.channel }}" class="dp-bank-logo-img" id="dpBankLogoImg-{{ bid }}" data-base-url="{{ url_for('static', filename='images/banks/') }}" width="76" height="26" decoding="async">
+          </div>
+          <div class="dp-bank-info">
+            <div class="dp-bank-number">{{ b.account_number }}</div>
+            <div class="dp-bank-sub">
+              <span class="dp-bank-holder">a.n. {{ b.account_name }}</span>
+              <span class="dp-bank-channel" id="dpBankChannelDisplay-{{ bid }}">{{ b.channel }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="dp-bank-actions">
+          <button type="button" class="dp-bank-btn dp-bank-btn--primary" onclick="copyOwnerBankNumber(this)" data-acc="{{ b.account_number }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Salin</span>
+          </button>
+          {% if can_edit_banks %}
+            <button type="button" class="dp-bank-btn dp-bank-btn--ghost" onclick="toggleBankEditById('{{ bid }}')" aria-expanded="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+              <span>Ubah</span>
+            </button>
+            {% if banks_list|length > 1 %}
+              <form method="POST" action="{{ url_for('auth.manage_bank_accounts') }}" style="margin: 0;" onsubmit="return confirm('Hapus rekening {{ b.channel }} ({{ b.account_number }})?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="bank_id" value="{{ bid }}">
+                <button type="submit" class="dp-bank-btn dp-bank-btn--danger" aria-label="Hapus rekening">Hapus</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      {% if can_edit_banks %}
+      <form method="POST" action="{{ url_for('auth.manage_bank_accounts') }}" class="dp-bank-edit-form" id="dpBankEditForm-{{ bid }}" hidden>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="update">
+        <input type="hidden" name="bank_id" value="{{ bid }}">
+        <div class="dp-bank-edit-grid">
+          <div class="dp-bank-field">
+            <label for="dpBankSel-{{ bid }}">Bank / E-Wallet</label>
+            <select id="dpBankSel-{{ bid }}" name="channel" onchange="previewBankLogoById(this, '{{ bid }}')" required>
+              <optgroup label="Bank / ATM Indonesia">
+                {% for label, slug in bank_options_atm %}
+                  <option value="{{ label }}" data-slug="{{ slug }}" {% if slug == bank_slug %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </optgroup>
+              <optgroup label="E-Wallet Indonesia">
+                {% for label, slug in bank_options_ewallet %}
+                  <option value="{{ label }}" data-slug="{{ slug }}" {% if slug == bank_slug %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </optgroup>
+            </select>
+          </div>
+          <div class="dp-bank-field">
+            <label for="dpBankNum-{{ bid }}">Nomor Rekening / E-Wallet</label>
+            <input type="text" id="dpBankNum-{{ bid }}" name="account_number" value="{{ b.account_number }}" required>
+          </div>
+          <div class="dp-bank-field">
+            <label for="dpBankHolder-{{ bid }}">Atas Nama</label>
+            <input type="text" id="dpBankHolder-{{ bid }}" name="account_name" value="{{ b.account_name }}" required>
+          </div>
+        </div>
+        <div class="dp-bank-edit-actions">
+          <button type="button" class="dp-bank-btn dp-bank-btn--ghost" onclick="toggleBankEditById('{{ bid }}', false)">Batal</button>
+          <button type="submit" class="dp-bank-btn dp-bank-btn--primary">Simpan</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  {% if can_edit_banks %}
+    <form method="POST" action="{{ url_for('auth.manage_bank_accounts') }}" class="dp-bank-edit-form dp-bank-add-form" id="dpBankAddForm" hidden>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="add">
+      <div class="dp-bank-edit-grid">
+        <div class="dp-bank-field">
+          <label for="dpBankAddSel">Bank / E-Wallet Baru</label>
+          <select id="dpBankAddSel" name="channel" required>
+            <optgroup label="Bank / ATM Indonesia">
+              {% for label, slug in bank_options_atm %}
+                <option value="{{ label }}" data-slug="{{ slug }}">{{ label }}</option>
+              {% endfor %}
+            </optgroup>
+            <optgroup label="E-Wallet Indonesia">
+              {% for label, slug in bank_options_ewallet %}
+                <option value="{{ label }}" data-slug="{{ slug }}">{{ label }}</option>
+              {% endfor %}
+            </optgroup>
+          </select>
+        </div>
+        <div class="dp-bank-field">
+          <label for="dpBankAddNum">Nomor Rekening / E-Wallet</label>
+          <input type="text" id="dpBankAddNum" name="account_number" placeholder="Masukkan nomor rekening..." required>
+        </div>
+        <div class="dp-bank-field">
+          <label for="dpBankAddHolder">Atas Nama</label>
+          <input type="text" id="dpBankAddHolder" name="account_name" value="{{ owner_bank.account_name }}" required>
+        </div>
+      </div>
+      <div class="dp-bank-edit-actions">
+        <button type="button" class="dp-bank-btn dp-bank-btn--ghost" onclick="toggleBankAddForm(false)">Batal</button>
+        <button type="submit" class="dp-bank-btn dp-bank-btn--primary">Tambah Rekening</button>
+      </div>
+    </form>
+
+    <div class="dp-bank-add-bar">
+      <button type="button" class="dp-table-add-btn dp-bank-add-trigger" onclick="toggleBankAddForm()">
+        {{ icon('plus') }} Rekening Baru
+      </button>
+    </div>
+  {% endif %}
 </div>
 
-{% if current_user and current_user.role == 'admin' %}
-<form method="POST" action="{{ url_for('admin.update_bank_info') }}" class="dp-bank-edit-form" id="dpBankEditForm" hidden>
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <div class="dp-bank-edit-grid">
-    <div class="dp-bank-field">
-      <label for="dpBankChannelSelect">Bank / E-Wallet</label>
-      <select id="dpBankChannelSelect" name="channel" onchange="previewOwnerBankLogo(this)" required>
-        <optgroup label="Bank / ATM Indonesia">
-          {% for label, slug in bank_options_atm %}
-            <option value="{{ label }}" data-slug="{{ slug }}" {% if slug == bank_slug %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </optgroup>
-        <optgroup label="E-Wallet Indonesia">
-          {% for label, slug in bank_options_ewallet %}
-            <option value="{{ label }}" data-slug="{{ slug }}" {% if slug == bank_slug %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </optgroup>
-      </select>
-    </div>
-    <div class="dp-bank-field">
-      <label for="dpBankNumberInput">Nomor Rekening / E-Wallet</label>
-      <input type="text" id="dpBankNumberInput" name="account_number" value="{{ owner_bank.account_number }}" required>
-    </div>
-    <div class="dp-bank-field">
-      <label for="dpBankHolderInput">Atas Nama</label>
-      <input type="text" id="dpBankHolderInput" name="account_name" value="{{ owner_bank.account_name }}" required>
-    </div>
-  </div>
-  <div class="dp-bank-edit-actions">
-    <button type="button" class="dp-bank-btn dp-bank-btn--ghost" onclick="toggleOwnerBankEdit(false)">Batal</button>
-    <button type="submit" class="dp-bank-btn dp-bank-btn--primary">Simpan</button>
-  </div>
-</form>
-{% endif %}
-
 <script>
-if (typeof window.previewOwnerBankLogo !== "function") {
-  window.previewOwnerBankLogo = function (sel) {
-    const img = document.getElementById("dpBankLogoImg");
-    const chEl = document.getElementById("dpBankChannelDisplay");
+if (typeof window.previewBankLogoById !== "function") {
+  window.previewBankLogoById = function (sel, bid) {
+    const img = document.getElementById("dpBankLogoImg-" + bid);
+    const chEl = document.getElementById("dpBankChannelDisplay-" + bid);
     if (!sel) return;
     const opt = sel.options[sel.selectedIndex];
     const slug = opt ? opt.getAttribute("data-slug") : "";
@@ -142,6 +203,30 @@ if (typeof window.previewOwnerBankLogo !== "function") {
       img.alt = sel.value;
     }
     if (chEl) chEl.textContent = sel.value;
+  };
+}
+if (typeof window.toggleBankEditById !== "function") {
+  window.toggleBankEditById = function (bid, forceState) {
+    const form = document.getElementById("dpBankEditForm-" + bid);
+    if (!form) return;
+    const nextOpen = typeof forceState === "boolean" ? forceState : form.hidden;
+    form.hidden = !nextOpen;
+    if (nextOpen) {
+      const sel = document.getElementById("dpBankSel-" + bid);
+      if (sel) sel.focus();
+    }
+  };
+}
+if (typeof window.toggleBankAddForm !== "function") {
+  window.toggleBankAddForm = function (forceState) {
+    const form = document.getElementById("dpBankAddForm");
+    if (!form) return;
+    const nextOpen = typeof forceState === "boolean" ? forceState : form.hidden;
+    form.hidden = !nextOpen;
+    if (nextOpen) {
+      const num = document.getElementById("dpBankAddNum");
+      if (num) num.focus();
+    }
   };
 }
 if (typeof window.copyOwnerBankNumber !== "function") {
@@ -175,20 +260,6 @@ if (typeof window.copyOwnerBankNumber !== "function") {
       document.execCommand("copy");
       document.body.removeChild(inp);
       done();
-    }
-  };
-}
-if (typeof window.toggleOwnerBankEdit !== "function") {
-  window.toggleOwnerBankEdit = function (forceState) {
-    const form = document.getElementById("dpBankEditForm");
-    const btn = document.getElementById("dpBankEditToggleBtn");
-    if (!form) return;
-    const nextOpen = typeof forceState === "boolean" ? forceState : form.hidden;
-    form.hidden = !nextOpen;
-    if (btn) btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
-    if (nextOpen) {
-      const sel = document.getElementById("dpBankChannelSelect");
-      if (sel) sel.focus();
     }
   };
 }

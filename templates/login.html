@@ -10,7 +10,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/client/favicon_rounded.png') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}" fetchpriority="high">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=117">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=118">
   <script type="speculationrules">
     {
       "prerender": [{
@@ -152,7 +152,7 @@
           </div>
 
           <div class="dp-login-fb-secondary dp-gate-stagger" style="--stagger-i: 6;">
-            <a href="https://wa.me/6285242009811" target="_blank" rel="noopener noreferrer" class="dp-login-fb-outline-btn">
+            <a href="{{ site_settings.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="dp-login-fb-outline-btn">
               Hubungi Admin
             </a>
           </div>
@@ -173,11 +173,11 @@
         </p>
         <div style="background: #F7F7F5; border: 1px solid rgba(17, 24, 39, 0.085); border-radius: 12px; padding: 14px 16px; font-size: 13.5px; color: #111827;">
           <div style="font-weight: 700; margin-bottom: 4px;">Kontak Admin Resmi</div>
-          <div>WhatsApp: 0852-4200-9811 (Senin s.d. Sabtu, 08:00 - 17:00 WITA)</div>
+          <div>WhatsApp: {{ site_settings.whatsapp_display }} ({{ site_settings.operational_hours }})</div>
         </div>
       </div>
       <div class="modal-footer">
-        <a href="https://wa.me/6285242009811" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%; justify-content: center; background: #A66B37; border-color: #A66B37;">Hubungi Admin</a>
+        <a href="{{ site_settings.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%; justify-content: center; background: #A66B37; border-color: #A66B37;">Hubungi Admin</a>
       </div>
     </div>
   </div>

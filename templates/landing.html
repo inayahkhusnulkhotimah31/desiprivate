@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=117">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=118">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -434,7 +434,7 @@
             <h2 class="dp-h2" style="margin: 0;">Pantau Jadwal &amp; Progres Belajar Anak.</h2>
           </div>
           <div class="dp-closing-card-actions">
-            <a href="https://wa.me/6285242009811" target="_blank" rel="noopener noreferrer" class="dp-btn dp-btn-ghost-dark">
+            <a href="{{ site_settings.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="dp-btn dp-btn-ghost-dark">
               WhatsApp
             </a>
             <a href="{{ url_for('auth.login') }}" class="dp-btn dp-btn-caramel">
@@ -444,11 +444,11 @@
         </div>
 
         <div class="dp-contact-strip" id="footerKontak">
-          <div class="dp-contact-copy">&copy; 2026 DESI PRIVATE</div>
+          <div class="dp-contact-copy">&copy; {{ current_year }} {{ site_settings.brand_name }}</div>
           <div class="dp-contact-links">
-            <a href="https://wa.me/6285242009811" target="_blank" rel="noopener noreferrer">0852-4200-9811</a>
-            <a href="https://instagram.com/desi_private" target="_blank" rel="noopener noreferrer">@desi_private</a>
-            <span>Makassar, Sulawesi Selatan</span>
+            <a href="{{ site_settings.whatsapp_url }}" target="_blank" rel="noopener noreferrer">{{ site_settings.whatsapp_display }}</a>
+            <a href="{{ site_settings.instagram_url }}" target="_blank" rel="noopener noreferrer">{{ site_settings.instagram_handle }}</a>
+            <span>{{ site_settings.location_text }}</span>
           </div>
         </div>
       </div>
@@ -488,7 +488,7 @@
         <span>Sunting</span>
       </button>
       {% endif %}
-      <a href="https://wa.me/6285242009811" target="_blank" rel="noopener noreferrer" class="dp-btn dp-btn-caramel dp-drawer-cta" id="dpDrawerConsultBtn">Konsultasi</a>
+      <a href="{{ site_settings.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="dp-btn dp-btn-caramel dp-drawer-cta" id="dpDrawerConsultBtn">Konsultasi</a>
     </div>
   </aside>
 
@@ -530,7 +530,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="dpAchYear">Tahun <span style="color: #DC2626;">*</span></label>
-              <input type="text" id="dpAchYear" class="form-control" value="2026" maxlength="10" required>
+              <input type="text" id="dpAchYear" class="form-control" value="{{ current_year }}" maxlength="10" required>
             </div>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
@@ -669,34 +669,52 @@
         });
       }
 
-      const STORAGE_KEY = "dp_custom_achievements";
-      const OVERRIDE_KEY = "dp_ach_overrides";
+      const SERVER_ACH_STATE = {{ (landing_achievements or {'custom': [], 'overrides': {}})|tojson }};
+      const SERVER_PROG_STATE = {{ (landing_programs or {})|tojson }};
+      const LANDING_CSRF = "{{ csrf_token() }}";
+      let serverCustomItems = Array.isArray(SERVER_ACH_STATE.custom) ? SERVER_ACH_STATE.custom : [];
+      let serverAchOverrides = (SERVER_ACH_STATE.overrides && typeof SERVER_ACH_STATE.overrides === "object") ? SERVER_ACH_STATE.overrides : {};
+      let serverProgOverrides = (SERVER_PROG_STATE && typeof SERVER_PROG_STATE === "object") ? SERVER_PROG_STATE : {};
       const grid = document.querySelector(".dp-achievement-grid");
       const addCard = document.getElementById("dpAddAchievementCard");
       let canManage = Boolean(addCard);
       const fallbackImg = "{{ url_for('static', filename='images/client/pencapaian_01.webp') }}";
       let editingCard = null;
 
+      function syncAchievementsToServer() {
+        fetch("/api/landing/achievements", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": LANDING_CSRF },
+          body: JSON.stringify({ custom: serverCustomItems, overrides: serverAchOverrides })
+        }).catch(function () {});
+      }
+
+      function syncProgramsToServer() {
+        fetch("/api/landing/programs", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": LANDING_CSRF },
+          body: JSON.stringify(serverProgOverrides)
+        }).catch(function () {});
+      }
+
       function loadItems() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (_) { return []; }
+        return serverCustomItems;
       }
 
       function saveItems(items) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
+        serverCustomItems = Array.isArray(items) ? items : [];
+        syncAchievementsToServer();
       }
 
       function loadOverrides() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || "{}");
-          return parsed && typeof parsed === "object" ? parsed : {};
-        } catch (_) { return {}; }
+        return serverAchOverrides;
       }
 
       function saveOverrides(map) {
-        try { localStorage.setItem(OVERRIDE_KEY, JSON.stringify(map)); } catch (_) {}
+        serverAchOverrides = (map && typeof map === "object") ? map : {};
+        syncAchievementsToServer();
       }
 
       function applyCardData(card, data) {
@@ -1288,15 +1306,12 @@
         });
       }
 
-      const PROG_OVERRIDE_KEY = "dp_prog_overrides";
       function loadProgOverrides() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(PROG_OVERRIDE_KEY) || "{}");
-          return parsed && typeof parsed === "object" ? parsed : {};
-        } catch (_) { return {}; }
+        return serverProgOverrides;
       }
       function saveProgOverrides(map) {
-        try { localStorage.setItem(PROG_OVERRIDE_KEY, JSON.stringify(map)); } catch (_) {}
+        serverProgOverrides = (map && typeof map === "object") ? map : {};
+        syncProgramsToServer();
       }
       function applyProgData(card, data) {
         const h3 = card.querySelector("h3");

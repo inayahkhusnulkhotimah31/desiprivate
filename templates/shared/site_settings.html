@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan Website{% endblock %}
+{% block page_title %}Pengaturan Website{% endblock %}
+{% block page_subtitle %}Kelola kontak WhatsApp, identitas, dan rekening pembayaran resmi dari dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Kontak &amp; Identitas Website</div>
+  </div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('auth.site_settings_page') }}" class="dp-settings-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="dp-bank-edit-grid">
+        <div class="dp-bank-field">
+          <label for="dpSetWhatsapp">Nomor WhatsApp Admin</label>
+          <input type="text" id="dpSetWhatsapp" name="whatsapp_number" value="{{ settings.whatsapp_display }}" placeholder="08xx-xxxx-xxxx" required>
+        </div>
+        <div class="dp-bank-field">
+          <label for="dpSetInstagram">Instagram</label>
+          <input type="text" id="dpSetInstagram" name="instagram_handle" value="{{ settings.instagram_handle }}" placeholder="@desi_private" required>
+        </div>
+        <div class="dp-bank-field">
+          <label for="dpSetHours">Jam Layanan</label>
+          <input type="text" id="dpSetHours" name="operational_hours" value="{{ settings.operational_hours }}" required>
+        </div>
+      </div>
+
+      <div class="dp-bank-edit-grid">
+        <div class="dp-bank-field">
+          <label for="dpSetBrand">Nama Brand</label>
+          <input type="text" id="dpSetBrand" name="brand_name" value="{{ settings.brand_name }}" required>
+        </div>
+        <div class="dp-bank-field">
+          <label for="dpSetLocation">Lokasi / Kota</label>
+          <input type="text" id="dpSetLocation" name="location_text" value="{{ settings.location_text }}" required>
+        </div>
+        <div class="dp-bank-field">
+          <label for="dpSetVersion">Versi Website</label>
+          <input type="text" id="dpSetVersion" name="app_version" value="{{ settings.app_version }}" required>
+        </div>
+      </div>
+
+      <div class="dp-bank-edit-grid">
+        <div class="dp-bank-field">
+          <label for="dpSetDefaultBill">Nominal Default Tagihan (Rp)</label>
+          <input type="number" id="dpSetDefaultBill" name="default_bill_amount" value="{{ settings.default_bill_amount }}" min="50000" step="10000" required>
+        </div>
+      </div>
+
+      <div class="dp-bank-edit-actions">
+        <button type="submit" class="dp-bank-btn dp-bank-btn--primary">Simpan Pengaturan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Rekening Pembayaran Resmi</div>
+  </div>
+  <div class="card-body">
+    {% include 'partials/owner_bank_card.html' %}
+  </div>
+</div>
+{% endblock %}

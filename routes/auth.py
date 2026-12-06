@@ -18,6 +18,16 @@ from services.notification_service import (
     mark_as_read,
     unarchive_notification,
 )
+from services.site_settings_service import (
+    get_landing_achievements,
+    get_landing_programs,
+    get_owner_banks,
+    get_site_settings,
+    save_landing_achievements,
+    save_landing_programs,
+    save_owner_banks,
+    save_site_settings,
+)
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -116,6 +126,8 @@ def index():
         programs=real_programs,
         dashboard_url=dashboard_url,
         role_label=role_label,
+        landing_achievements=get_landing_achievements(),
+        landing_programs=get_landing_programs(),
     )
 
 def _is_android_request():
@@ -310,3 +322,106 @@ def api_notification_create():
         "sent_count": sent_count,
         "unread_count": get_unread_count(uid),
     })
+
+@auth_bp.route("/settings/site", methods=["GET", "POST"])
+@login_required
+def site_settings_page():
+    if session.get("role") not in ("admin", "owner"):
+        abort(403, description="Akses ditolak.")
+    if request.method == "POST":
+        validate_csrf()
+        save_site_settings(
+            {
+                "brand_name": request.form.get("brand_name"),
+                "whatsapp_number": request.form.get("whatsapp_number"),
+                "instagram_handle": request.form.get("instagram_handle"),
+                "operational_hours": request.form.get("operational_hours"),
+                "location_text": request.form.get("location_text"),
+                "default_bill_amount": request.form.get("default_bill_amount"),
+                "app_version": request.form.get("app_version"),
+            },
+            session["user_id"],
+            session["username"],
+            request.remote_addr
+        )
+        flash("Pengaturan website berhasil disimpan.", "success")
+        return redirect(url_for("auth.site_settings_page"))
+    return render_template("shared/site_settings.html", settings=get_site_settings())
+
+@auth_bp.route("/settings/bank-accounts", methods=["POST"])
+@login_required
+def manage_bank_accounts():
+    validate_csrf()
+    if session.get("role") not in ("admin", "owner"):
+        abort(403, description="Akses ditolak.")
+    action = (request.form.get("action") or "update").strip().lower()
+    bank_id = (request.form.get("bank_id") or "").strip()
+    channel = (request.form.get("channel") or "").strip()[:80]
+    account_number = (request.form.get("account_number") or "").strip()[:60]
+    account_name = (request.form.get("account_name") or "").strip()[:120]
+    banks = list(get_owner_banks())
+
+    if action == "add":
+        if not channel or not account_number or not account_name:
+            flash("Bank/E-Wallet, nomor rekening, dan atas nama wajib diisi.", "danger")
+            return redirect(request.referrer or url_for("auth.site_settings_page"))
+        banks.append({
+            "channel": channel,
+            "account_number": account_number,
+            "account_name": account_name,
+        })
+        save_owner_banks(banks, session["user_id"], session["username"], request.remote_addr)
+        flash("Rekening pembayaran baru berhasil ditambahkan.", "success")
+    elif action == "delete":
+        if len(banks) <= 1:
+            flash("Minimal harus ada satu rekening pembayaran resmi.", "warning")
+            return redirect(request.referrer or url_for("auth.site_settings_page"))
+        next_banks = [b for b in banks if b["id"] != bank_id]
+        if len(next_banks) == len(banks):
+            flash("Rekening tidak ditemukan.", "danger")
+            return redirect(request.referrer or url_for("auth.site_settings_page"))
+        save_owner_banks(next_banks, session["user_id"], session["username"], request.remote_addr)
+        flash("Rekening pembayaran berhasil dihapus.", "success")
+    else:
+        if not channel or not account_number or not account_name:
+            flash("Bank/E-Wallet, nomor rekening, dan atas nama wajib diisi.", "danger")
+            return redirect(request.referrer or url_for("auth.site_settings_page"))
+        updated = False
+        for b in banks:
+            if b["id"] == bank_id or (not bank_id and not updated):
+                b["channel"] = channel
+                b["bank_name"] = channel
+                b["account_number"] = account_number
+                b["account_name"] = account_name
+                updated = True
+                break
+        if not updated:
+            banks.append({
+                "channel": channel,
+                "account_number": account_number,
+                "account_name": account_name,
+            })
+        save_owner_banks(banks, session["user_id"], session["username"], request.remote_addr)
+        flash("Rekening pembayaran berhasil diperbarui.", "success")
+
+    return redirect(request.referrer or url_for("auth.site_settings_page"))
+
+@auth_bp.route("/api/landing/achievements", methods=["POST"])
+@login_required
+def api_save_landing_achievements():
+    validate_csrf()
+    if session.get("role") not in ("admin", "owner"):
+        return jsonify({"success": False, "error": "Akses ditolak."}), 403
+    payload = request.get_json(silent=True) or {}
+    saved = save_landing_achievements(payload, session["user_id"], session["username"], request.remote_addr)
+    return jsonify({"success": True, "state": saved})
+
+@auth_bp.route("/api/landing/programs", methods=["POST"])
+@login_required
+def api_save_landing_programs():
+    validate_csrf()
+    if session.get("role") not in ("admin", "owner"):
+        return jsonify({"success": False, "error": "Akses ditolak."}), 403
+    payload = request.get_json(silent=True) or {}
+    saved = save_landing_programs(payload, session["user_id"], session["username"], request.remote_addr)
+    return jsonify({"success": True, "state": saved})

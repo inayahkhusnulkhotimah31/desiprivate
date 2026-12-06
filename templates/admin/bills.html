@@ -64,7 +64,7 @@
           <div style="display: flex; align-items: center; gap: 6px;">
             <span class="badge badge-info">Periode {{ ba.period_number + 1 }}</span>
             {% if ba.parent_phone %}
-              <a href="{{ wa_billing_url(ba.parent_phone, ba.student_name, ba.total_amount or 800000, bill_type='periode_berikutnya', period_number=ba.period_number + 1, program_name=ba.program_name, parent_name=ba.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" title="Kirim penagihan via WhatsApp">
+              <a href="{{ wa_billing_url(ba.parent_phone, ba.student_name, ba.total_amount or site_settings.default_bill_amount, bill_type='periode_berikutnya', period_number=ba.period_number + 1, program_name=ba.program_name, parent_name=ba.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" title="Kirim penagihan via WhatsApp">
                 Tagih WA
               </a>
             {% endif %}
@@ -308,7 +308,9 @@
           <div class="form-group">
             <label class="form-label">Metode</label>
             <select class="form-select" name="payment_method">
-              <option value="Transfer Bank BRI">Transfer {{ owner_bank.channel }} ({{ owner_bank.account_number }} - {{ owner_bank.account_name }})</option>
+              {% for b in owner_banks %}
+              <option value="Transfer {{ b.channel }}">Transfer {{ b.channel }} ({{ b.account_number }} - {{ b.account_name }})</option>
+            {% endfor %}
               <option value="Transfer Bank">Transfer Bank Lainnya</option>
               <option value="Tunai">Tunai / Cash</option>
               <option value="QRIS">QRIS</option>

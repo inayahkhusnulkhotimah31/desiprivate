@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>{% block title %}Sistem Informasi{% endblock %} - DESI PRIVATE</title>
+  <title>{% block title %}Sistem Informasi{% endblock %} - {{ site_settings.brand_name }}</title>
   <meta name="description" content="Sistem Informasi Manajemen Tempat Les Privat DESI PRIVATE - Pengelolaan Siswa, Mentor, Penjadwalan, dan Perkembangan Belajar.">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/client/favicon_rounded.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=117">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=118">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -121,7 +121,7 @@
         <img src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}" class="dp-brand-logo-photo" width="38" height="38" draggable="false" decoding="async" alt="Logo DESI PRIVATE">
         <div class="dp-brand-name">
           <span class="dp-brand-title"><span class="dp-brand-desi">DESI</span> <span class="dp-brand-privat">PRIVATE</span></span>
-          <span class="dp-brand-version" aria-label="Versi 1.1">v1.1</span>
+          <span class="dp-brand-version" aria-label="Versi {{ site_settings.app_version }}">{{ site_settings.app_version }}</span>
         </div>
       </button>
 
@@ -333,9 +333,9 @@
 
       {% if current_user and current_user.role == 'admin' %}
         {% set ep = request.endpoint or '' %}
-        {% set is_settings_active = ('admin.accounts' in ep) or ('admin.audit_logs' in ep) or ('admin.backups' in ep) %}
+        {% set is_settings_active = ('admin.accounts' in ep) or ('admin.audit_logs' in ep) or ('admin.backups' in ep) or (ep == 'auth.site_settings_page') %}
         {% set settings_icon = 'key' if 'admin.accounts' in ep else ('history' if 'admin.audit_logs' in ep else ('backup' if 'admin.backups' in ep else 'settings')) %}
-        {% set settings_label = 'Akun' if 'admin.accounts' in ep else ('Aktivitas' if 'admin.audit_logs' in ep else ('Cadangan' if 'admin.backups' in ep else 'Pengaturan')) %}
+        {% set settings_label = 'Akun' if 'admin.accounts' in ep else ('Aktivitas' if 'admin.audit_logs' in ep else ('Cadangan' if 'admin.backups' in ep else ('Website' if ep == 'auth.site_settings_page' else 'Pengaturan'))) %}
         <div class="sidebar-footer dp-fc-sidebar-footer">
           <details class="dp-sidebar-settings" id="dpSettingsDropup">
             <summary class="nav-link dp-settings-summary {% if is_settings_active %}active{% endif %}" title="{{ settings_label }}">
@@ -344,6 +344,9 @@
               <span class="nav-group-chevron" aria-hidden="true">▴</span>
             </summary>
             <div class="dp-settings-menu">
+              <a href="{{ url_for('auth.site_settings_page') }}" class="nav-link {% if ep == 'auth.site_settings_page' %}active{% endif %}" title="Website">
+                <span class="nav-icon">{{ icon('settings') }}</span><span class="nav-text">Website</span>
+              </a>
               <a href="{{ url_for('admin.accounts') }}" class="nav-link {% if 'admin.accounts' in ep %}active{% endif %}" title="Akun">
                 <span class="nav-icon">{{ icon('key') }}</span><span class="nav-text">Akun</span>
               </a>
@@ -357,10 +360,24 @@
           </details>
         </div>
       {% elif current_user and current_user.role == 'owner' %}
+        {% set ep = request.endpoint or '' %}
+        {% set is_owner_settings_active = (ep == 'auth.site_settings_page') or (ep == 'owner.audit_logs') %}
         <div class="sidebar-footer dp-fc-sidebar-footer">
-          <a href="{{ url_for('owner.audit_logs') }}" class="nav-link {% if request.endpoint == 'owner.audit_logs' %}active{% endif %}" title="Pengaturan & Audit">
-            <span class="nav-icon">{{ icon('settings') }}</span><span class="nav-text">Pengaturan</span>
-          </a>
+          <details class="dp-sidebar-settings" id="dpSettingsDropup">
+            <summary class="nav-link dp-settings-summary {% if is_owner_settings_active %}active{% endif %}" title="Pengaturan">
+              <span class="nav-icon">{{ icon('settings') }}</span>
+              <span class="nav-text">{{ 'Website' if ep == 'auth.site_settings_page' else ('Aktivitas' if ep == 'owner.audit_logs' else 'Pengaturan') }}</span>
+              <span class="nav-group-chevron" aria-hidden="true">▴</span>
+            </summary>
+            <div class="dp-settings-menu">
+              <a href="{{ url_for('auth.site_settings_page') }}" class="nav-link {% if ep == 'auth.site_settings_page' %}active{% endif %}" title="Website">
+                <span class="nav-icon">{{ icon('settings') }}</span><span class="nav-text">Website</span>
+              </a>
+              <a href="{{ url_for('owner.audit_logs') }}" class="nav-link {% if ep == 'owner.audit_logs' %}active{% endif %}" title="Aktivitas">
+                <span class="nav-icon">{{ icon('history') }}</span><span class="nav-text">Aktivitas</span>
+              </a>
+            </div>
+          </details>
         </div>
       {% endif %}
     </aside>

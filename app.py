@@ -10,6 +10,7 @@ from services.database_service import close_db, init_db, is_postgres, query_db, 
 from services.icon_service import render_icon
 from services.notification_service import get_unread_count, invalidate_unread_cache
 from services.report_service import invalidate_dashboard_cache
+from services.site_settings_service import get_owner_banks, get_site_settings
 from services.whatsapp_service import create_whatsapp_link, format_billing_wa_message
 from routes.admin import admin_bp
 from routes.auth import auth_bp, generate_csrf_token
@@ -149,37 +150,6 @@ def create_app(config_class=None):
 
     app.jinja_env.globals["wa_billing_url"] = format_wa_billing_url
 
-    default_owner_bank = {
-        "bank_name": Config.OWNER_BANK_NAME,
-        "channel": Config.OWNER_BANK_CHANNEL,
-        "account_number": Config.OWNER_BANK_ACCOUNT_NUMBER,
-        "account_name": Config.OWNER_BANK_ACCOUNT_NAME,
-    }
-    bank_cache = {"data": None}
-
-    def get_owner_bank_info():
-        if bank_cache["data"] is not None:
-            return bank_cache["data"]
-        info = dict(default_owner_bank)
-        try:
-            row = query_db(
-                "SELECT details FROM audit_logs WHERE action_type = 'UPDATE_OWNER_BANK' ORDER BY id DESC LIMIT 1",
-                one=True
-            )
-            if row and row["details"]:
-                parsed = json.loads(row["details"])
-                if isinstance(parsed, dict):
-                    for k in ("bank_name", "channel", "account_number", "account_name"):
-                        val = (parsed.get(k) or "").strip()
-                        if val:
-                            info[k] = val
-        except Exception:
-            pass
-        bank_cache["data"] = info
-        return info
-
-    app.config["INVALIDATE_BANK_CACHE"] = lambda: bank_cache.__setitem__("data", None)
-
     @app.context_processor
     def inject_global_data():
         user = None
@@ -196,15 +166,20 @@ def create_app(config_class=None):
             except Exception:
                 unread_count = 0
 
+        site_settings = get_site_settings()
+        owner_banks = get_owner_banks()
+
         return {
             "current_user": user,
             "unread_count": unread_count,
             "csrf_token": generate_csrf_token,
-            "app_name": "DESI PRIVATE",
+            "app_name": site_settings["brand_name"],
+            "site_settings": site_settings,
             "current_year": datetime.now().year,
             "icon": render_icon,
             "svg_icon": render_icon,
-            "owner_bank": get_owner_bank_info(),
+            "owner_bank": owner_banks[0],
+            "owner_banks": owner_banks,
         }
 
     @app.template_filter("date_indo")
