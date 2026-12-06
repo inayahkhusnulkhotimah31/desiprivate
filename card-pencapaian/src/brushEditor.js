@@ -9,7 +9,7 @@ export class BrushEditor {
     this.el = elements;
     this.onApply = onApply;
     this.mode = "erase";
-    this.brushSize = 72;
+    this.brushSize = 200;
     this.zoom = 1;
     this.panX = 0;
     this.panY = 0;
