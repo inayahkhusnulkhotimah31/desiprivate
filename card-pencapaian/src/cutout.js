@@ -1,4 +1,33 @@
-import { removeBackground } from "@imgly/background-removal";
+import { preload, removeBackground } from "@imgly/background-removal";
+
+const MAX_INPUT_DIMENSION = 1024;
+let preloadPromise = null;
+
+function getRemovalOptions(onProgress) {
+  const opts = {
+    model: "isnet_quint8",
+    device: typeof navigator !== "undefined" && navigator.gpu ? "gpu" : "cpu",
+    rescale: true,
+    proxyToWorker: true,
+    output: {
+      format: "image/png",
+      quality: 0.9
+    }
+  };
+  if (typeof onProgress === "function") {
+    opts.progress = onProgress;
+  }
+  return opts;
+}
+
+export function warmBackgroundModel() {
+  if (!preloadPromise) {
+    preloadPromise = preload(getRemovalOptions()).catch(() => {
+      preloadPromise = null;
+    });
+  }
+  return preloadPromise;
+}
 
 function loadImageFromBlob(blob) {
   return new Promise((resolve, reject) => {
@@ -16,14 +45,35 @@ function loadImageFromBlob(blob) {
   });
 }
 
-function trimTransparentPadding(image, alphaThreshold = 10) {
-  const srcCanvas = document.createElement("canvas");
-  srcCanvas.width = image.naturalWidth || image.width;
-  srcCanvas.height = image.naturalHeight || image.height;
-  const srcCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
-  srcCtx.drawImage(image, 0, 0);
+async function prepareInputCanvasAndBlob(file) {
+  const img = await loadImageFromBlob(file);
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  const longest = Math.max(srcW, srcH);
+  const scale = longest > MAX_INPUT_DIMENSION ? MAX_INPUT_DIMENSION / longest : 1;
+  const width = Math.max(1, Math.round(srcW * scale));
+  const height = Math.max(1, Math.round(srcH * scale));
 
+  const originalCanvas = document.createElement("canvas");
+  originalCanvas.width = width;
+  originalCanvas.height = height;
+  const ctx = originalCanvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, width, height);
+
+  const blob = await new Promise((resolve, reject) => {
+    originalCanvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("Gagal menyiapkan gambar"))),
+      "image/jpeg",
+      0.92
+    );
+  });
+
+  return { originalCanvas, blob, width, height };
+}
+
+export function trimCanvasToDataUrl(srcCanvas, alphaThreshold = 10) {
   const { width, height } = srcCanvas;
+  const srcCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
   const { data } = srcCtx.getImageData(0, 0, width, height);
 
   let minX = width;
@@ -75,23 +125,41 @@ export async function removeAndTrimBackground(file, onProgress) {
     }
   };
 
-  report("Menyiapkan model...", 0.05);
+  report("Mengoptimalkan foto...", 0.08);
+  const { originalCanvas, blob, width, height } = await prepareInputCanvasAndBlob(file);
 
-  const cutoutBlob = await removeBackground(file, {
-    progress: (key, current, total) => {
-      const fraction = total > 0 ? current / total : 0;
-      if (key && key.includes("fetch")) {
-        report("Mengunduh model AI...", 0.05 + fraction * 0.45);
-      } else {
-        report("Menghapus background...", 0.5 + fraction * 0.4);
-      }
+  report("Menghapus background...", 0.18);
+  const progressHandler = (key, current, total) => {
+    const fraction = total > 0 ? current / total : 0;
+    if (key && key.includes("fetch")) {
+      report("Memuat model cepat...", 0.18 + fraction * 0.37);
+    } else {
+      report("Menghapus background...", 0.55 + fraction * 0.35);
     }
-  });
+  };
+
+  let cutoutBlob;
+  try {
+    cutoutBlob = await removeBackground(blob, getRemovalOptions(progressHandler));
+  } catch (_) {
+    const cpuOpts = { ...getRemovalOptions(progressHandler), device: "cpu" };
+    cutoutBlob = await removeBackground(blob, cpuOpts);
+  }
 
   report("Merapikan tepi transparan...", 0.94);
-  const image = await loadImageFromBlob(cutoutBlob);
-  const trimmed = trimTransparentPadding(image);
+  const cutoutImg = await loadImageFromBlob(cutoutBlob);
+  const workingCanvas = document.createElement("canvas");
+  workingCanvas.width = width;
+  workingCanvas.height = height;
+  const workCtx = workingCanvas.getContext("2d", { willReadFrequently: true });
+  workCtx.drawImage(cutoutImg, 0, 0, width, height);
+
+  const trimmed = trimCanvasToDataUrl(workingCanvas);
   report("Selesai", 1);
 
-  return trimmed;
+  return {
+    ...trimmed,
+    originalCanvas,
+    workingCanvas
+  };
 }

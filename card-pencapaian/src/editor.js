@@ -279,7 +279,15 @@ export class CardEditor {
     window.addEventListener("resize", fit);
   }
 
-  async setStudentPhoto(dataUrl) {
+  async setStudentPhoto(dataUrl, preserveTransform = false) {
+    const prev = preserveTransform && this.photoImage
+      ? {
+          left: this.photoImage.left,
+          top: this.photoImage.top,
+          heightPx: this.photoImage.height * this.photoImage.scaleY
+        }
+      : null;
+
     const img = await loadFabricImage(dataUrl);
     if (this.photoImage) {
       this.canvas.remove(this.photoImage);
@@ -317,7 +325,20 @@ export class CardEditor {
     this.photoImage = img;
     this.canvas.add(img);
     this.enforceLayerOrder();
-    this.resetPhotoPosition();
+
+    if (prev && img.height > 0) {
+      const nextScale = prev.heightPx / img.height;
+      img.set({
+        scaleX: nextScale,
+        scaleY: nextScale,
+        left: prev.left,
+        top: prev.top
+      });
+      this.clampPhoto(img, false);
+    } else {
+      this.resetPhotoPosition();
+    }
+
     this.canvas.setActiveObject(img);
     this.canvas.requestRenderAll();
   }

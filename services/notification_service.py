@@ -4,7 +4,8 @@ from services.database_service import execute_db, query_db
 _UNREAD_CACHE = {}
 _UNREAD_TTL_SECONDS = 5.0
 _PATCH_SEEDED_USERS = set()
-_PATCH_TITLE = "Update Patch 1.1 Website DESI PRIVAT"
+_PATCH_OLD_TITLE = "Update Patch 1.1 Website DESI PRIVAT"
+_PATCH_TITLE = "Update Patch 1.1 Website DESI PRIVATE"
 _PATCH_MESSAGE = "Seluruh design sudah di update, update patch 1.1 website desi private. Developer UI/UX IG: @ghulamramadhan_"
 
 def ensure_release_notification(user_id):
@@ -12,8 +13,8 @@ def ensure_release_notification(user_id):
         return
     try:
         existing = query_db(
-            "SELECT id, message FROM notifications WHERE user_id = ? AND title = ? LIMIT 1",
-            (user_id, _PATCH_TITLE),
+            "SELECT id, title, message FROM notifications WHERE user_id = ? AND title IN (?, ?) LIMIT 1",
+            (user_id, _PATCH_TITLE, _PATCH_OLD_TITLE),
             one=True
         )
         if not existing:
@@ -22,10 +23,10 @@ def ensure_release_notification(user_id):
                 (user_id, _PATCH_TITLE, _PATCH_MESSAGE, "info", None)
             )
             invalidate_unread_cache(user_id)
-        elif existing["message"] != _PATCH_MESSAGE:
+        elif existing["title"] != _PATCH_TITLE or existing["message"] != _PATCH_MESSAGE:
             execute_db(
-                "UPDATE notifications SET message = ? WHERE id = ?",
-                (_PATCH_MESSAGE, existing["id"])
+                "UPDATE notifications SET title = ?, message = ? WHERE id = ?",
+                (_PATCH_TITLE, _PATCH_MESSAGE, existing["id"])
             )
         _PATCH_SEEDED_USERS.add(user_id)
     except Exception:

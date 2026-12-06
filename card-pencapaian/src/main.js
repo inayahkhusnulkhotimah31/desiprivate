@@ -4,7 +4,8 @@ import "@fontsource/montserrat/400.css";
 import "./style.css";
 
 import { FONTS_TO_LOAD } from "./config.js";
-import { removeAndTrimBackground } from "./cutout.js";
+import { removeAndTrimBackground, warmBackgroundModel } from "./cutout.js";
+import { BrushEditor } from "./brushEditor.js";
 import { CardEditor } from "./editor.js";
 
 const photoInput = document.getElementById("photoInput");
@@ -18,11 +19,26 @@ const contestNameInput = document.getElementById("contestNameInput");
 const contestSubInput = document.getElementById("contestSubInput");
 const studentNameInput = document.getElementById("studentNameInput");
 const studentClassInput = document.getElementById("studentClassInput");
+const brushEditBtn = document.getElementById("brushEditBtn");
 const resetPosBtn = document.getElementById("resetPosBtn");
 const downloadBtn = document.getElementById("downloadBtn");
 const statusText = document.getElementById("statusText");
 const canvasEl = document.getElementById("cardCanvas");
 const canvasShell = document.getElementById("canvasShell");
+
+const brushEls = {
+  overlay: document.getElementById("brushOverlay"),
+  stage: document.getElementById("brushStage"),
+  canvas: document.getElementById("brushCanvas"),
+  cursor: document.getElementById("brushCursor"),
+  eraseBtn: document.getElementById("brushEraseBtn"),
+  restoreBtn: document.getElementById("brushRestoreBtn"),
+  sizeRange: document.getElementById("brushSizeRange"),
+  sizeValue: document.getElementById("brushSizeValue"),
+  undoBtn: document.getElementById("brushUndoBtn"),
+  cancelBtn: document.getElementById("brushCancelBtn"),
+  applyBtn: document.getElementById("brushApplyBtn")
+};
 
 function readFormValues() {
   return {
@@ -52,11 +68,20 @@ async function loadLocalFonts() {
 
 async function bootstrap() {
   setStatus("Memuat font dan template...");
+  warmBackgroundModel();
   await loadLocalFonts();
 
   const editor = new CardEditor(canvasEl, canvasShell, readFormValues());
   await editor.init();
   setStatus("Siap. Unggah foto siswa untuk memulai.");
+
+  let currentOriginalCanvas = null;
+  let currentWorkingCanvas = null;
+
+  const brushEditor = new BrushEditor(brushEls, async (trimmed) => {
+    await editor.setStudentPhoto(trimmed.dataUrl, true);
+    setStatus("Hasil sunting kuas diterapkan.");
+  });
 
   const onTextChange = () => {
     editor.updateTexts(readFormValues());
@@ -78,20 +103,23 @@ async function bootstrap() {
     processing = true;
     uploadTitle.textContent = file.name;
     setStatus("");
-    setProgress(true, "Memulai penghapusan background...", 2);
+    setProgress(true, "Memulai penghapusan background...", 4);
 
     try {
-      const trimmed = await removeAndTrimBackground(file, (label, pct) => {
+      const result = await removeAndTrimBackground(file, (label, pct) => {
         setProgress(true, label, pct);
       });
-      await editor.setStudentPhoto(trimmed.dataUrl);
+      currentOriginalCanvas = result.originalCanvas;
+      currentWorkingCanvas = result.workingCanvas;
+      await editor.setStudentPhoto(result.dataUrl, false);
+      brushEditBtn.disabled = false;
       resetPosBtn.disabled = false;
-      setStatus("Foto terpasang. Geser atau tarik sudut untuk mengatur ukuran.");
+      setStatus("Foto terpasang. Tekan Sunting untuk rapikan manual dengan kuas.");
     } catch (err) {
       setStatus(`Gagal memproses foto: ${err?.message || "kesalahan tidak diketahui"}`, true);
     } finally {
       processing = false;
-      window.setTimeout(() => setProgress(false), 600);
+      window.setTimeout(() => setProgress(false), 500);
     }
   }
 
@@ -123,6 +151,11 @@ async function bootstrap() {
     uploadZone.classList.remove("is-dragover");
     const file = e.dataTransfer?.files?.[0];
     if (file) handleFile(file);
+  });
+
+  brushEditBtn.addEventListener("click", () => {
+    if (!currentOriginalCanvas || !currentWorkingCanvas) return;
+    brushEditor.open(currentOriginalCanvas, currentWorkingCanvas);
   });
 
   resetPosBtn.addEventListener("click", () => {

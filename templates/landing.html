@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>DESI PRIVAT: Bimbingan Belajar Privat di Rumah</title>
+  <title>DESI PRIVATE: Bimbingan Belajar Privat di Rumah</title>
   <meta name="description" content="Bimbingan belajar les privat tatap muka di rumah untuk SD, SMP, SMA, SNBT, Bahasa Inggris, dan Calistung bersama mentor terkurasi.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,7 +131,7 @@
 
   <header class="dp-nav-bar dp-nav-hero" id="dpLandingNav">
     <div class="dp-container dp-nav-inner">
-      <a href="/" class="dp-brand" aria-label="DESI PRIVAT Beranda">
+      <a href="/" class="dp-brand" aria-label="DESI PRIVATE Beranda">
         <img
           src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}"
           class="dp-brand-logo-photo"
@@ -140,10 +140,10 @@
           draggable="false"
           decoding="async"
           fetchpriority="high"
-          alt="Logo DESI PRIVAT"
+          alt="Logo DESI PRIVATE"
         >
         <div class="dp-brand-name">
-          <span class="dp-brand-desi">DESI</span> <span class="dp-brand-privat">PRIVAT</span>
+          <span class="dp-brand-desi">DESI</span> <span class="dp-brand-privat">PRIVATE</span>
         </div>
       </a>
 
@@ -244,7 +244,7 @@
           <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
             <div>
               <h2 class="dp-h2">Pencapaian Siswa.</h2>
-              <p class="dp-section-lead">Langkah nyata para siswa DESI PRIVAT di berbagai kompetisi akademik.</p>
+              <p class="dp-section-lead">Langkah nyata para siswa DESI PRIVATE di berbagai kompetisi akademik.</p>
             </div>
             {% if current_user and current_user.role in ('admin', 'owner') %}
             <button type="button" class="btn btn-outline" onclick="openCardMakerModal()" style="height: 36px; padding: 0 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;">
@@ -301,15 +301,15 @@
             </div>
           </article>
 
-          <article class="dp-sophie-card dp-scroll-reveal" role="button" tabindex="0" data-poster-src="{{ url_for('static', filename='images/client/pencapaian_03.webp') }}" data-poster-title="Kontingen DESI PRIVAT" data-poster-comp="Final Provinsi · KMSI 2026" aria-label="Lihat poster Kontingen DESI PRIVAT KMSI 2026">
+          <article class="dp-sophie-card dp-scroll-reveal" role="button" tabindex="0" data-poster-src="{{ url_for('static', filename='images/client/pencapaian_03.webp') }}" data-poster-title="Kontingen DESI PRIVATE" data-poster-comp="Final Provinsi · KMSI 2026" aria-label="Lihat poster Kontingen DESI PRIVATE KMSI 2026">
             <div class="dp-sophie-inner">
-              <img src="{{ url_for('static', filename='images/client/pencapaian_03.webp') }}" alt="Kontingen DESI PRIVAT KMSI 2026 Final Provinsi" class="dp-sophie-img" width="640" height="800" loading="lazy" decoding="async">
+              <img src="{{ url_for('static', filename='images/client/pencapaian_03.webp') }}" alt="Kontingen DESI PRIVATE KMSI 2026 Final Provinsi" class="dp-sophie-img" width="640" height="800" loading="lazy" decoding="async">
               <div class="dp-sophie-frost">
                 <div class="dp-sophie-name-row">
-                  <h3 class="dp-sophie-name">Kontingen DESI PRIVAT</h3>
+                  <h3 class="dp-sophie-name">Kontingen DESI PRIVATE</h3>
                   {{ verified_svg }}
                 </div>
-                <p class="dp-sophie-desc">Para siswa DESI PRIVAT pada Ajang Lomba KMSI 2026 Babak Final Provinsi.</p>
+                <p class="dp-sophie-desc">Para siswa DESI PRIVATE pada Ajang Lomba KMSI 2026 Babak Final Provinsi.</p>
                 <div class="dp-sophie-foot">
                   <div class="dp-sophie-stats">
                     <span class="dp-sophie-stat">Final Provinsi</span>
@@ -453,7 +453,7 @@
         </div>
 
         <div class="dp-contact-strip" id="footerKontak">
-          <div class="dp-contact-copy">&copy; 2026 DESI PRIVAT</div>
+          <div class="dp-contact-copy">&copy; 2026 DESI PRIVATE</div>
           <div class="dp-contact-links">
             <a href="https://wa.me/6285242009811" target="_blank" rel="noopener noreferrer">0852-4200-9811</a>
             <a href="https://instagram.com/desi_private" target="_blank" rel="noopener noreferrer">@desi_private</a>
@@ -859,7 +859,7 @@
           const img = document.createElement("img");
           img.className = "dp-poster-modal-img";
           img.src = card.getAttribute("data-poster-src") || fallbackImg;
-          img.alt = card.getAttribute("data-poster-title") || "Poster Pencapaian DESI PRIVAT";
+          img.alt = card.getAttribute("data-poster-title") || "Poster Pencapaian DESI PRIVATE";
           img.draggable = false;
           frame.appendChild(img);
 
