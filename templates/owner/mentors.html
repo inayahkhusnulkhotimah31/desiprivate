@@ -127,31 +127,27 @@
         </table>
       </div>
 
-      <form id="addStudentFeeForm" onsubmit="submitNewStudentFee(event)" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: grid; grid-template-columns: 1fr 1fr 140px auto; gap: 8px; align-items: end;">
+      <form id="addStudentFeeForm" onsubmit="submitNewStudentFee(event)" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; display: grid; grid-template-columns: 1fr 1fr 160px auto; gap: 10px; align-items: end;">
         <div>
-          <label class="form-label" style="font-size: 11px; margin-bottom: 4px;">Siswa</label>
-          <select id="newFeeStudentSelect" required class="form-select form-select-sm" style="font-size: 12px;">
+          <label class="form-label" for="newFeeStudentSelect" style="font-size: 0.78rem; font-weight: 600; color: #334155; margin-bottom: 5px;">Siswa</label>
+          <select id="newFeeStudentSelect" required class="form-select">
             <option value="">Pilih siswa</option>
           </select>
         </div>
         <div>
-          <label class="form-label" style="font-size: 11px; margin-bottom: 4px;">Program</label>
-          <select id="newFeeProgramSelect" required class="form-select form-select-sm" style="font-size: 12px;">
+          <label class="form-label" for="newFeeProgramSelect" style="font-size: 0.78rem; font-weight: 600; color: #334155; margin-bottom: 5px;">Program</label>
+          <select id="newFeeProgramSelect" required class="form-select">
             <option value="">Pilih program</option>
           </select>
         </div>
         <div>
-          <label class="form-label" style="font-size: 11px; margin-bottom: 4px;">Tarif / Sesi (Rp)</label>
-          <input type="number" id="newFeeRateInput" step="1000" min="0" required placeholder="40000" class="form-control form-control-sm" style="font-size: 12px; font-weight: 700;">
+          <label class="form-label" for="newFeeRateInput" style="font-size: 0.78rem; font-weight: 600; color: #334155; margin-bottom: 5px;">Tarif / Sesi</label>
+          <input type="text" id="newFeeRateInput" inputmode="numeric" autocomplete="off" required placeholder="Rp 40.000" class="form-control dp-tabular" style="font-weight: 600;">
         </div>
-        <button type="submit" class="btn btn-primary btn-sm" style="height: 34px; font-size: 12px; white-space: nowrap;">
+        <button type="submit" class="btn btn-primary" style="height: 38px; white-space: nowrap;">
           Simpan
         </button>
       </form>
-    </div>
-
-    <div class="modal-footer" style="padding: 12px 20px; display: flex; justify-content: flex-end;">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('mentorFeeModal')">Tutup</button>
     </div>
   </div>
 </div>
@@ -167,6 +163,74 @@ function formatRupiah(num) {
   if (num === null || num === undefined || isNaN(num)) return "Rp 0";
   return "Rp " + Math.round(num).toLocaleString("id-ID");
 }
+
+function parseRpDigits(val) {
+  return String(val || "").replace(/\D/g, "");
+}
+
+function formatRpInput(digits) {
+  const clean = String(digits || "").replace(/^0+(?=\d)/, "");
+  if (!clean) return "Rp ";
+  return "Rp " + clean.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function attachRpMask(el, onDigitsChange) {
+  if (!el || el.dataset.rpMasked) return;
+  el.dataset.rpMasked = "1";
+  function posFromCount(formatted, count) {
+    if (count <= 0) return 3;
+    let seen = 0;
+    for (let i = 3; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) {
+        seen++;
+        if (seen === count) return i + 1;
+      }
+    }
+    return formatted.length;
+  }
+  el.addEventListener("keydown", function (e) {
+    if (e.key === ".") {
+      e.preventDefault();
+      return;
+    }
+    const start = el.selectionStart || 0;
+    const end = el.selectionEnd || 0;
+    if (e.key === "Backspace" && start === end) {
+      if (start <= 3) {
+        e.preventDefault();
+        el.setSelectionRange(3, 3);
+        return;
+      }
+      if (el.value[start - 1] === ".") {
+        e.preventDefault();
+        const before = parseRpDigits(el.value.slice(0, start));
+        const after = parseRpDigits(el.value.slice(start));
+        const nextDigits = before.slice(0, -1) + after;
+        const formatted = formatRpInput(nextDigits);
+        el.value = formatted;
+        const nextPos = posFromCount(formatted, Math.max(0, before.length - 1));
+        el.setSelectionRange(nextPos, nextPos);
+        if (onDigitsChange) onDigitsChange(nextDigits);
+      }
+    }
+  });
+  el.addEventListener("input", function () {
+    const pos = el.selectionStart || 0;
+    const beforeCount = parseRpDigits(el.value.slice(0, pos)).length;
+    const digits = parseRpDigits(el.value);
+    const formatted = formatRpInput(digits);
+    el.value = formatted;
+    const nextPos = posFromCount(formatted, beforeCount);
+    el.setSelectionRange(nextPos, nextPos);
+    if (onDigitsChange) onDigitsChange(digits);
+  });
+  el.addEventListener("click", function () {
+    if ((el.selectionStart || 0) < 3) el.setSelectionRange(3, 3);
+  });
+  el.value = formatRpInput(parseRpDigits(el.value));
+}
+
+attachRpMask(document.getElementById("newFeeRateInput"));
 
 function showModalAlert(msg, type = "success") {
   const box = document.getElementById("modalAlertBox");
@@ -252,15 +316,11 @@ async function loadMentorFeeData(mentorId) {
           <div style="font-size: 11px; color: var(--text-muted);">${mpp} sesi / periode</div>
         </td>
         <td>
-          <div style="position: relative; max-width: 132px;">
-            <span style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 600; color: var(--text-muted);">Rp</span>
-            <input type="number" id="fee_input_${item.student_id}_${item.program_id}"
-                   value="${Math.round(effectiveFee)}"
-                   step="1000" min="0"
-                   class="form-control form-control-sm"
-                   style="padding-left: 26px; font-size: 12px; font-weight: 700; color: var(--navy-dark); height: 30px;"
-                   oninput="updateRowEstimate(${item.student_id}, ${item.program_id}, ${mpp}, this.value)">
-          </div>
+          <input type="text" id="fee_input_${item.student_id}_${item.program_id}"
+                 value="${formatRpInput(Math.round(effectiveFee))}"
+                 inputmode="numeric" autocomplete="off"
+                 class="form-control dp-tabular"
+                 style="max-width: 142px; font-size: 12.5px; font-weight: 700; color: var(--navy-dark); height: 34px;">
         </td>
         <td class="dp-tabular" style="text-align: right; font-weight: 700; color: var(--navy-dark); white-space: nowrap;" id="est_cell_${item.student_id}_${item.program_id}">
           ${formatRupiah(estHonor)}
@@ -282,16 +342,18 @@ async function loadMentorFeeData(mentorId) {
         </td>
       `;
       tbody.appendChild(tr);
+      const feeInp = tr.querySelector(`#fee_input_${item.student_id}_${item.program_id}`);
+      attachRpMask(feeInp, (digits) => updateRowEstimate(item.student_id, item.program_id, mpp, digits));
     });
 
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 20px; color: #dc2626;">Terjadi kesalahan: ${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 20px; color: #dc2626;">Terjadi kesalahan: ${err.message}</td></tr>`;
   }
 }
 
 function updateRowEstimate(studentId, programId, mpp, val) {
   const estCell = document.getElementById(`est_cell_${studentId}_${programId}`);
-  const num = parseFloat(val) || 0;
+  const num = parseFloat(parseRpDigits(val)) || 0;
   if (estCell) {
     estCell.textContent = formatRupiah(num * mpp);
   }
@@ -300,7 +362,7 @@ function updateRowEstimate(studentId, programId, mpp, val) {
 async function saveSingleFee(studentId, programId) {
   const input = document.getElementById(`fee_input_${studentId}_${programId}`);
   if (!input) return;
-  const feeVal = input.value;
+  const feeVal = parseRpDigits(input.value) || "0";
 
   const formData = new FormData();
   formData.append("csrf_token", csrfToken);
@@ -356,7 +418,7 @@ async function submitNewStudentFee(e) {
   e.preventDefault();
   const studentId = document.getElementById("newFeeStudentSelect").value;
   const programId = document.getElementById("newFeeProgramSelect").value;
-  const feeVal = document.getElementById("newFeeRateInput").value;
+  const feeVal = parseRpDigits(document.getElementById("newFeeRateInput").value);
 
   if (!studentId || !programId || !feeVal) {
     alert("Silakan lengkapi pilihan siswa, program les, dan tarif fee.");
