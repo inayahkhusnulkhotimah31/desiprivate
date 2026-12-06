@@ -38,13 +38,16 @@
 <div class="dp-bank-stack" id="dpBankStack" data-bank-count="{{ banks_list|length }}">
   {% if can_edit_banks and banks_list|length >= 2 %}
   <div class="dp-bank-toolbar">
-    <div class="dp-selection-bar" id="dpBankSelectionBar" hidden>
-      <button type="button" class="dp-sel-action" onclick="runSelectedBankAction('edit')" title="Ubah rekening">{{ icon('edit') }} Ubah</button>
-      <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedBankAction('delete')" title="Hapus rekening">{{ icon('trash') }} Hapus</button>
+    <span class="dp-bank-toolbar-title">Rekening Pembayaran Resmi</span>
+    <div class="dp-bank-toolbar-right">
+      <div class="dp-selection-bar" id="dpBankSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedBankAction('edit')" title="Ubah rekening">{{ icon('edit') }} Ubah</button>
+        <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedBankAction('delete')" title="Hapus rekening">{{ icon('trash') }} Hapus</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="dpBankEditModeBtn" onclick="toggleBankEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
     </div>
-    <button type="button" class="btn btn-secondary btn-sm" id="dpBankEditModeBtn" onclick="toggleBankEditMode()">
-      {{ icon('edit') }} Edit
-    </button>
   </div>
   {% endif %}
 

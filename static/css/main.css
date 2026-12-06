@@ -12066,10 +12066,31 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 .dp-bank-toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
+}
+
+.dp-bank-toolbar-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #083A54;
+}
+
+.dp-bank-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.dp-dash-accordion[open]:has(.dp-bank-toolbar) > .dp-dash-accordion-summary > span:first-child {
+  visibility: hidden;
+}
+
+.card:has(.dp-bank-toolbar) > .card-header {
+  display: none;
 }
 
 .dp-bank-radio {
@@ -12190,10 +12211,31 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 .dp-bank-toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
+}
+
+.dp-bank-toolbar-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #083A54;
+}
+
+.dp-bank-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.dp-dash-accordion[open]:has(.dp-bank-toolbar) > .dp-dash-accordion-summary > span:first-child {
+  visibility: hidden;
+}
+
+.card:has(.dp-bank-toolbar) > .card-header {
+  display: none;
 }
 
 .dp-bank-radio {
