@@ -1,12 +1,21 @@
 import secrets
+from datetime import datetime
 from functools import wraps
 from flask import (
     Blueprint, render_template, request, redirect,
-    url_for, session, flash, abort, g
+    url_for, session, flash, abort, g, jsonify
 )
 from werkzeug.security import check_password_hash
 from services.database_service import query_db, execute_db
 from services.audit_service import log_audit
+from services.notification_service import (
+    broadcast_notification,
+    delete_notification,
+    get_unread_count,
+    get_user_notifications,
+    mark_all_as_read,
+    mark_as_read,
+)
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -195,3 +204,82 @@ def logout():
         log_audit(u_id, u_name, "LOGOUT", "users", u_id, f"Pengguna {u_name} keluar dari sistem.", request.remote_addr)
     session.clear()
     return redirect("/")
+
+_NOTIF_MONTHS = ("", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+
+def _format_notif_date(date_val):
+    if not date_val:
+        return "-"
+    try:
+        dt = date_val if isinstance(date_val, datetime) else datetime.strptime(str(date_val).split(" ")[0], "%Y-%m-%d")
+        return f"{dt.day} {_NOTIF_MONTHS[dt.month]} {dt.year}"
+    except Exception:
+        return str(date_val)
+
+@auth_bp.route("/api/notifications", methods=["GET"])
+@login_required
+def api_notifications_list():
+    uid = session["user_id"]
+    rows = get_user_notifications(uid, limit=30)
+    items = []
+    for r in rows:
+        ref = r["reference_url"]
+        if ref and str(ref).startswith("patch:"):
+            ref = None
+        items.append({
+            "id": r["id"],
+            "title": r["title"],
+            "message": r["message"],
+            "type": r["type"],
+            "is_read": bool(r["is_read"]),
+            "reference_url": ref,
+            "created_at_label": _format_notif_date(r["created_at"]),
+        })
+    return jsonify({
+        "notifications": items,
+        "unread_count": get_unread_count(uid),
+        "can_create": session.get("role") in ("admin", "owner"),
+    })
+
+@auth_bp.route("/api/notifications/<int:notification_id>/read", methods=["POST"])
+@login_required
+def api_notification_read(notification_id):
+    validate_csrf()
+    uid = session["user_id"]
+    mark_as_read(notification_id, uid)
+    return jsonify({"success": True, "unread_count": get_unread_count(uid)})
+
+@auth_bp.route("/api/notifications/read-all", methods=["POST"])
+@login_required
+def api_notifications_read_all():
+    validate_csrf()
+    uid = session["user_id"]
+    mark_all_as_read(uid)
+    return jsonify({"success": True, "unread_count": 0})
+
+@auth_bp.route("/api/notifications/<int:notification_id>/delete", methods=["POST"])
+@login_required
+def api_notification_delete(notification_id):
+    validate_csrf()
+    uid = session["user_id"]
+    delete_notification(notification_id, uid)
+    return jsonify({"success": True, "unread_count": get_unread_count(uid)})
+
+@auth_bp.route("/api/notifications/create", methods=["POST"])
+@login_required
+def api_notification_create():
+    validate_csrf()
+    if session.get("role") not in ("admin", "owner"):
+        return jsonify({"success": False, "error": "Akses ditolak."}), 403
+    title = (request.form.get("title") or "").strip()
+    message = (request.form.get("message") or "").strip()
+    target = (request.form.get("target") or "all").strip().lower()
+    if not title or not message:
+        return jsonify({"success": False, "error": "Judul dan isi notifikasi wajib diisi."}), 400
+    sent_count = broadcast_notification(title[:120], message[:500], target_role=target)
+    uid = session["user_id"]
+    return jsonify({
+        "success": True,
+        "sent_count": sent_count,
+        "unread_count": get_unread_count(uid),
+    })

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=109">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=110">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -139,25 +139,44 @@
           <span class="search-icon">{{ icon('search') }}</span>
           <span class="dp-cmd-placeholder">Cari...</span>
         </button>
-        {% if current_user.role == 'admin' %}
-          <div class="dp-notif-wrap" id="dpNotifWrap">
-            <button type="button" class="notif-bell-btn dp-fc-bell" id="dpNotifToggleBtn" title="Notifikasi" aria-label="Notifikasi" aria-expanded="false" aria-controls="dpNotifDropdown">
-              {{ icon('bell') }}
-              {% if unread_count and unread_count > 0 %}
-                <span class="notif-dot" id="dpNotifDot"></span>
-              {% endif %}
-            </button>
-            <div class="dp-notif-dropdown" id="dpNotifDropdown" role="region" aria-label="Daftar Notifikasi" hidden data-fetch-url="{{ url_for('admin.notifications_center') }}" data-read-all-url="{{ url_for('admin.read_all_notifications') }}" data-csrf="{{ csrf_token() }}">
-              <div class="dp-notif-dd-head">
-                <span class="dp-notif-dd-title">Notifikasi</span>
+        <div class="dp-notif-wrap" id="dpNotifWrap">
+          <button type="button" class="notif-bell-btn dp-fc-bell" id="dpNotifToggleBtn" title="Notifikasi" aria-label="Notifikasi" aria-expanded="false" aria-controls="dpNotifDropdown">
+            {{ icon('bell') }}
+            <span class="notif-dot" id="dpNotifDot" {% if not (unread_count and unread_count > 0) %}hidden{% endif %}></span>
+          </button>
+          <div class="dp-notif-dropdown" id="dpNotifDropdown" role="region" aria-label="Daftar Notifikasi" hidden data-list-url="{{ url_for('auth.api_notifications_list') }}" data-read-all-url="{{ url_for('auth.api_notifications_read_all') }}" data-create-url="{{ url_for('auth.api_notification_create') }}" data-csrf="{{ csrf_token() }}" data-can-create="{{ '1' if current_user.role in ('admin', 'owner') else '0' }}">
+            <div class="dp-notif-dd-head">
+              <span class="dp-notif-dd-title">Notifikasi</span>
+              <div class="dp-notif-dd-head-actions">
+                {% if current_user.role in ('admin', 'owner') %}
+                  <button type="button" class="dp-notif-dd-add" id="dpNotifAddToggleBtn">+ Tambah</button>
+                {% endif %}
                 <button type="button" class="dp-notif-dd-readall" id="dpNotifReadAllBtn">Tandai dibaca</button>
               </div>
-              <div class="dp-notif-dd-body" id="dpNotifBody">
-                <div class="dp-notif-dd-loading">Memuat notifikasi...</div>
-              </div>
             </div>
+            {% if current_user.role in ('admin', 'owner') %}
+            <form class="dp-notif-create-form" id="dpNotifCreateForm" hidden>
+              <input type="text" id="dpNotifTitleInput" class="dp-notif-input" placeholder="Judul notifikasi" maxlength="120" required>
+              <textarea id="dpNotifMsgInput" class="dp-notif-textarea" rows="2" placeholder="Isi pesan notifikasi..." maxlength="500" required></textarea>
+              <div class="dp-notif-form-row">
+                <select id="dpNotifTargetSelect" class="dp-notif-select" aria-label="Target penerima">
+                  <option value="all">Semua Pengguna</option>
+                  <option value="admin">Admin</option>
+                  <option value="owner">Owner</option>
+                  <option value="mentor">Mentor</option>
+                  <option value="parent">Orang Tua / Wali</option>
+                </select>
+                <button type="submit" class="dp-notif-submit-btn" id="dpNotifSubmitBtn">Kirim</button>
+              </div>
+              <div class="dp-notif-form-msg" id="dpNotifFormMsg" aria-live="polite"></div>
+            </form>
+            {% endif %}
+            <div class="dp-notif-dd-body" id="dpNotifBody">
+              <div class="dp-notif-dd-loading">Memuat notifikasi...</div>
+            </div>
+            <div class="dp-notif-dd-foot">Geser kiri atau tekan notifikasi untuk hapus</div>
           </div>
-        {% endif %}
+        </div>
         <a href="{{ url_for('auth.logout') }}" class="dp-dash-logout-btn" title="Keluar dari sistem">
           Keluar
         </a>
@@ -568,27 +587,213 @@
 
         const notifWrap = document.getElementById("dpNotifWrap");
         const notifBtn = document.getElementById("dpNotifToggleBtn");
+        const notifDot = document.getElementById("dpNotifDot");
         const notifDd = document.getElementById("dpNotifDropdown");
         const notifBody = document.getElementById("dpNotifBody");
         const notifReadAllBtn = document.getElementById("dpNotifReadAllBtn");
+        const notifAddToggleBtn = document.getElementById("dpNotifAddToggleBtn");
+        const notifCreateForm = document.getElementById("dpNotifCreateForm");
+        const notifTitleInput = document.getElementById("dpNotifTitleInput");
+        const notifMsgInput = document.getElementById("dpNotifMsgInput");
+        const notifTargetSelect = document.getElementById("dpNotifTargetSelect");
+        const notifSubmitBtn = document.getElementById("dpNotifSubmitBtn");
+        const notifFormMsg = document.getElementById("dpNotifFormMsg");
+        let notifItems = [];
         let notifLoaded = false;
         let notifLoading = false;
+
+        function escHtml(str) {
+          return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function formatNotifMessage(msg) {
+          const safe = escHtml(msg);
+          return safe.replace(
+            /@ghulamramadhan_/g,
+            '<a href="https://www.instagram.com/ghulamramadhan_" target="_blank" rel="noopener noreferrer" class="dp-notif-ig-link">@ghulamramadhan_</a>'
+          );
+        }
+
+        function syncNotifDot(unreadCount) {
+          if (!notifDot) return;
+          notifDot.hidden = !(unreadCount > 0);
+        }
+
+        async function postNotifAction(url, extraFields) {
+          const fd = new FormData();
+          fd.append("csrf_token", notifDd ? notifDd.dataset.csrf || "" : "");
+          if (extraFields) {
+            Object.entries(extraFields).forEach(([k, v]) => fd.append(k, v));
+          }
+          const res = await fetch(url, { method: "POST", body: fd, credentials: "same-origin" });
+          return res.json();
+        }
+
+        async function removeNotifById(id, shellEl) {
+          if (shellEl) {
+            shellEl.classList.add("is-removing");
+          }
+          try {
+            const data = await postNotifAction(`/api/notifications/${id}/delete`);
+            notifItems = notifItems.filter((it) => it.id !== id);
+            syncNotifDot(data.unread_count || 0);
+            window.setTimeout(() => {
+              renderNotifList();
+            }, 180);
+          } catch (_) {
+            if (shellEl) shellEl.classList.remove("is-removing");
+          }
+        }
+
+        async function markOneNotifRead(id, cardEl) {
+          const item = notifItems.find((it) => it.id === id);
+          if (!item || item.is_read) return;
+          item.is_read = true;
+          if (cardEl) {
+            cardEl.classList.remove("is-unread");
+            cardEl.classList.add("is-read");
+            const badge = cardEl.querySelector(".dp-notif-badge-new");
+            if (badge) badge.remove();
+          }
+          try {
+            const data = await postNotifAction(`/api/notifications/${id}/read`);
+            syncNotifDot(data.unread_count || 0);
+          } catch (_) {}
+        }
+
+        function attachSwipeHandlers(shell, card, id) {
+          let startX = 0;
+          let startY = 0;
+          let currentX = 0;
+          let dragging = false;
+          let swiped = false;
+
+          card.addEventListener("pointerdown", (e) => {
+            if (e.target.closest("a, button")) return;
+            startX = e.clientX;
+            startY = e.clientY;
+            currentX = 0;
+            dragging = true;
+            swiped = false;
+            card.style.transition = "none";
+          });
+
+          card.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (!swiped && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+              dragging = false;
+              card.style.transition = "";
+              card.style.transform = "";
+              return;
+            }
+            if (dx < -8) {
+              swiped = true;
+              currentX = Math.max(-120, dx);
+              card.style.transform = `translateX(${currentX}px)`;
+              shell.classList.toggle("is-swipe-ready", currentX <= -72);
+            }
+          });
+
+          const finishSwipe = () => {
+            if (!dragging) return;
+            dragging = false;
+            card.style.transition = "";
+            if (currentX <= -72) {
+              card.style.transform = "translateX(-110%)";
+              removeNotifById(id, shell);
+            } else {
+              card.style.transform = "";
+              shell.classList.remove("is-swipe-ready");
+            }
+            if (swiped) {
+              card.dataset.justSwiped = "1";
+              window.setTimeout(() => { delete card.dataset.justSwiped; }, 60);
+            }
+          };
+
+          card.addEventListener("pointerup", finishSwipe);
+          card.addEventListener("pointercancel", finishSwipe);
+        }
+
+        function renderNotifList() {
+          if (!notifBody) return;
+          if (!notifItems.length) {
+            notifBody.innerHTML = '<div class="dp-notif-dd-empty">Tidak ada notifikasi saat ini.</div>';
+            return;
+          }
+
+          notifBody.innerHTML = "";
+          const list = document.createElement("div");
+          list.className = "dp-notif-list";
+
+          notifItems.forEach((n) => {
+            const shell = document.createElement("div");
+            shell.className = "dp-notif-item-shell";
+
+            const bg = document.createElement("div");
+            bg.className = "dp-notif-swipe-bg";
+            bg.textContent = "Hapus";
+
+            const card = document.createElement("div");
+            card.className = "dp-notif-card " + (n.is_read ? "is-read" : "is-unread");
+            card.setAttribute("tabindex", "0");
+            card.innerHTML =
+              '<div class="dp-notif-card-main">' +
+                '<div class="dp-notif-card-top">' +
+                  '<strong class="dp-notif-card-title">' + escHtml(n.title) + "</strong>" +
+                  (!n.is_read ? '<span class="dp-notif-badge-new">Baru</span>' : "") +
+                "</div>" +
+                '<p class="dp-notif-card-msg">' + formatNotifMessage(n.message) + "</p>" +
+                '<div class="dp-notif-card-meta">' +
+                  "<span>" + escHtml(n.created_at_label) + "</span>" +
+                  (n.reference_url ? '<a href="' + escHtml(n.reference_url) + '" class="dp-notif-ref-link">Lihat</a>' : "") +
+                "</div>" +
+              "</div>" +
+              '<button type="button" class="dp-notif-del-btn" aria-label="Hapus notifikasi" title="Hapus notifikasi">' +
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+              "</button>";
+
+            const delBtn = card.querySelector(".dp-notif-del-btn");
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              removeNotifById(n.id, shell);
+            });
+
+            card.addEventListener("click", (e) => {
+              if (e.target.closest("a, button") || card.dataset.justSwiped === "1") return;
+              const wasSelected = card.classList.contains("is-selected");
+              list.querySelectorAll(".dp-notif-card.is-selected").forEach((el) => el.classList.remove("is-selected"));
+              if (!wasSelected) {
+                card.classList.add("is-selected");
+              }
+              markOneNotifRead(n.id, card);
+            });
+
+            attachSwipeHandlers(shell, card, n.id);
+            shell.appendChild(bg);
+            shell.appendChild(card);
+            list.appendChild(shell);
+          });
+
+          notifBody.appendChild(list);
+        }
 
         async function loadNotifDropdown() {
           if (!notifDd || !notifBody || notifLoading) return;
           notifLoading = true;
           try {
-            const res = await fetch(notifDd.dataset.fetchUrl, { credentials: "same-origin" });
+            const res = await fetch(notifDd.dataset.listUrl, { credentials: "same-origin" });
             if (!res.ok) throw new Error("HTTP " + res.status);
-            const html = await res.text();
-            const doc = new DOMParser().parseFromString(html, "text/html");
-            const listEl = doc.querySelector('[data-notif-list="1"]');
-            if (listEl) {
-              notifBody.innerHTML = "";
-              notifBody.appendChild(document.importNode(listEl, true));
-            } else {
-              notifBody.innerHTML = '<div class="dp-notif-dd-empty">Tidak ada notifikasi.</div>';
-            }
+            const data = await res.json();
+            notifItems = Array.isArray(data.notifications) ? data.notifications : [];
+            syncNotifDot(data.unread_count || 0);
+            renderNotifList();
             notifLoaded = true;
           } catch (_) {
             notifBody.innerHTML = '<div class="dp-notif-dd-empty">Gagal memuat notifikasi.</div>';
@@ -626,16 +831,53 @@
           });
         }
 
+        if (notifAddToggleBtn && notifCreateForm) {
+          notifAddToggleBtn.addEventListener("click", () => {
+            notifCreateForm.hidden = !notifCreateForm.hidden;
+            if (notifFormMsg) notifFormMsg.textContent = "";
+            if (!notifCreateForm.hidden && notifTitleInput) {
+              notifTitleInput.focus();
+            }
+          });
+        }
+
+        if (notifCreateForm && notifDd) {
+          notifCreateForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const title = (notifTitleInput.value || "").trim();
+            const message = (notifMsgInput.value || "").trim();
+            const target = notifTargetSelect ? notifTargetSelect.value : "all";
+            if (!title || !message) return;
+            if (notifSubmitBtn) notifSubmitBtn.disabled = true;
+            if (notifFormMsg) notifFormMsg.textContent = "Mengirim...";
+            try {
+              const data = await postNotifAction(notifDd.dataset.createUrl, { title, message, target });
+              if (!data.success) {
+                if (notifFormMsg) notifFormMsg.textContent = data.error || "Gagal menambah notifikasi.";
+              } else {
+                notifTitleInput.value = "";
+                notifMsgInput.value = "";
+                notifCreateForm.hidden = true;
+                if (notifFormMsg) notifFormMsg.textContent = "";
+                notifLoaded = false;
+                await loadNotifDropdown();
+              }
+            } catch (_) {
+              if (notifFormMsg) notifFormMsg.textContent = "Gagal mengirim notifikasi.";
+            } finally {
+              if (notifSubmitBtn) notifSubmitBtn.disabled = false;
+            }
+          });
+        }
+
         if (notifReadAllBtn && notifDd) {
           notifReadAllBtn.addEventListener("click", async () => {
             notifReadAllBtn.disabled = true;
             try {
-              const fd = new FormData();
-              fd.append("csrf_token", notifDd.dataset.csrf || "");
-              await fetch(notifDd.dataset.readAllUrl, { method: "POST", body: fd, credentials: "same-origin" });
-              const dot = document.getElementById("dpNotifDot");
-              if (dot) dot.remove();
-              notifBody.querySelectorAll(".badge-info").forEach((b) => b.remove());
+              await postNotifAction(notifDd.dataset.readAllUrl);
+              notifItems.forEach((it) => { it.is_read = true; });
+              syncNotifDot(0);
+              renderNotifList();
             } catch (_) {
             } finally {
               notifReadAllBtn.disabled = false;

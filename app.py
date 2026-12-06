@@ -175,7 +175,7 @@ def create_app(config_class=None):
             "current_user": user,
             "unread_count": unread_count,
             "csrf_token": generate_csrf_token,
-            "app_name": "DESI PRIVAT",
+            "app_name": "DESI PRIVATE",
             "current_year": datetime.now().year,
             "icon": render_icon,
             "svg_icon": render_icon,
