@@ -35,7 +35,21 @@
 {% set can_edit_banks = current_user and current_user.role in ('admin', 'owner') %}
 {% set banks_list = owner_banks if owner_banks else [owner_bank] %}
 
-<div class="dp-bank-stack">
+<div class="dp-bank-stack" id="dpBankStack" data-bank-count="{{ banks_list|length }}">
+  {% if can_edit_banks %}
+  <div class="dp-bank-toolbar">
+    <div class="dp-selection-bar" id="dpBankSelectionBar" hidden>
+      <button type="button" class="dp-sel-action" onclick="runSelectedBankAction('edit')" title="Ubah rekening">{{ icon('edit') }} Ubah</button>
+      {% if banks_list|length > 1 %}
+      <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedBankAction('delete')" title="Hapus rekening">{{ icon('trash') }} Hapus</button>
+      {% endif %}
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" id="dpBankEditModeBtn" onclick="toggleBankEditMode()">
+      {{ icon('edit') }} Edit
+    </button>
+  </div>
+  {% endif %}
+
   {% for b in banks_list %}
     {% set ch_l = (b.channel or b.bank_name or 'Bank BRI')|lower %}
     {% set bank_slug = 'bri' %}
@@ -71,9 +85,12 @@
     {% endif %}
     {% set bid = b.id or ('bank_' ~ loop.index) %}
 
-    <div class="dp-bank-item">
+    <div class="dp-bank-item" data-bank-id="{{ bid }}" data-bank-label="{{ b.channel|escape }} ({{ b.account_number|escape }})" onclick="selectBankItem(this, event)">
       <div class="dp-bank-strip">
         <div class="dp-bank-main">
+          {% if can_edit_banks %}
+            <input type="radio" name="selectedBankItem" class="dp-bank-radio" aria-label="Pilih {{ b.channel }}" onclick="event.stopPropagation(); selectBankItem(this.closest('.dp-bank-item'));">
+          {% endif %}
           <div class="dp-bank-logo-box">
             <img src="{{ url_for('static', filename='images/banks/' ~ bank_slug ~ '.svg') }}" alt="{{ b.channel }}" class="dp-bank-logo-img" id="dpBankLogoImg-{{ bid }}" data-base-url="{{ url_for('static', filename='images/banks/') }}" width="76" height="26" decoding="async">
           </div>
@@ -86,29 +103,20 @@
           </div>
         </div>
         <div class="dp-bank-actions">
-          <button type="button" class="dp-bank-btn dp-bank-btn--primary" onclick="copyOwnerBankNumber(this)" data-acc="{{ b.account_number }}">
+          <button type="button" class="dp-bank-btn dp-bank-btn--primary" onclick="event.stopPropagation(); copyOwnerBankNumber(this)" data-acc="{{ b.account_number }}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span>Salin</span>
           </button>
-          {% if can_edit_banks %}
-            <button type="button" class="dp-bank-btn dp-bank-btn--ghost" onclick="toggleBankEditById('{{ bid }}')" aria-expanded="false">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-              <span>Ubah</span>
-            </button>
-            {% if banks_list|length > 1 %}
-              <form method="POST" action="{{ url_for('auth.manage_bank_accounts') }}" style="margin: 0;" onsubmit="return confirm('Hapus rekening {{ b.channel }} ({{ b.account_number }})?')">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="hidden" name="action" value="delete">
-                <input type="hidden" name="bank_id" value="{{ bid }}">
-                <button type="submit" class="dp-bank-btn dp-bank-btn--danger" aria-label="Hapus rekening">Hapus</button>
-              </form>
-            {% endif %}
-          {% endif %}
         </div>
       </div>
 
       {% if can_edit_banks %}
-      <form method="POST" action="{{ url_for('auth.manage_bank_accounts') }}" class="dp-bank-edit-form" id="dpBankEditForm-{{ bid }}" hidden>
+      <form method="POST" action="{{ url_for('auth.manage_bank_accounts') }}" id="dpBankDeleteForm-{{ bid }}" style="display: none;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="bank_id" value="{{ bid }}">
+      </form>
+      <form method="POST" action="{{ url_for('auth.manage_bank_accounts') }}" class="dp-bank-edit-form" id="dpBankEditForm-{{ bid }}" hidden onclick="event.stopPropagation()">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="update">
         <input type="hidden" name="bank_id" value="{{ bid }}">
@@ -190,6 +198,69 @@
 </div>
 
 <script>
+if (typeof window.toggleBankEditMode !== "function") {
+  window.__dpBankEditMode = false;
+  window.__dpSelectedBankItem = null;
+
+  window.toggleBankEditMode = function () {
+    const stack = document.getElementById("dpBankStack");
+    const bar = document.getElementById("dpBankSelectionBar");
+    const btn = document.getElementById("dpBankEditModeBtn");
+    window.__dpBankEditMode = !window.__dpBankEditMode;
+    if (stack) stack.classList.toggle("is-edit-mode", window.__dpBankEditMode);
+    if (bar) bar.hidden = !window.__dpBankEditMode;
+    if (btn) {
+      btn.textContent = window.__dpBankEditMode ? "Selesai" : "Edit";
+      btn.classList.toggle("btn-primary", window.__dpBankEditMode);
+      btn.classList.toggle("btn-secondary", !window.__dpBankEditMode);
+    }
+    if (window.__dpBankEditMode) {
+      const first = stack ? stack.querySelector(".dp-bank-item") : null;
+      if (first && !window.__dpSelectedBankItem) window.selectBankItem(first);
+    } else {
+      if (window.__dpSelectedBankItem) {
+        window.__dpSelectedBankItem.classList.remove("is-selected");
+        const r = window.__dpSelectedBankItem.querySelector(".dp-bank-radio");
+        if (r) r.checked = false;
+        window.__dpSelectedBankItem = null;
+      }
+      if (stack) {
+        stack.querySelectorAll(".dp-bank-edit-form:not(.dp-bank-add-form)").forEach(function (f) { f.hidden = true; });
+      }
+    }
+  };
+
+  window.selectBankItem = function (item, e) {
+    if (e && e.target.closest("button, a, form, input:not(.dp-bank-radio), select")) return;
+    if (!window.__dpBankEditMode || !item) return;
+    if (window.__dpSelectedBankItem) {
+      window.__dpSelectedBankItem.classList.remove("is-selected");
+      const pr = window.__dpSelectedBankItem.querySelector(".dp-bank-radio");
+      if (pr) pr.checked = false;
+    }
+    window.__dpSelectedBankItem = item;
+    item.classList.add("is-selected");
+    const r = item.querySelector(".dp-bank-radio");
+    if (r) r.checked = true;
+  };
+
+  window.runSelectedBankAction = function (action) {
+    if (!window.__dpSelectedBankItem) {
+      alert("Pilih rekening terlebih dahulu.");
+      return;
+    }
+    const bid = window.__dpSelectedBankItem.getAttribute("data-bank-id");
+    const label = window.__dpSelectedBankItem.getAttribute("data-bank-label") || "rekening ini";
+    if (action === "edit") {
+      window.toggleBankEditById(bid, true);
+    } else if (action === "delete") {
+      if (confirm("Hapus rekening " + label + "?")) {
+        const f = document.getElementById("dpBankDeleteForm-" + bid);
+        if (f) f.submit();
+      }
+    }
+  };
+}
 if (typeof window.previewBankLogoById !== "function") {
   window.previewBankLogoById = function (sel, bid) {
     const img = document.getElementById("dpBankLogoImg-" + bid);

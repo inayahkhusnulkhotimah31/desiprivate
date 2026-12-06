@@ -12010,6 +12010,36 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   gap: 10px;
 }
 
+.dp-bank-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dp-bank-radio {
+  display: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue-primary, #004aad);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dp-bank-stack.is-edit-mode .dp-bank-radio {
+  display: inline-block;
+}
+
+.dp-bank-stack.is-edit-mode .dp-bank-item {
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+
+.dp-bank-stack.is-edit-mode .dp-bank-item.is-selected {
+  background: #EFF6FF;
+}
+
 .dp-bank-item {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border, #E2E8F0);
@@ -12063,6 +12093,36 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.dp-bank-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dp-bank-radio {
+  display: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue-primary, #004aad);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dp-bank-stack.is-edit-mode .dp-bank-radio {
+  display: inline-block;
+}
+
+.dp-bank-stack.is-edit-mode .dp-bank-item {
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+
+.dp-bank-stack.is-edit-mode .dp-bank-item.is-selected {
+  background: #EFF6FF;
 }
 
 .dp-bank-item {
