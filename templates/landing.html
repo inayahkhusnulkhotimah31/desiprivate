@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=131">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=132">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -161,17 +161,80 @@
 
       <div class="dp-nav-actions">
         {% if current_user %}
-          <a href="{{ url_for('auth.logout') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn" id="dpLandingLogoutBtn">
+          <a href="{{ url_for('auth.logout') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn" id="dpLandingLogoutBtn" aria-label="Keluar" title="Keluar">
+            <span class="dp-auth-btn-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </span>
             <span class="dp-auth-btn-label">Keluar</span>
           </a>
+          <button type="button" class="dp-landing-burger-btn" id="dpLandingBurgerBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="dpLandingMobileSheet">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
         {% else %}
-          <a href="{{ url_for('auth.login') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn">
+          <a href="{{ url_for('auth.login') }}" class="dp-btn dp-btn-caramel dp-nav-login-btn" aria-label="Masuk" title="Masuk">
+            <span class="dp-auth-btn-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            </span>
             <span class="dp-auth-btn-label">Masuk</span>
           </a>
         {% endif %}
       </div>
     </div>
   </header>
+  {% if current_user %}
+  <div class="dp-mobile-menu-backdrop" id="dpLandingMobileBackdrop" aria-hidden="true"></div>
+  <div class="dp-mobile-menu-sheet dp-mobile-menu-sheet--landing" id="dpLandingMobileSheet" role="dialog" aria-modal="true" aria-label="Menu Navigasi" aria-hidden="true">
+    <div class="dp-mobile-menu-sheet-head">
+      <span class="dp-mobile-menu-sheet-title">Menu</span>
+    </div>
+    <div class="dp-mobile-menu-sheet-body">
+      <div class="dp-mobile-menu-grid">
+        <a href="#hero" class="dp-mobile-menu-tile" data-landing-menu-link>Beranda</a>
+        <a href="#pencapaian" class="dp-mobile-menu-tile" data-landing-menu-link>Prestasi</a>
+        <a href="#program" class="dp-mobile-menu-tile" data-landing-menu-link>Program</a>
+        {% if dashboard_url and role_label %}
+          <a href="{{ dashboard_url }}" class="dp-mobile-menu-tile">{{ role_label }}</a>
+        {% endif %}
+      </div>
+      <div class="dp-mobile-menu-sheet-foot">
+        <a href="{{ url_for('auth.logout') }}" class="dp-mobile-logout-btn">Keluar dari Akun</a>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var burgerBtn = document.getElementById("dpLandingBurgerBtn");
+    var sheet = document.getElementById("dpLandingMobileSheet");
+    var backdrop = document.getElementById("dpLandingMobileBackdrop");
+    if (!burgerBtn || !sheet || !backdrop) return;
+    function closeSheet() {
+      sheet.classList.remove("is-open");
+      backdrop.classList.remove("is-open");
+      sheet.setAttribute("aria-hidden", "true");
+      backdrop.setAttribute("aria-hidden", "true");
+      burgerBtn.setAttribute("aria-expanded", "false");
+    }
+    function openSheet() {
+      sheet.classList.add("is-open");
+      backdrop.classList.add("is-open");
+      sheet.setAttribute("aria-hidden", "false");
+      backdrop.setAttribute("aria-hidden", "false");
+      burgerBtn.setAttribute("aria-expanded", "true");
+    }
+    burgerBtn.addEventListener("click", function () {
+      if (sheet.classList.contains("is-open")) closeSheet();
+      else openSheet();
+    });
+    backdrop.addEventListener("click", closeSheet);
+    sheet.querySelectorAll("[data-landing-menu-link]").forEach(function (link) {
+      link.addEventListener("click", closeSheet);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && sheet.classList.contains("is-open")) closeSheet();
+    });
+  })();
+  </script>
+  {% endif %}
   <script>
   (function () {
     var nav = document.getElementById("dpLandingNav");

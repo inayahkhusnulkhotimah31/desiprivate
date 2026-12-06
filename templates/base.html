@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=131">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=132">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -181,8 +181,11 @@
             {% endif %}
           </div>
         </div>
-        <a href="{{ url_for('auth.logout') }}" class="dp-dash-logout-btn" title="Keluar dari sistem">
-          Keluar
+        <a href="{{ url_for('auth.logout') }}" class="dp-dash-logout-btn" title="Keluar dari sistem" aria-label="Keluar dari sistem">
+          <span class="dp-auth-btn-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </span>
+          <span class="dp-auth-btn-label">Keluar</span>
         </a>
       </div>
     </header>

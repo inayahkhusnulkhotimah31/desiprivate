@@ -10866,8 +10866,8 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
   .dp-nav-login-btn,
   .dp-login-home-btn,
   .dp-dash-logout-btn {
-    width: 82px !important;
-    min-width: 82px !important;
+    width: 36px !important;
+    min-width: 36px !important;
     height: 36px !important;
     min-height: 36px !important;
     padding: 0 !important;
@@ -10877,6 +10877,45 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+  }
+
+  .dp-auth-btn-label {
+    display: none !important;
+  }
+
+  .dp-auth-btn-icon {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #dpLandingLogoutBtn {
+    display: none !important;
+  }
+
+  .dp-landing-burger-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  .dp-nav-bar.dp-nav-hero.is-scrolled .dp-landing-burger-btn {
+    background: #FFFFFF;
+    border-color: var(--border-subtle, #E2E8F0);
+    color: var(--navy-dark, #083A54);
+  }
+
+  .dp-mobile-menu-sheet--landing {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 
   .dp-login-home-btn {
@@ -11557,11 +11596,12 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
     gap: 6px;
   }
   .dp-shell-floating-nav .dp-cmd-trigger,
-  .dp-shell-floating-nav .dp-fc-bell {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+  .dp-shell-floating-nav .dp-fc-bell,
+  .dp-shell-floating-nav .dp-dash-logout-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
     padding: 0;
     justify-content: center;
   }
@@ -12579,5 +12619,12 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   .dp-login-home-btn:active,
   .dp-dash-logout-btn:active {
     transform: none !important;
+  }
+}
+
+@media (min-width: 1025px) {
+  .dp-auth-btn-icon,
+  .dp-landing-burger-btn {
+    display: none !important;
   }
 }
