@@ -2,6 +2,7 @@ import json
 import re
 import time
 import uuid
+from urllib.parse import quote
 from config import Config
 from services.audit_service import log_audit
 from services.database_service import query_db
@@ -17,8 +18,18 @@ _DEFAULT_SETTINGS = {
     "location_text": "Makassar, Sulawesi Selatan",
     "default_bill_amount": 800000,
     "app_version": "v1.1",
+    "wa_tpl_landing": "Halo Admin DESI PRIVATE, saya ingin konsultasi dan menanyakan informasi program bimbingan privat.",
+    "wa_tpl_forgot_password": "Halo Admin DESI PRIVATE, saya lupa kata sandi akun saya. Mohon bantuan untuk reset ulang kata sandi.",
+    "wa_tpl_billing": "Halo Admin DESI PRIVATE, saya ingin konfirmasi pembayaran tagihan bimbingan privat.",
+    "wa_tpl_mentor": "Halo Kak, saya dari DESI PRIVATE ingin berkoordinasi terkait jadwal mengajar.",
 }
 DEFAULT_SITE_SETTINGS = _DEFAULT_SETTINGS
+
+def build_wa_direct_url(phone, text=""):
+    wa_num = _normalize_wa_number(phone)
+    base = f"https://wa.me/{wa_num}"
+    msg = str(text or "").strip()
+    return f"{base}?text={quote(msg)}" if msg else base
 
 def _normalize_wa_number(raw):
     digits = re.sub(r"\D+", "", str(raw or ""))
@@ -77,7 +88,11 @@ def get_site_settings():
     entry = _get_cached_audit_json("site_settings", ("UPDATE_SITE_SETTINGS",))
     if entry and isinstance(entry[1], dict):
         parsed = entry[1]
-        for k in ("brand_name", "whatsapp_number", "instagram_handle", "operational_hours", "location_text", "app_version"):
+        for k in (
+            "brand_name", "whatsapp_number", "instagram_handle",
+            "operational_hours", "location_text", "app_version",
+            "wa_tpl_landing", "wa_tpl_forgot_password", "wa_tpl_billing", "wa_tpl_mentor",
+        ):
             v = str(parsed.get(k) or "").strip()
             if v:
                 info[k] = v
@@ -93,6 +108,9 @@ def get_site_settings():
     info["whatsapp_number"] = wa_num
     info["whatsapp_display"] = _format_wa_display(wa_num)
     info["whatsapp_url"] = f"https://wa.me/{wa_num}"
+    info["whatsapp_landing_url"] = build_wa_direct_url(wa_num, info["wa_tpl_landing"])
+    info["whatsapp_forgot_url"] = build_wa_direct_url(wa_num, info["wa_tpl_forgot_password"])
+    info["whatsapp_billing_url"] = build_wa_direct_url(wa_num, info["wa_tpl_billing"])
     info["instagram_handle"] = ig_handle
     info["instagram_url"] = f"https://instagram.com/{ig_handle.lstrip('@')}"
     return info
@@ -105,6 +123,10 @@ def save_site_settings(payload, user_id, username, ip_address="127.0.0.1"):
     hours = str(payload.get("operational_hours") or current["operational_hours"]).strip()[:120] or _DEFAULT_SETTINGS["operational_hours"]
     location = str(payload.get("location_text") or current["location_text"]).strip()[:120] or _DEFAULT_SETTINGS["location_text"]
     app_version = str(payload.get("app_version") or current["app_version"]).strip()[:20] or _DEFAULT_SETTINGS["app_version"]
+    wa_tpl_landing = str(payload.get("wa_tpl_landing") or current["wa_tpl_landing"]).strip()[:400] or _DEFAULT_SETTINGS["wa_tpl_landing"]
+    wa_tpl_forgot_password = str(payload.get("wa_tpl_forgot_password") or current["wa_tpl_forgot_password"]).strip()[:400] or _DEFAULT_SETTINGS["wa_tpl_forgot_password"]
+    wa_tpl_billing = str(payload.get("wa_tpl_billing") or current["wa_tpl_billing"]).strip()[:400] or _DEFAULT_SETTINGS["wa_tpl_billing"]
+    wa_tpl_mentor = str(payload.get("wa_tpl_mentor") or current["wa_tpl_mentor"]).strip()[:400] or _DEFAULT_SETTINGS["wa_tpl_mentor"]
     try:
         default_bill_amount = int(re.sub(r"\D+", "", str(payload.get("default_bill_amount") or current["default_bill_amount"])))
         if default_bill_amount <= 0:
@@ -120,6 +142,10 @@ def save_site_settings(payload, user_id, username, ip_address="127.0.0.1"):
         "location_text": location,
         "default_bill_amount": default_bill_amount,
         "app_version": app_version,
+        "wa_tpl_landing": wa_tpl_landing,
+        "wa_tpl_forgot_password": wa_tpl_forgot_password,
+        "wa_tpl_billing": wa_tpl_billing,
+        "wa_tpl_mentor": wa_tpl_mentor,
     }
     log_audit(
         user_id,

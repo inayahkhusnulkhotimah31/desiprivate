@@ -10,7 +10,7 @@ from services.database_service import close_db, init_db, is_postgres, query_db, 
 from services.icon_service import render_icon
 from services.notification_service import get_unread_count, invalidate_unread_cache
 from services.report_service import invalidate_dashboard_cache
-from services.site_settings_service import get_owner_banks, get_site_settings
+from services.site_settings_service import build_wa_direct_url, get_owner_banks, get_site_settings
 from services.whatsapp_service import create_whatsapp_link, format_billing_wa_message
 from routes.admin import admin_bp
 from routes.auth import auth_bp, generate_csrf_token
@@ -148,6 +148,7 @@ def create_app(config_class=None):
         return create_whatsapp_link(phone, message) or ""
 
     app.jinja_env.globals["wa_billing_url"] = format_wa_billing_url
+    app.jinja_env.globals["wa_direct_url"] = build_wa_direct_url
 
     @app.context_processor
     def inject_global_data():

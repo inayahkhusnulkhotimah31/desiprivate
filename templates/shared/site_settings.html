@@ -50,6 +50,28 @@
         </div>
       </div>
 
+      <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-top: 4px;">
+        <div style="font-size: 0.86rem; font-weight: 700; color: #083A54; margin-bottom: 10px;">Template Pesan WhatsApp</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+          <div class="dp-bank-field">
+            <label for="dpSetWaLanding">Kontak &amp; Konsultasi (Landing Page)</label>
+            <textarea id="dpSetWaLanding" name="wa_tpl_landing" rows="2" class="form-control" required>{{ settings.wa_tpl_landing }}</textarea>
+          </div>
+          <div class="dp-bank-field">
+            <label for="dpSetWaForgot">Lupa Kata Sandi / Reset Password</label>
+            <textarea id="dpSetWaForgot" name="wa_tpl_forgot_password" rows="2" class="form-control" required>{{ settings.wa_tpl_forgot_password }}</textarea>
+          </div>
+          <div class="dp-bank-field">
+            <label for="dpSetWaBilling">Konfirmasi Tagihan</label>
+            <textarea id="dpSetWaBilling" name="wa_tpl_billing" rows="2" class="form-control" required>{{ settings.wa_tpl_billing }}</textarea>
+          </div>
+          <div class="dp-bank-field">
+            <label for="dpSetWaMentor">Koordinasi Mentor</label>
+            <textarea id="dpSetWaMentor" name="wa_tpl_mentor" rows="2" class="form-control" required>{{ settings.wa_tpl_mentor }}</textarea>
+          </div>
+        </div>
+      </div>
+
       <div class="dp-bank-edit-actions">
         <button type="submit" name="action" value="reset_default" formnovalidate class="dp-bank-btn dp-bank-btn--ghost" onclick="return confirm('Kembalikan semua pengaturan website ke data awal?')">Kembalikan Default</button>
         <button type="submit" name="action" value="save" class="dp-bank-btn dp-bank-btn--primary">Simpan Pengaturan</button>
