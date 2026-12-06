@@ -11151,6 +11151,18 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   flex: 1 1 auto !important;
   height: 100% !important;
   min-height: 0 !important;
+  overflow: hidden;
+}
+
+@media (min-width: 1201px) {
+  .dp-shell-with-floating-nav .dashboard-side-col {
+    position: relative;
+    min-height: 0;
+  }
+  .dp-shell-with-floating-nav .dashboard-side-col > .dp-agenda-card {
+    position: absolute;
+    inset: 0;
+  }
 }
 
 @media (max-width: 1200px) {
