@@ -80,9 +80,6 @@ class Config:
     SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", "")
     SUPABASE_JWKS_URL = os.getenv("SUPABASE_JWKS_URL", "")
 
-    DEVELOPER_USERNAME = os.getenv("DEVELOPER_USERNAME", "developer")
-    DEVELOPER_PASSWORD = os.getenv("DEVELOPER_PASSWORD", "Developer*1")
-
 class DevelopmentConfig(Config):
 
     DEBUG = True

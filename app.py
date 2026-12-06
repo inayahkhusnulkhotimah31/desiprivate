@@ -14,7 +14,6 @@ from services.site_settings_service import get_owner_banks, get_site_settings
 from services.whatsapp_service import create_whatsapp_link, format_billing_wa_message
 from routes.admin import admin_bp
 from routes.auth import auth_bp, generate_csrf_token
-from routes.developer import developer_bp
 from routes.mentor import mentor_bp
 from routes.owner import owner_bp
 from routes.parent import parent_bp
@@ -100,7 +99,7 @@ def create_app(config_class=None):
                     app.logger.debug(f"Cloud sync push skipped: {e}")
         return response
 
-    for bp in (auth_bp, admin_bp, owner_bp, mentor_bp, parent_bp, developer_bp):
+    for bp in (auth_bp, admin_bp, owner_bp, mentor_bp, parent_bp):
         app.register_blueprint(bp)
 
     @app.route("/uploads/session_photos/<path:filename>")
