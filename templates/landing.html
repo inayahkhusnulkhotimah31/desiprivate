@@ -522,7 +522,7 @@
               <button type="button" id="dpAchOptAutoBtn" onclick="selectAchPhotoTab('auto')" style="height: 32px; border: none; border-radius: 7px; background: transparent; color: #475569; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Edit Card Otomatis</button>
             </div>
             <div class="form-group" id="dpAchFileInputWrap" style="margin-bottom: 0;">
-              <label class="form-label" style="margin-bottom: 6px;">Foto Poster</label>
+              <label class="form-label" style="margin-bottom: 5px; font-size: 0.78rem; font-weight: 600; color: #334155;">Foto Poster</label>
               <input type="file" id="dpAchPhoto" accept="image/*" hidden>
               <div style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; border: 1px solid #CBD5E1; border-radius: 10px; background: #FFFFFF; cursor: pointer;" onclick="document.getElementById('dpAchPhoto').click()">
                 <button type="button" style="height: 26px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 7px; background: #F8FAFC; color: #0F172A; font-size: 0.76rem; font-weight: 600; cursor: pointer; flex-shrink: 0;">Pilih File</button>
@@ -530,20 +530,20 @@
               </div>
             </div>
             <div class="form-group" style="margin-bottom: 0;">
-              <label class="form-label" for="dpAchName">Nama Siswa / Judul <span style="color: #DC2626;">*</span></label>
+              <label class="form-label" for="dpAchName" style="margin-bottom: 5px; font-size: 0.78rem; font-weight: 600; color: #334155;">Nama Siswa <span style="color: #DC2626;">*</span></label>
               <input type="text" id="dpAchName" class="form-control" placeholder="Contoh: Muhammad Izhar Ismed" required>
             </div>
             <div class="form-group" style="margin-bottom: 0;">
-              <label class="form-label" for="dpAchDesc">Deskripsi Singkat <span style="color: #DC2626;">*</span></label>
+              <label class="form-label" for="dpAchDesc" style="margin-bottom: 5px; font-size: 0.78rem; font-weight: 600; color: #334155;">Deskripsi Singkat <span style="color: #DC2626;">*</span></label>
               <textarea id="dpAchDesc" class="form-control" rows="2" placeholder="Contoh: Juara 1 Olimpiade Matematika Tingkat Kota Makassar." required></textarea>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 96px; gap: 8px;">
               <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" for="dpAchBadge">Kategori / Medali <span style="color: #DC2626;">*</span></label>
+                <label class="form-label" for="dpAchBadge" style="margin-bottom: 5px; font-size: 0.78rem; font-weight: 600; color: #334155;">Kategori / Medali <span style="color: #DC2626;">*</span></label>
                 <input type="text" id="dpAchBadge" class="form-control" placeholder="Gold Medal" required>
               </div>
               <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" for="dpAchYear">Tahun <span style="color: #DC2626;">*</span></label>
+                <label class="form-label" for="dpAchYear" style="margin-bottom: 5px; font-size: 0.78rem; font-weight: 600; color: #334155;">Tahun <span style="color: #DC2626;">*</span></label>
                 <input type="text" id="dpAchYear" class="form-control" value="{{ current_year }}" maxlength="10" required>
               </div>
             </div>
@@ -564,7 +564,7 @@
         </div>
       </form>
       <div id="dpAchCardEditorPane" style="position: absolute; inset: 0; display: flex; flex-direction: column; background: #F1F5F9; visibility: hidden; opacity: 0; pointer-events: none; z-index: 2;">
-        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=140" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block; background: #F1F5F9;"></iframe>
+        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=141" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block; background: #F1F5F9;"></iframe>
       </div>
       </div>
     </div>
