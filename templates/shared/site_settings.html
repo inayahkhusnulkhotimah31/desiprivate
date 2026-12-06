@@ -44,8 +44,9 @@
 
       <div class="dp-bank-edit-grid">
         <div class="dp-bank-field">
-          <label for="dpSetDefaultBill">Nominal Default Tagihan (Rp)</label>
-          <input type="number" id="dpSetDefaultBill" name="default_bill_amount" value="{{ settings.default_bill_amount }}" min="50000" step="10000" required>
+          <label for="dpSetDefaultBill">Nominal Default Tagihan</label>
+          <input type="hidden" id="dpSetDefaultBillRaw" name="default_bill_amount" value="{{ settings.default_bill_amount }}">
+          <input type="text" id="dpSetDefaultBill" value="{{ settings.default_bill_amount }}" inputmode="numeric" autocomplete="off" required>
         </div>
       </div>
 
@@ -120,6 +121,77 @@
   });
 
   waInput.value = formatWa(waInput.value.replace(/\D/g, ""));
+})();
+(function () {
+  const billDisplay = document.getElementById("dpSetDefaultBill");
+  const billRaw = document.getElementById("dpSetDefaultBillRaw");
+  if (!billDisplay || !billRaw) return;
+
+  function formatRp(digits) {
+    const clean = digits.replace(/^0+(?=\d)/, "");
+    if (!clean) return "Rp ";
+    return "Rp " + clean.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function posFromDigitCount(formatted, digitCount) {
+    if (digitCount <= 0) return 3;
+    let seen = 0;
+    for (let i = 3; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) {
+        seen++;
+        if (seen === digitCount) return i + 1;
+      }
+    }
+    return formatted.length;
+  }
+
+  billDisplay.addEventListener("keydown", function (e) {
+    if (e.key === ".") {
+      e.preventDefault();
+      return;
+    }
+    const start = billDisplay.selectionStart || 0;
+    const end = billDisplay.selectionEnd || 0;
+    if (e.key === "Backspace" && start === end) {
+      if (start <= 3) {
+        e.preventDefault();
+        billDisplay.setSelectionRange(3, 3);
+        return;
+      }
+      if (billDisplay.value[start - 1] === ".") {
+        e.preventDefault();
+        const beforeDigits = billDisplay.value.slice(0, start).replace(/\D/g, "");
+        const afterDigits = billDisplay.value.slice(start).replace(/\D/g, "");
+        const nextDigits = beforeDigits.slice(0, -1) + afterDigits;
+        billRaw.value = nextDigits || "0";
+        const formatted = formatRp(nextDigits);
+        billDisplay.value = formatted;
+        const nextPos = posFromDigitCount(formatted, Math.max(0, beforeDigits.length - 1));
+        billDisplay.setSelectionRange(nextPos, nextPos);
+      }
+    }
+  });
+
+  billDisplay.addEventListener("input", function () {
+    const pos = billDisplay.selectionStart || 0;
+    const digitsBefore = billDisplay.value.slice(0, pos).replace(/\D/g, "").length;
+    const allDigits = billDisplay.value.replace(/\D/g, "");
+    billRaw.value = allDigits || "0";
+    const formatted = formatRp(allDigits);
+    billDisplay.value = formatted;
+    const nextPos = posFromDigitCount(formatted, digitsBefore);
+    billDisplay.setSelectionRange(nextPos, nextPos);
+  });
+
+  billDisplay.addEventListener("click", function () {
+    if ((billDisplay.selectionStart || 0) < 3) {
+      billDisplay.setSelectionRange(3, 3);
+    }
+  });
+
+  const initDigits = (billRaw.value || billDisplay.value || "").replace(/\D/g, "");
+  billRaw.value = initDigits || "0";
+  billDisplay.value = formatRp(initDigits);
 })();
 </script>
 {% endblock %}
