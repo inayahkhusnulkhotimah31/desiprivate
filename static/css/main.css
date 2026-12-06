@@ -9514,6 +9514,10 @@ html.dp-instant-hash body {
   grid-column: 1 / -1;
 }
 
+.dp-accordion-row:has(.dp-dash-accordion[open]) {
+  grid-template-columns: 1fr;
+}
+
 @media (max-width: 900px) {
   .dp-accordion-row {
     grid-template-columns: 1fr;
