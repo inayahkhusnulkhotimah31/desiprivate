@@ -66,8 +66,14 @@
   </div>
   <div class="card-body">
     <form method="GET" action="{{ url_for('owner.finance_report') }}" class="filter-bar" style="margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-      <input type="hidden" name="month" id="dpFinanceMonthHidden" value="{{ selected_month }}">
-      <input type="date" id="dpFinanceAccDate" class="form-control" style="max-width: 165px;" value="{{ (selected_month ~ '-28') if (selected_month and selected_month != 'all' and '-' in selected_month) else (current_year ~ '-12-31') }}" title="Periode Akuntansi (dd/mm/tttt)" aria-label="Periode Akuntansi" onchange="syncFinanceAccDate(this.value)">
+      <input type="hidden" name="month" value="all">
+      <select name="year" id="dpFinancePeriodSelect" class="form-select" style="max-width: 175px;" aria-label="Periode Akuntansi">
+        <option value="all" {% if selected_month == 'all' %}selected{% endif %}>Semua Kas</option>
+        {% for offset in range(0, 5) %}
+          {% set yr = (current_year|int) - offset %}
+          <option value="{{ yr }}" {% if selected_month != 'all' and selected_month[:4] == (yr|string) %}selected{% endif %}>31/12/{{ yr }}</option>
+        {% endfor %}
+      </select>
       <div style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px;">
         <button type="button" data-no-auto-icon="1" onclick="filterFinanceType('all')" id="btnTabAll" style="padding: 5px 12px; border: none; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Semua</button>
         <button type="button" data-no-auto-icon="1" onclick="filterFinanceType('masuk')" id="btnTabMasuk" style="padding: 5px 12px; border: none; border-radius: 6px; background: transparent; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer;">Uang Masuk</button>
@@ -94,6 +100,8 @@
             class="tx-row dp-selectable-row"
             onclick="selectOwnerFinanceRow(this, event)"
             data-type="{{ t.type }}"
+            data-year="{{ (t.date|string)[:4] if t.date else '' }}"
+            data-amount="{{ t.amount or 0 }}"
             data-is-op="{{ '1' if t.is_operational else '0' }}"
             data-raw-id="{{ t.raw_id }}"
           >
@@ -301,6 +309,10 @@ const opExpenseCategories = [
   function filterFinanceType(type) {
     const rows = document.querySelectorAll(".tx-row");
     rows.forEach(r => {
+      if (r.dataset.yearHidden === "1") {
+        r.style.display = "none";
+        return;
+      }
       const t = r.getAttribute("data-type");
       if (type === 'all') {
         r.style.display = "";
@@ -329,17 +341,48 @@ const opExpenseCategories = [
     }
   }
 
-  function syncFinanceAccDate(val) {
-    const h = document.getElementById("dpFinanceMonthHidden");
-    if (!h) return;
-    if (!val) {
-      h.value = "all";
-    } else if (val.endsWith("-12-31")) {
-      h.value = "all";
-    } else {
-      h.value = val.slice(0, 7);
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const yr = params.get("year");
+    const sel = document.getElementById("dpFinancePeriodSelect");
+    if (!sel || !yr) return;
+    sel.value = yr;
+    if (yr === "all") return;
+    let sumIn = 0;
+    let sumOut = 0;
+    let cntIn = 0;
+    let cntOut = 0;
+    document.querySelectorAll(".tx-row").forEach(function (r) {
+      const rYr = r.getAttribute("data-year") || "";
+      const match = !rYr || rYr === yr;
+      r.dataset.yearHidden = match ? "0" : "1";
+      r.style.display = match ? "" : "none";
+      if (match) {
+        const amt = Number(r.getAttribute("data-amount") || 0);
+        if (r.getAttribute("data-type") === "masuk") { sumIn += amt; cntIn++; }
+        else { sumOut += amt; cntOut++; }
+      }
+    });
+    const kpis = document.querySelectorAll(".dp-bill-kpis .dp-bill-kpi");
+    const fmt = function (n) { return "Rp " + Math.round(n).toLocaleString("id-ID"); };
+    if (kpis[0]) {
+      kpis[0].querySelector(".dp-bill-kpi-val").textContent = fmt(sumIn);
+      kpis[0].querySelector(".dp-bill-kpi-sub").textContent = cntIn + " transaksi";
     }
-  }
+    if (kpis[1]) {
+      kpis[1].querySelector(".dp-bill-kpi-val").textContent = fmt(sumOut);
+      kpis[1].querySelector(".dp-bill-kpi-sub").textContent = cntOut + " transaksi";
+    }
+    if (kpis[2]) {
+      kpis[2].querySelector(".dp-bill-kpi-val").textContent = fmt(sumIn - sumOut);
+      kpis[2].querySelector(".dp-bill-kpi-sub").textContent = (cntIn + cntOut) + " mutasi";
+    }
+    const tf = document.querySelector("tfoot tr");
+    if (tf && tf.children.length >= 3) {
+      tf.children[1].textContent = "Saldo Bersih (Masuk " + fmt(sumIn) + " − Keluar " + fmt(sumOut) + ")";
+      tf.children[2].textContent = fmt(sumIn - sumOut);
+    }
+  })();
 
   let ownerFinanceEditMode = false;
   let selectedOwnerFinanceRow = null;
