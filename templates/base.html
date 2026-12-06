@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=108">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=109">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -140,12 +140,23 @@
           <span class="dp-cmd-placeholder">Cari...</span>
         </button>
         {% if current_user.role == 'admin' %}
-          <a href="{{ url_for('admin.notifications_center') }}" class="notif-bell-btn dp-fc-bell" title="Notifikasi" aria-label="Notifikasi">
-            {{ icon('bell') }}
-            {% if unread_count and unread_count > 0 %}
-              <span class="notif-dot"></span>
-            {% endif %}
-          </a>
+          <div class="dp-notif-wrap" id="dpNotifWrap">
+            <button type="button" class="notif-bell-btn dp-fc-bell" id="dpNotifToggleBtn" title="Notifikasi" aria-label="Notifikasi" aria-expanded="false" aria-controls="dpNotifDropdown">
+              {{ icon('bell') }}
+              {% if unread_count and unread_count > 0 %}
+                <span class="notif-dot" id="dpNotifDot"></span>
+              {% endif %}
+            </button>
+            <div class="dp-notif-dropdown" id="dpNotifDropdown" role="region" aria-label="Daftar Notifikasi" hidden data-fetch-url="{{ url_for('admin.notifications_center') }}" data-read-all-url="{{ url_for('admin.read_all_notifications') }}" data-csrf="{{ csrf_token() }}">
+              <div class="dp-notif-dd-head">
+                <span class="dp-notif-dd-title">Notifikasi</span>
+                <button type="button" class="dp-notif-dd-readall" id="dpNotifReadAllBtn">Tandai dibaca</button>
+              </div>
+              <div class="dp-notif-dd-body" id="dpNotifBody">
+                <div class="dp-notif-dd-loading">Memuat notifikasi...</div>
+              </div>
+            </div>
+          </div>
         {% endif %}
         <a href="{{ url_for('auth.logout') }}" class="dp-dash-logout-btn" title="Keluar dari sistem">
           Keluar
@@ -552,6 +563,83 @@
           collapseBtn.addEventListener("click", () => {
             const collapsed = document.documentElement.classList.toggle("dp-sidebar-collapsed");
             try { localStorage.setItem("dp_sidebar_collapsed", collapsed ? "1" : "0"); } catch (_) {}
+          });
+        }
+
+        const notifWrap = document.getElementById("dpNotifWrap");
+        const notifBtn = document.getElementById("dpNotifToggleBtn");
+        const notifDd = document.getElementById("dpNotifDropdown");
+        const notifBody = document.getElementById("dpNotifBody");
+        const notifReadAllBtn = document.getElementById("dpNotifReadAllBtn");
+        let notifLoaded = false;
+        let notifLoading = false;
+
+        async function loadNotifDropdown() {
+          if (!notifDd || !notifBody || notifLoading) return;
+          notifLoading = true;
+          try {
+            const res = await fetch(notifDd.dataset.fetchUrl, { credentials: "same-origin" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const html = await res.text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const listEl = doc.querySelector('[data-notif-list="1"]');
+            if (listEl) {
+              notifBody.innerHTML = "";
+              notifBody.appendChild(document.importNode(listEl, true));
+            } else {
+              notifBody.innerHTML = '<div class="dp-notif-dd-empty">Tidak ada notifikasi.</div>';
+            }
+            notifLoaded = true;
+          } catch (_) {
+            notifBody.innerHTML = '<div class="dp-notif-dd-empty">Gagal memuat notifikasi.</div>';
+          } finally {
+            notifLoading = false;
+          }
+        }
+
+        function setNotifOpen(open) {
+          if (!notifBtn || !notifDd) return;
+          notifDd.hidden = !open;
+          notifBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open && !notifLoaded) {
+            loadNotifDropdown();
+          }
+        }
+
+        if (notifBtn && notifDd) {
+          notifBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setNotifOpen(notifDd.hidden);
+          });
+          notifDd.addEventListener("click", (e) => {
+            e.stopPropagation();
+          });
+          document.addEventListener("click", (e) => {
+            if (notifWrap && !notifDd.hidden && !notifWrap.contains(e.target)) {
+              setNotifOpen(false);
+            }
+          });
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !notifDd.hidden) {
+              setNotifOpen(false);
+            }
+          });
+        }
+
+        if (notifReadAllBtn && notifDd) {
+          notifReadAllBtn.addEventListener("click", async () => {
+            notifReadAllBtn.disabled = true;
+            try {
+              const fd = new FormData();
+              fd.append("csrf_token", notifDd.dataset.csrf || "");
+              await fetch(notifDd.dataset.readAllUrl, { method: "POST", body: fd, credentials: "same-origin" });
+              const dot = document.getElementById("dpNotifDot");
+              if (dot) dot.remove();
+              notifBody.querySelectorAll(".badge-info").forEach((b) => b.remove());
+            } catch (_) {
+            } finally {
+              notifReadAllBtn.disabled = false;
+            }
           });
         }
 

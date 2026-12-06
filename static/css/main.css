@@ -11489,6 +11489,94 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   }
 }
 
+.dp-notif-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dp-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(460px, 70dvh);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  box-shadow: 0 18px 42px rgba(8, 58, 84, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1200;
+}
+
+.dp-notif-dropdown[hidden] {
+  display: none !important;
+}
+
+.dp-notif-dd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #E2E8F0;
+  background: #FFFFFF;
+}
+
+.dp-notif-dd-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #083A54;
+}
+
+.dp-notif-dd-readall {
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #075B8E;
+  cursor: pointer;
+}
+
+.dp-notif-dd-readall:hover {
+  background: #F1F5F9;
+}
+
+.dp-notif-dd-readall:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dp-notif-dd-body {
+  padding: 10px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.dp-notif-dd-loading,
+.dp-notif-dd-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #64748B;
+}
+
+@media (max-width: 640px) {
+  .dp-notif-dropdown {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 70dvh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dp-nav-login-btn::after,
   .dp-login-home-btn::after,
