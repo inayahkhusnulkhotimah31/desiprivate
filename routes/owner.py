@@ -41,6 +41,10 @@ def check_owner_access():
         "owner.create_operational_cash",
         "owner.delete_operational_cash",
         "owner.delete_account",
+        "owner.create_student",
+        "owner.create_mentor",
+        "owner.create_parent",
+        "owner.create_account",
     ]
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         if request.endpoint not in allowed_executive_endpoints:
@@ -338,26 +342,38 @@ def students():
 
 @owner_bp.route("/students/create", methods=["POST"])
 def create_student():
-    from routes.admin import create_student as admin_create_student
-    admin_create_student()
+    try:
+        from routes.admin import create_student as admin_create_student
+        admin_create_student()
+    except Exception as exc:
+        flash(f"Gagal menambahkan siswa: {exc}", "danger")
     return redirect(url_for("owner.students"))
 
 @owner_bp.route("/mentors/create", methods=["POST"])
 def create_mentor():
-    from routes.admin import create_mentor as admin_create_mentor
-    admin_create_mentor()
+    try:
+        from routes.admin import create_mentor as admin_create_mentor
+        admin_create_mentor()
+    except Exception as exc:
+        flash(f"Gagal menambahkan mentor: {exc}", "danger")
     return redirect(url_for("owner.mentors"))
 
 @owner_bp.route("/parents/create", methods=["POST"])
 def create_parent():
-    from routes.admin import create_parent as admin_create_parent
-    admin_create_parent()
+    try:
+        from routes.admin import create_parent as admin_create_parent
+        admin_create_parent()
+    except Exception as exc:
+        flash(f"Gagal menambahkan wali: {exc}", "danger")
     return redirect(url_for("owner.parents"))
 
 @owner_bp.route("/accounts/create", methods=["POST"])
 def create_account():
-    from routes.admin import create_account as admin_create_account
-    admin_create_account()
+    try:
+        from routes.admin import create_account as admin_create_account
+        admin_create_account()
+    except Exception as exc:
+        flash(f"Gagal membuat akun: {exc}", "danger")
     return redirect(url_for("owner.admins"))
 
 @owner_bp.route("/mentors")

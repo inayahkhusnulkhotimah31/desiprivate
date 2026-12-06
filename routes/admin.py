@@ -10,6 +10,21 @@ from werkzeug.security import generate_password_hash
 
 def _title_name(value):
     return " ".join(w if "." in w else w.capitalize() for w in str(value or "").strip().split())
+
+def _clean_username(raw):
+    import re
+    return re.sub(r"\s+", "_", str(raw or "").strip().lower())
+
+def _username_exists(username):
+    clean = _clean_username(username)
+    if not clean:
+        return False
+    compact = clean.replace("_", "")
+    return bool(query_db(
+        "SELECT id FROM users WHERE REPLACE(LOWER(username), ' ', '_') = ? OR REPLACE(REPLACE(LOWER(username), '_', ''), ' ', '') = ?",
+        (clean, compact),
+        one=True,
+    ))
 from routes.auth import login_required, role_required, validate_csrf
 from services.database_service import query_db, execute_db, get_db
 from services.audit_service import log_audit, get_audit_logs
@@ -191,10 +206,14 @@ def create_student():
     full_name = _title_name(request.form.get("full_name", ""))
     school = request.form.get("school", "").strip()
     grade = request.form.get("grade", "").strip()
-    birth_date = request.form.get("birth_date", "").strip()
+    birth_date = request.form.get("birth_date", "").strip() or None
     address = request.form.get("address", "").strip()
     notes = request.form.get("notes", "").strip()
-    program_id = request.form.get("program_id")
+    raw_program_id = request.form.get("program_id")
+    try:
+        program_id = int(raw_program_id) if raw_program_id else None
+    except (TypeError, ValueError):
+        program_id = None
     subject_info = request.form.get("subject_info", "").strip()
 
     init_p_raw = request.form.get("initial_periods_completed", 1)
@@ -208,11 +227,17 @@ def create_student():
     from services.meeting_service import calculate_total_from_period_and_meeting
     total_offset = calculate_total_from_period_and_meeting(init_p, init_m) if (init_p > 1 or init_m > 0) else 0
 
-    if new_parent_name and new_parent_phone:
-        parent_id = execute_db("""
-            INSERT INTO parents (full_name, phone, address, notes)
-            VALUES (?, ?, ?, 'Didaftarkan bersamaan dengan siswa baru')
-        """, (new_parent_name, new_parent_phone, address))
+    try:
+        if new_parent_name and new_parent_phone:
+            parent_id = execute_db("""
+                INSERT INTO parents (full_name, phone, address, notes)
+                VALUES (?, ?, ?, 'Didaftarkan bersamaan dengan siswa baru')
+            """, (_title_name(new_parent_name), new_parent_phone, address))
+        elif parent_id:
+            parent_id = int(parent_id)
+    except Exception as exc:
+        flash(f"Gagal memproses data wali murid: {exc}", "danger")
+        return redirect(url_for("admin.students"))
 
     if not parent_id or not full_name:
         flash("Nama lengkap siswa dan data orang tua/wali murid wajib diisi.", "danger")
@@ -1022,20 +1047,24 @@ def create_parent():
         return redirect(url_for("admin.parents"))
 
     user_id = None
-    if create_account and username and password:
-        existing = query_db("SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (username,), one=True)
-        if existing:
-            flash(f"ID Pengguna / Username '{username}' sudah digunakan. Silakan gunakan username lain.", "danger")
-            return redirect(url_for("admin.parents"))
-        user_id = execute_db("""
-            INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
-            VALUES (?, ?, 'parent', ?, ?, ?, 1)
-        """, (username, generate_password_hash(password), full_name, email, phone))
+    try:
+        if create_account and username and password:
+            username = _clean_username(username)
+            if _username_exists(username):
+                flash(f"ID Pengguna / Username '{username}' sudah digunakan. Silakan gunakan username lain.", "danger")
+                return redirect(url_for("admin.parents"))
+            user_id = execute_db("""
+                INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
+                VALUES (?, ?, 'parent', ?, ?, ?, 1)
+            """, (username, generate_password_hash(password), full_name, email, phone))
 
-    parent_id = execute_db("""
-        INSERT INTO parents (user_id, full_name, phone, email, address, notes, status)
-        VALUES (?, ?, ?, ?, ?, ?, 'aktif')
-    """, (user_id, full_name, phone, email, address, notes))
+        parent_id = execute_db("""
+            INSERT INTO parents (user_id, full_name, phone, email, address, notes, status)
+            VALUES (?, ?, ?, ?, ?, ?, 'aktif')
+        """, (user_id, full_name, phone, email, address, notes))
+    except Exception as exc:
+        flash(f"Gagal menambahkan wali murid: {exc}", "danger")
+        return redirect(url_for("admin.parents"))
 
     log_audit(session["user_id"], session["username"], "TAMBAH_WALI", "parents", parent_id, f"Menambahkan wali murid baru: {full_name}")
     flash(f"Data wali {full_name} berhasil disimpan." + (f" Akun login '{username}' aktif." if user_id else ""), "success")
@@ -1213,20 +1242,24 @@ def create_mentor():
         return redirect(url_for("admin.mentors"))
 
     user_id = None
-    if create_account and username and password:
-        existing = query_db("SELECT id FROM users WHERE username = ?", (username,), one=True)
-        if existing:
-            flash("ID Pengguna / Username sudah digunakan. Silakan gunakan ID lain.", "danger")
-            return redirect(url_for("admin.mentors"))
-        user_id = execute_db("""
-            INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
-            VALUES (?, ?, 'mentor', ?, ?, ?, 1)
-        """, (username, generate_password_hash(password), full_name, email, phone))
+    try:
+        if create_account and username and password:
+            username = _clean_username(username)
+            if _username_exists(username):
+                flash("ID Pengguna / Username sudah digunakan. Silakan gunakan ID lain.", "danger")
+                return redirect(url_for("admin.mentors"))
+            user_id = execute_db("""
+                INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
+                VALUES (?, ?, 'mentor', ?, ?, ?, 1)
+            """, (username, generate_password_hash(password), full_name, email, phone))
 
-    mentor_id = execute_db("""
-        INSERT INTO mentors (user_id, full_name, phone, email, expertise, bio, status, address, latitude, longitude)
-        VALUES (?, ?, ?, ?, ?, ?, 'aktif', ?, ?, ?)
-    """, (user_id, full_name, phone, email, expertise, bio, address, latitude, longitude))
+        mentor_id = execute_db("""
+            INSERT INTO mentors (user_id, full_name, phone, email, expertise, bio, status, address, latitude, longitude)
+            VALUES (?, ?, ?, ?, ?, ?, 'aktif', ?, ?, ?)
+        """, (user_id, full_name, phone, email, expertise, bio, address, latitude, longitude))
+    except Exception as exc:
+        flash(f"Gagal menambahkan mentor: {exc}", "danger")
+        return redirect(url_for("admin.mentors"))
 
     log_audit(session["user_id"], session["username"], "TAMBAH_MENTOR", "mentors", mentor_id, f"Menambahkan mentor baru: {full_name}")
     flash(f"Mentor {full_name} berhasil ditambahkan.", "success")
@@ -1517,19 +1550,23 @@ def create_account():
         flash("Role yang dipilih tidak valid. Role yang diizinkan: Admin, Pemilik, Mentor, Orang Tua.", "danger")
         return redirect(url_for("admin.accounts"))
 
-    existing = query_db("SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (username,), one=True)
-    if existing:
+    username = _clean_username(username)
+    if _username_exists(username):
         flash(f"ID Pengguna / Username '{username}' sudah digunakan. Cegah duplikasi ID pengguna.", "danger")
         return redirect(url_for("admin.accounts"))
 
-    user_id = execute_db("""
-        INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
-        VALUES (?, ?, ?, ?, ?, ?, 1)
-    """, (username, generate_password_hash(password), role, full_name, email, phone))
+    try:
+        user_id = execute_db("""
+            INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
+            VALUES (?, ?, ?, ?, ?, ?, 1)
+        """, (username, generate_password_hash(password), role, full_name, email, phone))
 
-    parent_id = request.form.get("parent_id")
-    if role == "parent" and parent_id:
-        execute_db("UPDATE parents SET user_id = ? WHERE id = ?", (user_id, parent_id))
+        parent_id = request.form.get("parent_id")
+        if role == "parent" and parent_id:
+            execute_db("UPDATE parents SET user_id = ? WHERE id = ?", (user_id, parent_id))
+    except Exception as exc:
+        flash(f"Gagal membuat akun pengguna: {exc}", "danger")
+        return redirect(url_for("admin.accounts"))
 
     log_audit(session["user_id"], session["username"], "BUAT_AKUN", "users", user_id, f"Membuat akun pengguna baru: {username} (Role: {role})")
     flash(f"Akun pengguna {username} ({role}) berhasil dibuat.", "success")
