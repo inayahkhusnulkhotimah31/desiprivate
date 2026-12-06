@@ -513,7 +513,8 @@
         <div class="modal-title" id="dpAddAchTitle">Tambah Pencapaian</div>
         <button type="button" class="modal-close-btn" id="dpAddAchHeaderBtn" onclick="setAchCardMode(false); closeModal('dpAddAchievementModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
-      <form id="dpAddAchievementForm">
+      <div style="position: relative; background: #F1F5F9; min-height: min(76dvh, 700px);">
+      <form id="dpAddAchievementForm" style="background: #FFFFFF;">
         <div style="display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: min(76dvh, 700px);">
           <div style="padding: 16px 18px; border-right: 1px solid #E2E8F0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: min(76dvh, 700px);">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: #F1F5F9; border-radius: 10px;">
@@ -523,8 +524,8 @@
             <div class="form-group" id="dpAchFileInputWrap" style="margin-bottom: 0;">
               <label class="form-label" style="margin-bottom: 6px;">Foto Poster</label>
               <input type="file" id="dpAchPhoto" accept="image/*" hidden>
-              <div style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; border: 1px solid #CBD5E1; border-radius: 10px; background: #FFFFFF;">
-                <button type="button" onclick="document.getElementById('dpAchPhoto').click()" style="height: 26px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 7px; background: #F8FAFC; color: #0F172A; font-size: 0.76rem; font-weight: 600; cursor: pointer; flex-shrink: 0;">Pilih File</button>
+              <div style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; border: 1px solid #CBD5E1; border-radius: 10px; background: #FFFFFF; cursor: pointer;" onclick="document.getElementById('dpAchPhoto').click()">
+                <button type="button" style="height: 26px; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 7px; background: #F8FAFC; color: #0F172A; font-size: 0.76rem; font-weight: 600; cursor: pointer; flex-shrink: 0;">Pilih File</button>
                 <span id="dpAchFileName" style="font-size: 0.78rem; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Belum ada file dipilih</span>
               </div>
             </div>
@@ -552,9 +553,9 @@
               <button type="submit" class="btn btn-primary" style="flex: 1;">Simpan</button>
             </div>
           </div>
-          <div style="background: #F1F5F9; display: flex; align-items: center; justify-content: center; padding: 24px; min-height: 360px;">
-            <div id="dpAchPreviewWrap" style="display: none;">
-              <img id="dpAchPreviewImg" src="" alt="Preview Foto Poster" style="max-width: 100%; max-height: min(64dvh, 560px); width: auto; height: auto; border-radius: 12px; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16); display: block;">
+          <div id="dpAchPreviewStage" style="background: #F1F5F9; display: flex; align-items: center; justify-content: center; padding: 24px; min-height: 360px; overflow: hidden; user-select: none;">
+            <div id="dpAchPreviewWrap" style="display: none; cursor: grab; touch-action: none;">
+              <img id="dpAchPreviewImg" src="" alt="Preview Foto Poster" draggable="false" style="max-width: 100%; max-height: min(64dvh, 560px); width: auto; height: auto; border-radius: 12px; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16); display: block; pointer-events: none;">
             </div>
             <div id="dpAchPreviewEmpty" style="text-align: center; color: #94A3B8; font-size: 0.84rem;">
               Pilih file gambar untuk melihat preview
@@ -562,8 +563,9 @@
           </div>
         </div>
       </form>
-      <div id="dpAchCardEditorPane" style="display: none; flex-direction: column; height: min(76dvh, 700px);">
-        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=139" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block;"></iframe>
+      <div id="dpAchCardEditorPane" style="position: absolute; inset: 0; display: flex; flex-direction: column; background: #F1F5F9; visibility: hidden; opacity: 0; pointer-events: none; z-index: 2;">
+        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=140" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block; background: #F1F5F9;"></iframe>
+      </div>
       </div>
     </div>
   </div>
@@ -1216,12 +1218,53 @@
         updateAchPhotoTabUI();
       };
 
+      function preloadAchCardFrame() {
+        if (achCardFrame && !achCardFrame.getAttribute("src")) {
+          achCardFrame.setAttribute("src", achCardFrame.getAttribute("data-src"));
+        }
+      }
+
+      if (achPreviewWrap) {
+        let dragActive = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let posX = 0;
+        let posY = 0;
+        achPreviewWrap.addEventListener("pointerdown", function (e) {
+          dragActive = true;
+          dragStartX = e.clientX - posX;
+          dragStartY = e.clientY - posY;
+          achPreviewWrap.style.cursor = "grabbing";
+          if (achPreviewWrap.setPointerCapture) achPreviewWrap.setPointerCapture(e.pointerId);
+        });
+        achPreviewWrap.addEventListener("pointermove", function (e) {
+          if (!dragActive) return;
+          posX = e.clientX - dragStartX;
+          posY = e.clientY - dragStartY;
+          achPreviewWrap.style.transform = "translate(" + posX + "px, " + posY + "px)";
+        });
+        const endDrag = function () {
+          dragActive = false;
+          achPreviewWrap.style.cursor = "grab";
+        };
+        achPreviewWrap.addEventListener("pointerup", endDrag);
+        achPreviewWrap.addEventListener("pointercancel", endDrag);
+        achPreviewWrap.addEventListener("dblclick", function () {
+          posX = 0;
+          posY = 0;
+          achPreviewWrap.style.transform = "";
+        });
+      }
+
       window.setAchCardMode = function (showEditor) {
         if (!achForm || !achCardPane || !achDialog) return;
         achCardEditorOpen = Boolean(showEditor);
-        achForm.style.display = achCardEditorOpen ? "none" : "";
-        achCardPane.style.display = achCardEditorOpen ? "flex" : "none";
+        achForm.style.visibility = achCardEditorOpen ? "hidden" : "visible";
+        achCardPane.style.visibility = achCardEditorOpen ? "visible" : "hidden";
+        achCardPane.style.opacity = achCardEditorOpen ? "1" : "0";
+        achCardPane.style.pointerEvents = achCardEditorOpen ? "auto" : "none";
         updateAchPhotoTabUI();
+        preloadAchCardFrame();
         if (showEditor && achCardFrame) {
           const sendInit = function () {
             try {
@@ -1240,12 +1283,7 @@
               }
             } catch (_) {}
           };
-          if (!achCardFrame.getAttribute("src")) {
-            achCardFrame.addEventListener("load", sendInit, { once: true });
-            achCardFrame.setAttribute("src", achCardFrame.getAttribute("data-src"));
-          } else {
-            sendInit();
-          }
+          sendInit();
         }
       };
 

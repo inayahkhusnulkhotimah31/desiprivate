@@ -91,6 +91,47 @@ body {
   box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.14);
 }
 
+.file-picker-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.file-picker-bar:hover,
+.file-picker-bar.is-dragover {
+  border-color: var(--accent);
+  background: #eff6ff;
+}
+
+.file-picker-btn {
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.file-picker-name {
+  font-size: 0.78rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .upload-zone {
   border: 1.5px dashed #94a3b8;
   border-radius: var(--radius);
