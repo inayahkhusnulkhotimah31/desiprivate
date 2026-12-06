@@ -1,17 +1,81 @@
+{% set ch_l = (owner_bank.channel or owner_bank.bank_name or 'Bank BRI')|lower %}
+{% set bank_slug = 'bri' %}
+{% if 'bca' in ch_l %}{% set bank_slug = 'bca' %}
+{% elif 'mandiri' in ch_l %}{% set bank_slug = 'mandiri' %}
+{% elif 'bni' in ch_l %}{% set bank_slug = 'bni' %}
+{% elif 'bsi' in ch_l or 'syariah indonesia' in ch_l %}{% set bank_slug = 'bsi' %}
+{% elif 'btn' in ch_l %}{% set bank_slug = 'btn' %}
+{% elif 'cimb' in ch_l %}{% set bank_slug = 'cimb' %}
+{% elif 'danamon' in ch_l %}{% set bank_slug = 'danamon' %}
+{% elif 'permata' in ch_l %}{% set bank_slug = 'permata' %}
+{% elif 'mega' in ch_l %}{% set bank_slug = 'mega' %}
+{% elif 'ocbc' in ch_l %}{% set bank_slug = 'ocbc' %}
+{% elif 'panin' in ch_l %}{% set bank_slug = 'panin' %}
+{% elif 'maybank' in ch_l %}{% set bank_slug = 'maybank' %}
+{% elif 'sinarmas' in ch_l %}{% set bank_slug = 'sinarmas' %}
+{% elif 'jenius' in ch_l or 'btpn' in ch_l %}{% set bank_slug = 'jenius' %}
+{% elif 'jago' in ch_l %}{% set bank_slug = 'jago' %}
+{% elif 'seabank' in ch_l %}{% set bank_slug = 'seabank' %}
+{% elif 'allo' in ch_l %}{% set bank_slug = 'allobank' %}
+{% elif 'neo' in ch_l %}{% set bank_slug = 'neobank' %}
+{% elif 'sulselbar' in ch_l %}{% set bank_slug = 'sulselbar' %}
+{% elif 'jatim' in ch_l %}{% set bank_slug = 'jatim' %}
+{% elif 'jateng' in ch_l %}{% set bank_slug = 'jateng' %}
+{% elif 'dki' in ch_l %}{% set bank_slug = 'dki' %}
+{% elif 'bjb' in ch_l %}{% set bank_slug = 'bjb' %}
+{% elif 'dana' in ch_l %}{% set bank_slug = 'dana' %}
+{% elif 'ovo' in ch_l %}{% set bank_slug = 'ovo' %}
+{% elif 'gopay' in ch_l %}{% set bank_slug = 'gopay' %}
+{% elif 'shopee' in ch_l %}{% set bank_slug = 'shopeepay' %}
+{% elif 'linkaja' in ch_l %}{% set bank_slug = 'linkaja' %}
+{% elif 'qris' in ch_l %}{% set bank_slug = 'qris' %}
+{% endif %}
+
+{% set bank_options_atm = [
+  ('Bank BRI', 'bri'),
+  ('Bank BCA', 'bca'),
+  ('Bank Mandiri', 'mandiri'),
+  ('Bank BNI', 'bni'),
+  ('Bank BSI', 'bsi'),
+  ('Bank BTN', 'btn'),
+  ('Bank CIMB Niaga', 'cimb'),
+  ('Bank Danamon', 'danamon'),
+  ('Bank Permata', 'permata'),
+  ('Bank Mega', 'mega'),
+  ('Bank OCBC', 'ocbc'),
+  ('Bank Panin', 'panin'),
+  ('Bank Maybank', 'maybank'),
+  ('Bank Sinarmas', 'sinarmas'),
+  ('Bank BTPN / Jenius', 'jenius'),
+  ('Bank Jago', 'jago'),
+  ('SeaBank', 'seabank'),
+  ('Allo Bank', 'allobank'),
+  ('Bank Neo Commerce', 'neobank'),
+  ('Bank Sulselbar', 'sulselbar'),
+  ('Bank Jatim', 'jatim'),
+  ('Bank Jateng', 'jateng'),
+  ('Bank DKI', 'dki'),
+  ('Bank BJB', 'bjb')
+] %}
+{% set bank_options_ewallet = [
+  ('DANA', 'dana'),
+  ('OVO', 'ovo'),
+  ('GoPay', 'gopay'),
+  ('ShopeePay', 'shopeepay'),
+  ('LinkAja', 'linkaja'),
+  ('QRIS', 'qris')
+] %}
+
 <div class="dp-bank-strip" id="dpBankStrip">
   <div class="dp-bank-main">
     <div class="dp-bank-logo-box">
-      {% if 'bri' in (owner_bank.channel or owner_bank.bank_name or '')|lower %}
-        <img src="{{ url_for('static', filename='images/bank_bri.svg') }}" alt="Bank BRI" class="dp-bank-logo-img" width="68" height="24" decoding="async">
-      {% else %}
-        <span class="dp-bank-logo-fallback">{{ owner_bank.channel }}</span>
-      {% endif %}
+      <img src="{{ url_for('static', filename='images/banks/' ~ bank_slug ~ '.svg') }}" alt="{{ owner_bank.channel }}" class="dp-bank-logo-img" id="dpBankLogoImg" data-base-url="{{ url_for('static', filename='images/banks/') }}" width="76" height="26" decoding="async">
     </div>
     <div class="dp-bank-info">
       <div class="dp-bank-number" id="ownerBankNumberDisplay">{{ owner_bank.account_number }}</div>
       <div class="dp-bank-sub">
         <span class="dp-bank-holder">a.n. {{ owner_bank.account_name }}</span>
-        <span class="dp-bank-channel">{{ owner_bank.channel }}</span>
+        <span class="dp-bank-channel" id="dpBankChannelDisplay">{{ owner_bank.channel }}</span>
       </div>
     </div>
   </div>
@@ -34,11 +98,22 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="dp-bank-edit-grid">
     <div class="dp-bank-field">
-      <label for="dpBankChannelInput">Bank / Channel</label>
-      <input type="text" id="dpBankChannelInput" name="channel" value="{{ owner_bank.channel }}" required>
+      <label for="dpBankChannelSelect">Bank / E-Wallet</label>
+      <select id="dpBankChannelSelect" name="channel" onchange="previewOwnerBankLogo(this)" required>
+        <optgroup label="Bank / ATM Indonesia">
+          {% for label, slug in bank_options_atm %}
+            <option value="{{ label }}" data-slug="{{ slug }}" {% if slug == bank_slug %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="E-Wallet Indonesia">
+          {% for label, slug in bank_options_ewallet %}
+            <option value="{{ label }}" data-slug="{{ slug }}" {% if slug == bank_slug %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </optgroup>
+      </select>
     </div>
     <div class="dp-bank-field">
-      <label for="dpBankNumberInput">Nomor Rekening</label>
+      <label for="dpBankNumberInput">Nomor Rekening / E-Wallet</label>
       <input type="text" id="dpBankNumberInput" name="account_number" value="{{ owner_bank.account_number }}" required>
     </div>
     <div class="dp-bank-field">
@@ -54,6 +129,21 @@
 {% endif %}
 
 <script>
+if (typeof window.previewOwnerBankLogo !== "function") {
+  window.previewOwnerBankLogo = function (sel) {
+    const img = document.getElementById("dpBankLogoImg");
+    const chEl = document.getElementById("dpBankChannelDisplay");
+    if (!sel) return;
+    const opt = sel.options[sel.selectedIndex];
+    const slug = opt ? opt.getAttribute("data-slug") : "";
+    if (img && slug) {
+      const base = img.getAttribute("data-base-url") || "/static/images/banks/";
+      img.src = base + slug + ".svg";
+      img.alt = sel.value;
+    }
+    if (chEl) chEl.textContent = sel.value;
+  };
+}
 if (typeof window.copyOwnerBankNumber !== "function") {
   window.copyOwnerBankNumber = function (btn) {
     const acc = btn.getAttribute("data-acc") || "";
@@ -97,8 +187,8 @@ if (typeof window.toggleOwnerBankEdit !== "function") {
     form.hidden = !nextOpen;
     if (btn) btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
     if (nextOpen) {
-      const inp = document.getElementById("dpBankNumberInput");
-      if (inp) inp.focus();
+      const sel = document.getElementById("dpBankChannelSelect");
+      if (sel) sel.focus();
     }
   };
 }

@@ -12171,7 +12171,8 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   color: var(--text-body, #334155);
 }
 
-.dp-bank-field input {
+.dp-bank-field input,
+.dp-bank-field select {
   height: 36px;
   padding: 0 10px;
   border: 1px solid #CBD5E1;
@@ -12182,7 +12183,8 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   font-size: 0.84rem;
 }
 
-.dp-bank-field input:focus-visible {
+.dp-bank-field input:focus-visible,
+.dp-bank-field select:focus-visible {
   outline: 2px solid var(--blue-primary, #004aad);
   outline-offset: 1px;
   border-color: var(--blue-primary, #004aad);
