@@ -8431,13 +8431,15 @@ html.dp-scroll-lock body {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
+  padding: 0 16px;
   border-radius: 12px;
   background: #FEF2F2;
   border: 1px solid #FECACA;
   color: #B91C1C;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -8450,10 +8452,15 @@ html.dp-scroll-lock body {
 }
 
 @media (max-width: 1023px) {
-
-  .sidebar,
+  .dp-shell-with-floating-nav .sidebar {
+    top: 0 !important;
+    left: 0 !important;
+    height: 100dvh !important;
+    border-radius: 0 16px 16px 0 !important;
+    z-index: 1050 !important;
+  }
   .sidebar-backdrop {
-    display: none !important;
+    z-index: 1040 !important;
   }
 }
 
@@ -9514,10 +9521,6 @@ html.dp-instant-hash body {
 .dp-accordion-row .dp-dash-accordion[open],
 .dp-accordion-row > .dp-dash-accordion:only-child {
   grid-column: 1 / -1;
-}
-
-.dp-accordion-row .dp-dash-accordion[open] {
-  order: -1;
 }
 
 .dp-accordion-row:has(.dp-dash-accordion[open]),
@@ -10897,25 +10900,64 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    color: #FFFFFF;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
     cursor: pointer;
-    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
-  }
-
-  .dp-nav-bar.dp-nav-hero.is-scrolled .dp-landing-burger-btn {
-    background: #FFFFFF;
-    border-color: var(--border-subtle, #E2E8F0);
-    color: var(--navy-dark, #083A54);
   }
 
   .dp-mobile-menu-sheet--landing {
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    min-height: 52dvh;
+    max-height: 82dvh;
+  }
+
+  .dp-mobile-menu-sheet--landing .dp-mobile-menu-sheet-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .dp-mobile-menu-sheet--landing .dp-mobile-menu-tile {
+    min-height: 54px;
+    font-size: 14px;
+    justify-content: center;
+  }
+
+  .dp-shell-nav-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .dp-mobile-sidebar-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #083A54;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .dp-mobile-sidebar-btn:focus-visible,
+  .dp-landing-burger-btn:focus-visible,
+  .dp-nav-login-btn:focus-visible,
+  .dp-login-home-btn:focus-visible,
+  .dp-dash-logout-btn:focus-visible {
+    outline: 2px solid var(--blue-primary, #0093D6);
+    outline-offset: 2px;
   }
 
   .dp-login-home-btn {
@@ -11285,6 +11327,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 }
 
 @media (min-width: 1025px) {
+  .dp-shell-floating-nav .dp-mobile-sidebar-btn,
   .dp-shell-floating-nav .dp-cmd-trigger,
   .dp-shell-floating-nav .dp-fc-bell,
   .dp-shell-floating-nav .dp-dash-logout-btn {
@@ -11595,6 +11638,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   .dp-shell-floating-nav .navbar-actions {
     gap: 6px;
   }
+  .dp-shell-floating-nav .dp-mobile-sidebar-btn,
   .dp-shell-floating-nav .dp-cmd-trigger,
   .dp-shell-floating-nav .dp-fc-bell,
   .dp-shell-floating-nav .dp-dash-logout-btn {
@@ -12624,7 +12668,16 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 
 @media (min-width: 1025px) {
   .dp-auth-btn-icon,
-  .dp-landing-burger-btn {
+  .dp-landing-burger-btn,
+  .dp-mobile-sidebar-btn {
     display: none !important;
   }
+  .dp-shell-nav-left {
+    display: contents;
+  }
+}
+
+html,
+body {
+  overflow-x: clip;
 }
