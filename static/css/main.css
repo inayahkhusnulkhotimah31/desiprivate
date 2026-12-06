@@ -12045,12 +12045,12 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 
 .dp-search-input-wrap > .dp-search-input-icon {
   position: absolute;
-  left: 11px;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
   width: 15px;
   height: 15px;
-  color: #94a3b8;
+  color: #64748b;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
@@ -12058,7 +12058,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 }
 
 .dp-search-input-wrap > input {
-  padding-left: 34px !important;
+  padding-left: 36px !important;
   width: 100% !important;
   max-width: 100% !important;
 }
@@ -12169,12 +12169,12 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 
 .dp-search-input-wrap > .dp-search-input-icon {
   position: absolute;
-  left: 11px;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
   width: 15px;
   height: 15px;
-  color: #94a3b8;
+  color: #64748b;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
@@ -12182,7 +12182,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 }
 
 .dp-search-input-wrap > input {
-  padding-left: 34px !important;
+  padding-left: 36px !important;
   width: 100% !important;
   max-width: 100% !important;
 }

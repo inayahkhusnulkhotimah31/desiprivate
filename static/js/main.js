@@ -182,7 +182,8 @@ document.addEventListener("focusout", function (e) {
     inputs.forEach(function (inp) {
       if (inp.dataset.dpSearchHydrated) return;
       inp.dataset.dpSearchHydrated = "1";
-      if (inp.closest(".dp-search-input-wrap, .dp-cmd-search-row, .navbar-search")) return;
+      if (inp.closest(".dp-search-input-wrap, .dp-cmd-head, .dp-cmd-search-row, .navbar-search")) return;
+      if (inp.parentElement && inp.parentElement.querySelector(":scope > .search-icon, :scope > .dp-search-input-icon, :scope > svg")) return;
       if (!inp.parentNode) return;
       const wrap = document.createElement("span");
       wrap.className = "dp-search-input-wrap";
