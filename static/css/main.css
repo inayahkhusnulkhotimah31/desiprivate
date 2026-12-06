@@ -7097,22 +7097,40 @@ body:not(.dp-landing-body) {
 }
 
 .dp-ops-tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
+  width: 100%;
+  max-width: 360px;
 }
 
 .dash-tab-pill {
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 12.5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
   font-weight: 600;
   border: 1px solid #E5E7EB;
   background: #FFFFFF;
   color: #4B5563;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  min-width: 0;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+@media (max-width: 768px) {
+  .dp-ops-tabs {
+    max-width: 100%;
+  }
+  .dash-tab-pill {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
 }
 
 .dash-tab-pill:hover {
