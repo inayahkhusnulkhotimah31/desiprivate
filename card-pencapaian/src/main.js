@@ -50,6 +50,7 @@ function readFormValues() {
 }
 
 function setStatus(msg, isError = false) {
+  if (!statusText) return;
   statusText.textContent = msg;
   statusText.classList.toggle("is-error", isError);
 }

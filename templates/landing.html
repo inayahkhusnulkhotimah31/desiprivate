@@ -511,7 +511,7 @@
     <div class="modal-dialog" id="dpAddAchievementDialog" style="max-width: 460px; transition: max-width 180ms ease;">
       <div class="modal-header">
         <div class="modal-title" id="dpAddAchTitle">Tambah Pencapaian</div>
-        <button type="button" class="modal-close-btn" onclick="setAchCardMode(false); closeModal('dpAddAchievementModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button type="button" class="modal-close-btn" id="dpAddAchHeaderBtn" onclick="handleAchModalHeaderClose()" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <form id="dpAddAchievementForm">
         <div class="modal-body">
@@ -560,11 +560,7 @@
         </div>
       </form>
       <div id="dpAchCardEditorPane" style="display: none; flex-direction: column; height: min(78dvh, 720px);">
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid #E2E8F0; background: #F8FAFC;">
-          <button type="button" onclick="setAchCardMode(false)" style="border: 1px solid #CBD5E1; background: #FFFFFF; color: #1E293B; border-radius: 8px; height: 30px; padding: 0 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;">&larr; Kembali ke Form</button>
-          <span style="font-size: 0.76rem; color: #64748B;">Unggah foto, tekan <strong>Sunting Kuas</strong> untuk hapus/kembalikan manual, lalu <strong>Gunakan Foto Card</strong></span>
-        </div>
-        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=114" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block;"></iframe>
+        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=117" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block;"></iframe>
       </div>
     </div>
   </div>
@@ -1109,7 +1105,19 @@
       const achCardFrame = document.getElementById("dpAchCardFrame");
       const achCardPreviewWrap = document.getElementById("dpAchCardPreviewWrap");
       const achCardPreviewImg = document.getElementById("dpAchCardPreviewImg");
+      const achHeaderBtn = document.getElementById("dpAddAchHeaderBtn");
+      const achCloseIconSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      const achBackIconSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+      let achCardEditorOpen = false;
       let generatedCardDataUrl = null;
+
+      window.handleAchModalHeaderClose = function () {
+        if (achCardEditorOpen) {
+          window.setAchCardMode(false);
+        } else if (typeof window.closeModal === "function") {
+          window.closeModal("dpAddAchievementModal");
+        }
+      };
 
       window.clearGeneratedAchCard = function () {
         generatedCardDataUrl = null;
@@ -1119,10 +1127,15 @@
 
       window.setAchCardMode = function (showEditor) {
         if (!achForm || !achCardPane || !achDialog) return;
-        achForm.style.display = showEditor ? "none" : "";
-        achCardPane.style.display = showEditor ? "flex" : "none";
-        achDialog.style.maxWidth = showEditor ? "min(94vw, 1020px)" : "460px";
-        achDialog.style.width = showEditor ? "min(94vw, 1020px)" : "";
+        achCardEditorOpen = Boolean(showEditor);
+        achForm.style.display = achCardEditorOpen ? "none" : "";
+        achCardPane.style.display = achCardEditorOpen ? "flex" : "none";
+        achDialog.style.maxWidth = achCardEditorOpen ? "min(94vw, 1020px)" : "460px";
+        achDialog.style.width = achCardEditorOpen ? "min(94vw, 1020px)" : "";
+        if (achHeaderBtn) {
+          achHeaderBtn.innerHTML = achCardEditorOpen ? achBackIconSvg : achCloseIconSvg;
+          achHeaderBtn.setAttribute("aria-label", achCardEditorOpen ? "Kembali ke Form" : "Tutup");
+        }
         if (showEditor && achCardFrame) {
           const sendInit = function () {
             try {

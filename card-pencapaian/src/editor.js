@@ -1,5 +1,5 @@
 import { Canvas, FabricImage } from "fabric";
-import { ASSETS, CANVAS, EXPORT_CONFIG, PHOTO_LIMITS, SAFE_ZONE, SNAP } from "./config.js";
+import { ASSETS, CANVAS, EXPORT_CONFIG, PHOTO_LIMITS, SAFE_ZONE } from "./config.js";
 import { createDynamicTexts, updateDynamicTexts } from "./textRenderer.js";
 
 function loadFabricImage(url) {
@@ -16,7 +16,6 @@ export class CardEditor {
     this.fgImage = null;
     this.photoImage = null;
     this.textObjects = {};
-    this.snapState = { vertical: false, horizontal: false };
     this.pinchState = null;
     this.resizeObserver = null;
   }
@@ -95,128 +94,31 @@ export class CardEditor {
     }
   }
 
-  getScaleBounds(img) {
+  getDefaultScale(img) {
     const rawH = img.height || 1;
     const rawW = img.width || 1;
-    const minByH = (SAFE_ZONE.height * PHOTO_LIMITS.minHeightRatio) / rawH;
-    const maxByH = (SAFE_ZONE.height * PHOTO_LIMITS.maxHeightRatio) / rawH;
-    const maxByW = SAFE_ZONE.width / rawW;
-    const maxScale = Math.min(maxByH, maxByW);
-    const minScale = Math.min(minByH, maxScale);
-    const defaultScale = Math.max(
-      minScale,
-      Math.min(maxScale, (SAFE_ZONE.height * PHOTO_LIMITS.defaultHeightRatio) / rawH)
-    );
-    return { minScale, maxScale, defaultScale };
+    const byH = (SAFE_ZONE.height * PHOTO_LIMITS.defaultHeightRatio) / rawH;
+    const byW = SAFE_ZONE.width / rawW;
+    return Math.min(byH, byW);
   }
 
-  clampPhoto(img, applySnap = false) {
+  normalizePhotoScale(img) {
     if (!img) return;
-    const { minScale, maxScale } = this.getScaleBounds(img);
-    const clampedScale = Math.max(minScale, Math.min(maxScale, img.scaleY || img.scaleX || minScale));
-    if (img.scaleX !== clampedScale || img.scaleY !== clampedScale) {
-      img.set({ scaleX: clampedScale, scaleY: clampedScale });
+    const minScale = 60 / Math.max(img.width || 1, img.height || 1);
+    const maxScale = (CANVAS.height * 2.5) / Math.max(img.height || 1, 1);
+    const s = Math.max(minScale, Math.min(maxScale, img.scaleY || img.scaleX || minScale));
+    if (img.scaleX !== s || img.scaleY !== s) {
+      img.set({ scaleX: s, scaleY: s });
     }
-
-    const halfW = (img.width * clampedScale) / 2;
-    const halfH = (img.height * clampedScale) / 2;
-    const minCx = SAFE_ZONE.left + halfW;
-    const maxCx = SAFE_ZONE.left + SAFE_ZONE.width - halfW;
-    const minCy = SAFE_ZONE.top + halfH;
-    const maxCy = SAFE_ZONE.top + SAFE_ZONE.height - halfH;
-
-    let cx = Math.max(minCx, Math.min(maxCx, img.left));
-    let cy = Math.max(minCy, Math.min(maxCy, img.top));
-
-    this.snapState.vertical = false;
-    this.snapState.horizontal = false;
-
-    if (applySnap) {
-      const canvasCenterX = CANVAS.width / 2;
-      const canvasCenterY = CANVAS.height / 2;
-
-      if (Math.abs(cx - canvasCenterX) <= SNAP.threshold && canvasCenterX >= minCx && canvasCenterX <= maxCx) {
-        cx = canvasCenterX;
-        this.snapState.vertical = true;
-      } else if (Math.abs((cx + halfW) - canvasCenterX) <= SNAP.threshold && (canvasCenterX - halfW) >= minCx && (canvasCenterX - halfW) <= maxCx) {
-        cx = canvasCenterX - halfW;
-        this.snapState.vertical = true;
-      }
-
-      if (Math.abs(cy - canvasCenterY) <= SNAP.threshold && canvasCenterY >= minCy && canvasCenterY <= maxCy) {
-        cy = canvasCenterY;
-        this.snapState.horizontal = true;
-      }
-    }
-
-    img.set({ left: cx, top: cy });
     img.setCoords();
   }
 
-  clearGuides() {
-    if (!this.snapState.vertical && !this.snapState.horizontal) return;
-    this.snapState.vertical = false;
-    this.snapState.horizontal = false;
-    this.canvas.requestRenderAll();
-  }
-
-  drawSnapGuides() {
-    const ctx = this.canvas.contextTop;
-    if (!ctx) return;
-    if (!this.snapState.vertical && !this.snapState.horizontal) return;
-
-    const retina = this.canvas.getRetinaScaling();
-    ctx.save();
-    ctx.scale(retina, retina);
-    ctx.strokeStyle = SNAP.color;
-    ctx.lineWidth = SNAP.lineWidth;
-
-    if (this.snapState.vertical) {
-      const x = Math.round(CANVAS.width / 2) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, CANVAS.height);
-      ctx.stroke();
-    }
-
-    if (this.snapState.horizontal) {
-      const y = Math.round(CANVAS.height / 2) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(CANVAS.width, y);
-      ctx.stroke();
-    }
-
-    ctx.restore();
-  }
-
   bindCanvasEvents() {
-    this.canvas.on("object:moving", (opt) => {
-      if (opt.target !== this.photoImage) return;
-      this.clampPhoto(this.photoImage, true);
-    });
-
     this.canvas.on("object:scaling", (opt) => {
       if (opt.target !== this.photoImage) return;
       const scale = Math.max(opt.target.scaleX, opt.target.scaleY);
       opt.target.set({ scaleX: scale, scaleY: scale });
-      this.clampPhoto(this.photoImage, false);
-    });
-
-    this.canvas.on("object:modified", () => {
-      this.clearGuides();
-    });
-
-    this.canvas.on("mouse:up", () => {
-      this.clearGuides();
-    });
-
-    this.canvas.on("selection:cleared", () => {
-      this.clearGuides();
-    });
-
-    this.canvas.on("after:render", () => {
-      this.drawSnapGuides();
+      this.normalizePhotoScale(this.photoImage);
     });
   }
 
@@ -244,16 +146,13 @@ export class CardEditor {
       const dist = getDistance(t1, t2);
       const nextScale = this.pinchState.startScale * (dist / this.pinchState.startDist);
       this.photoImage.set({ scaleX: nextScale, scaleY: nextScale });
-      this.clampPhoto(this.photoImage, false);
+      this.normalizePhotoScale(this.photoImage);
       this.canvas.requestRenderAll();
     }, { passive: false });
 
     const endPinch = (e) => {
       if (e.touches.length < 2) {
         this.pinchState = null;
-      }
-      if (e.touches.length === 0) {
-        this.clearGuides();
       }
     };
 
@@ -334,7 +233,7 @@ export class CardEditor {
         left: prev.left,
         top: prev.top
       });
-      this.clampPhoto(img, false);
+      this.normalizePhotoScale(img);
     } else {
       this.resetPhotoPosition();
     }
@@ -345,7 +244,7 @@ export class CardEditor {
 
   resetPhotoPosition() {
     if (!this.photoImage) return;
-    const { defaultScale } = this.getScaleBounds(this.photoImage);
+    const defaultScale = this.getDefaultScale(this.photoImage);
     const scaledH = this.photoImage.height * defaultScale;
     const cx = SAFE_ZONE.left + SAFE_ZONE.width / 2;
     const cy = SAFE_ZONE.top + SAFE_ZONE.height - scaledH / 2;
@@ -355,8 +254,7 @@ export class CardEditor {
       left: cx,
       top: cy
     });
-    this.clampPhoto(this.photoImage, false);
-    this.clearGuides();
+    this.photoImage.setCoords();
     this.canvas.requestRenderAll();
   }
 
@@ -367,7 +265,6 @@ export class CardEditor {
   renderCleanDataUrl(multiplier = EXPORT_CONFIG.multiplier, format = EXPORT_CONFIG.format, quality = 0.9) {
     if (!this.canvas) return "";
     const active = this.canvas.getActiveObject();
-    this.clearGuides();
     this.canvas.discardActiveObject();
     this.canvas.renderAll();
 
