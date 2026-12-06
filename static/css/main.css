@@ -9515,6 +9515,10 @@ html.dp-instant-hash body {
   grid-column: 1 / -1;
 }
 
+.dp-accordion-row .dp-dash-accordion[open] {
+  order: -1;
+}
+
 .dp-accordion-row:has(.dp-dash-accordion[open]),
 .grid-2-col:has(> .dp-dash-accordion[open]) {
   grid-template-columns: 1fr !important;
@@ -12015,6 +12019,8 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
 .dp-bank-radio {
@@ -12100,6 +12106,8 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
 .dp-bank-radio {
