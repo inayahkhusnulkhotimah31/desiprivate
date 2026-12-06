@@ -7394,7 +7394,7 @@ img,
   border: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow: 0 24px 60px rgba(8, 58, 84, 0.24);
   will-change: transform, opacity;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
 }
 
 .dp-poster-slide.is-center {
@@ -7415,7 +7415,7 @@ img,
 
 .dp-poster-slide .dp-poster-modal-img {
   pointer-events: none;
-  transition: filter 360ms ease;
+  transition: filter 220ms ease;
 }
 
 .dp-poster-deck.is-dragging .dp-poster-slide,
