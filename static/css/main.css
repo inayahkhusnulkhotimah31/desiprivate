@@ -9514,8 +9514,9 @@ html.dp-instant-hash body {
   grid-column: 1 / -1;
 }
 
-.dp-accordion-row:has(.dp-dash-accordion[open]) {
-  grid-template-columns: 1fr;
+.dp-accordion-row:has(.dp-dash-accordion[open]),
+.grid-2-col:has(> .dp-dash-accordion[open]) {
+  grid-template-columns: 1fr !important;
 }
 
 @media (max-width: 900px) {
@@ -11121,7 +11122,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 
 .dp-shell-with-floating-nav .dashboard-layout-grid {
   gap: 12px !important;
-  align-items: start !important;
+  align-items: stretch !important;
 }
 
 .dp-shell-with-floating-nav .dashboard-main-col,
@@ -11135,11 +11136,26 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   margin-bottom: 0 !important;
 }
 
-.dp-shell-with-floating-nav .dp-ops-card,
-.dp-shell-with-floating-nav .dp-agenda-card {
+.dp-shell-with-floating-nav .dp-ops-card {
   flex: 0 0 auto !important;
   height: auto !important;
   min-height: 0 !important;
+}
+
+.dp-shell-with-floating-nav .dp-agenda-card {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+@media (max-width: 1200px) {
+  .dp-shell-with-floating-nav .dashboard-layout-grid {
+    align-items: start !important;
+  }
+  .dp-shell-with-floating-nav .dp-agenda-card {
+    flex: 0 0 auto !important;
+    height: auto !important;
+  }
 }
 
 .dp-shell-with-floating-nav .dp-bill-kpis,
