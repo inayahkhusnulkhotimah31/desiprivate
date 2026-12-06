@@ -36,13 +36,11 @@
 {% set banks_list = owner_banks if owner_banks else [owner_bank] %}
 
 <div class="dp-bank-stack" id="dpBankStack" data-bank-count="{{ banks_list|length }}">
-  {% if can_edit_banks %}
+  {% if can_edit_banks and banks_list|length >= 2 %}
   <div class="dp-bank-toolbar">
     <div class="dp-selection-bar" id="dpBankSelectionBar" hidden>
       <button type="button" class="dp-sel-action" onclick="runSelectedBankAction('edit')" title="Ubah rekening">{{ icon('edit') }} Ubah</button>
-      {% if banks_list|length > 1 %}
       <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedBankAction('delete')" title="Hapus rekening">{{ icon('trash') }} Hapus</button>
-      {% endif %}
     </div>
     <button type="button" class="btn btn-secondary btn-sm" id="dpBankEditModeBtn" onclick="toggleBankEditMode()">
       {{ icon('edit') }} Edit
@@ -107,6 +105,11 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span>Salin</span>
           </button>
+          {% if can_edit_banks and banks_list|length == 1 %}
+            <button type="button" class="dp-bank-btn dp-bank-btn--ghost" onclick="event.stopPropagation(); toggleBankEditById('{{ bid }}')">
+              {{ icon('edit') }} <span>Ubah</span>
+            </button>
+          {% endif %}
         </div>
       </div>
 
@@ -210,7 +213,7 @@ if (typeof window.toggleBankEditMode !== "function") {
     if (stack) stack.classList.toggle("is-edit-mode", window.__dpBankEditMode);
     if (bar) bar.hidden = !window.__dpBankEditMode;
     if (btn) {
-      btn.textContent = window.__dpBankEditMode ? "Selesai" : "Edit";
+      btn.innerHTML = window.__dpBankEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
       btn.classList.toggle("btn-primary", window.__dpBankEditMode);
       btn.classList.toggle("btn-secondary", !window.__dpBankEditMode);
     }
