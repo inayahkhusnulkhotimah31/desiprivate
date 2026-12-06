@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=112">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=113">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -146,7 +146,12 @@
           </button>
           <div class="dp-notif-dropdown" id="dpNotifDropdown" role="region" aria-label="Daftar Notifikasi" hidden data-list-url="{{ url_for('auth.api_notifications_list') }}" data-read-all-url="{{ url_for('auth.api_notifications_read_all') }}" data-create-url="{{ url_for('auth.api_notification_create') }}" data-csrf="{{ csrf_token() }}" data-can-create="{{ '1' if current_user.role in ('admin', 'owner') else '0' }}">
             <div class="dp-notif-dd-head">
-              <span class="dp-notif-dd-title">Notifikasi</span>
+              <div class="dp-notif-dd-title-wrap">
+                <button type="button" class="dp-notif-back-btn" id="dpNotifBackBtn" hidden aria-label="Kembali ke Notifikasi">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <span class="dp-notif-dd-title" id="dpNotifHeadTitle">Notifikasi</span>
+              </div>
               <button type="button" class="dp-notif-dd-readall" id="dpNotifReadAllBtn">Tandai dibaca</button>
             </div>
             <div class="dp-notif-dd-body" id="dpNotifBody">
@@ -589,6 +594,8 @@
         const notifDot = document.getElementById("dpNotifDot");
         const notifDd = document.getElementById("dpNotifDropdown");
         const notifBody = document.getElementById("dpNotifBody");
+        const notifHeadTitle = document.getElementById("dpNotifHeadTitle");
+        const notifBackBtn = document.getElementById("dpNotifBackBtn");
         const notifReadAllBtn = document.getElementById("dpNotifReadAllBtn");
         const notifAddToggleBtn = document.getElementById("dpNotifAddToggleBtn");
         const notifCreateForm = document.getElementById("dpNotifCreateForm");
@@ -597,7 +604,10 @@
         const notifTargetSelect = document.getElementById("dpNotifTargetSelect");
         const notifSubmitBtn = document.getElementById("dpNotifSubmitBtn");
         const notifFormMsg = document.getElementById("dpNotifFormMsg");
+        const archiveIconSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>';
         let notifItems = [];
+        let archivedItems = [];
+        let showingArchived = false;
         let notifLoaded = false;
         let notifLoading = false;
 
@@ -633,16 +643,47 @@
         }
 
         async function removeNotifById(id, shellEl) {
-          if (shellEl) {
-            shellEl.classList.add("is-removing");
-          }
+          if (shellEl) shellEl.classList.add("is-removing");
           try {
             const data = await postNotifAction(`/api/notifications/${id}/delete`);
             notifItems = notifItems.filter((it) => it.id !== id);
+            archivedItems = archivedItems.filter((it) => it.id !== id);
             syncNotifDot(data.unread_count || 0);
             window.setTimeout(() => {
+              if (showingArchived && archivedItems.length === 0) showingArchived = false;
               renderNotifList();
             }, 180);
+          } catch (_) {
+            if (shellEl) shellEl.classList.remove("is-removing");
+          }
+        }
+
+        async function toggleArchiveById(id, shellEl, toArchive) {
+          if (shellEl) shellEl.classList.add("is-removing");
+          const endpoint = toArchive ? `/api/notifications/${id}/archive` : `/api/notifications/${id}/unarchive`;
+          try {
+            const data = await postNotifAction(endpoint);
+            if (toArchive) {
+              const moved = notifItems.find((it) => it.id === id);
+              notifItems = notifItems.filter((it) => it.id !== id);
+              if (moved) {
+                moved.is_read = true;
+                moved.is_archived = true;
+                archivedItems.unshift(moved);
+              }
+            } else {
+              const moved = archivedItems.find((it) => it.id === id);
+              archivedItems = archivedItems.filter((it) => it.id !== id);
+              if (moved) {
+                moved.is_archived = false;
+                notifItems.unshift(moved);
+              }
+            }
+            syncNotifDot(data.unread_count || 0);
+            window.setTimeout(() => {
+              if (showingArchived && archivedItems.length === 0) showingArchived = false;
+              renderNotifList();
+            }, 190);
           } catch (_) {
             if (shellEl) shellEl.classList.remove("is-removing");
           }
@@ -653,10 +694,18 @@
           if (!item || item.is_read) return;
           item.is_read = true;
           if (cardEl) {
+            cardEl.classList.add("is-marking-read");
             cardEl.classList.remove("is-unread");
             cardEl.classList.add("is-read");
             const badge = cardEl.querySelector(".dp-notif-badge-new");
-            if (badge) badge.remove();
+            if (badge) badge.classList.add("is-fading-out");
+            const dot = cardEl.querySelector(".dp-notif-unread-dot");
+            if (dot) dot.classList.add("is-fading-out");
+            window.setTimeout(() => {
+              cardEl.classList.remove("is-marking-read");
+              if (badge) badge.remove();
+              if (dot) dot.remove();
+            }, 320);
           }
           try {
             const data = await postNotifAction(`/api/notifications/${id}/read`);
@@ -664,7 +713,7 @@
           } catch (_) {}
         }
 
-        function attachSwipeHandlers(shell, card, id) {
+        function attachSwipeHandlers(shell, card, id, isArchivedView) {
           let startX = 0;
           let startY = 0;
           let currentX = 0;
@@ -706,7 +755,7 @@
             card.style.transition = "";
             if (Math.abs(currentX) >= 72) {
               card.style.transform = currentX > 0 ? "translateX(110%)" : "translateX(-110%)";
-              removeNotifById(id, shell);
+              toggleArchiveById(id, shell, !isArchivedView);
             } else {
               card.style.transform = "";
               shell.classList.remove("is-swipe-ready", "is-swipe-right");
@@ -723,22 +772,45 @@
 
         function renderNotifList() {
           if (!notifBody) return;
-          if (!notifItems.length) {
-            notifBody.innerHTML = '<div class="dp-notif-dd-empty">Tidak ada notifikasi saat ini.</div>';
+          if (notifHeadTitle) notifHeadTitle.textContent = showingArchived ? "Diarsipkan" : "Notifikasi";
+          if (notifBackBtn) notifBackBtn.hidden = !showingArchived;
+          if (notifReadAllBtn) notifReadAllBtn.hidden = showingArchived;
+
+          const activeList = showingArchived ? archivedItems : notifItems;
+          notifBody.innerHTML = "";
+
+          if (!showingArchived && archivedItems.length > 0) {
+            const archiveBar = document.createElement("button");
+            archiveBar.type = "button";
+            archiveBar.className = "dp-notif-archive-row";
+            archiveBar.innerHTML =
+              '<span class="dp-notif-archive-row-left">' + archiveIconSvg + "<span>Diarsipkan</span></span>" +
+              '<span class="dp-notif-archive-count">' + archivedItems.length + "</span>";
+            archiveBar.addEventListener("click", () => {
+              showingArchived = true;
+              renderNotifList();
+            });
+            notifBody.appendChild(archiveBar);
+          }
+
+          if (!activeList.length) {
+            const empty = document.createElement("div");
+            empty.className = "dp-notif-dd-empty";
+            empty.textContent = showingArchived ? "Belum ada notifikasi diarsipkan." : "Tidak ada notifikasi saat ini.";
+            notifBody.appendChild(empty);
             return;
           }
 
-          notifBody.innerHTML = "";
           const list = document.createElement("div");
           list.className = "dp-notif-list";
 
-          notifItems.forEach((n) => {
+          activeList.forEach((n) => {
             const shell = document.createElement("div");
-            shell.className = "dp-notif-item-shell";
+            shell.className = "dp-notif-item-shell" + (showingArchived ? " is-archived-view" : "");
 
             const bg = document.createElement("div");
             bg.className = "dp-notif-swipe-bg";
-            bg.textContent = "Hapus";
+            bg.innerHTML = archiveIconSvg + "<span>" + (showingArchived ? "Keluarkan" : "Arsipkan") + "</span>";
 
             const card = document.createElement("div");
             card.className = "dp-notif-card " + (n.is_read ? "is-read" : "is-unread");
@@ -746,6 +818,7 @@
             card.innerHTML =
               '<div class="dp-notif-card-main">' +
                 '<div class="dp-notif-card-top">' +
+                  (!n.is_read ? '<span class="dp-notif-unread-dot" aria-hidden="true"></span>' : "") +
                   '<strong class="dp-notif-card-title">' + escHtml(n.title) + "</strong>" +
                   (!n.is_read ? '<span class="dp-notif-badge-new">Baru</span>' : "") +
                 "</div>" +
@@ -772,10 +845,12 @@
               if (!wasSelected) {
                 card.classList.add("is-selected");
               }
-              markOneNotifRead(n.id, card);
+              if (!showingArchived) {
+                markOneNotifRead(n.id, card);
+              }
             });
 
-            attachSwipeHandlers(shell, card, n.id);
+            attachSwipeHandlers(shell, card, n.id, showingArchived);
             shell.appendChild(bg);
             shell.appendChild(card);
             list.appendChild(shell);
@@ -792,6 +867,7 @@
             if (!res.ok) throw new Error("HTTP " + res.status);
             const data = await res.json();
             notifItems = Array.isArray(data.notifications) ? data.notifications : [];
+            archivedItems = Array.isArray(data.archived_notifications) ? data.archived_notifications : [];
             syncNotifDot(data.unread_count || 0);
             renderNotifList();
             notifLoaded = true;
@@ -806,9 +882,20 @@
           if (!notifBtn || !notifDd) return;
           notifDd.hidden = !open;
           notifBtn.setAttribute("aria-expanded", open ? "true" : "false");
-          if (open && !notifLoaded) {
+          if (!open) {
+            showingArchived = false;
+          } else if (!notifLoaded) {
             loadNotifDropdown();
+          } else {
+            renderNotifList();
           }
+        }
+
+        if (notifBackBtn) {
+          notifBackBtn.addEventListener("click", () => {
+            showingArchived = false;
+            renderNotifList();
+          });
         }
 
         if (notifBtn && notifDd) {
@@ -859,6 +946,7 @@
                 notifMsgInput.value = "";
                 notifCreateForm.hidden = true;
                 if (notifFormMsg) notifFormMsg.textContent = "";
+                showingArchived = false;
                 notifLoaded = false;
                 await loadNotifDropdown();
               }
@@ -873,14 +961,34 @@
         if (notifReadAllBtn && notifDd) {
           notifReadAllBtn.addEventListener("click", async () => {
             notifReadAllBtn.disabled = true;
+            const unreadCards = Array.from(notifBody.querySelectorAll(".dp-notif-card.is-unread"));
+            unreadCards.forEach((card, idx) => {
+              window.setTimeout(() => {
+                card.classList.add("is-marking-read");
+                card.classList.remove("is-unread");
+                card.classList.add("is-read");
+                const b = card.querySelector(".dp-notif-badge-new");
+                const d = card.querySelector(".dp-notif-unread-dot");
+                if (b) b.classList.add("is-fading-out");
+                if (d) d.classList.add("is-fading-out");
+              }, idx * 45);
+            });
+            notifReadAllBtn.classList.add("is-done");
+            notifReadAllBtn.textContent = "✓ Semua dibaca";
             try {
               await postNotifAction(notifDd.dataset.readAllUrl);
               notifItems.forEach((it) => { it.is_read = true; });
               syncNotifDot(0);
-              renderNotifList();
+              window.setTimeout(() => {
+                renderNotifList();
+              }, Math.min(420, unreadCards.length * 45 + 260));
             } catch (_) {
             } finally {
-              notifReadAllBtn.disabled = false;
+              window.setTimeout(() => {
+                notifReadAllBtn.classList.remove("is-done");
+                notifReadAllBtn.textContent = "Tandai dibaca";
+                notifReadAllBtn.disabled = false;
+              }, 1100);
             }
           });
         }

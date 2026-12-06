@@ -9,12 +9,14 @@ from werkzeug.security import check_password_hash
 from services.database_service import query_db, execute_db
 from services.audit_service import log_audit
 from services.notification_service import (
+    archive_notification,
     broadcast_notification,
     delete_notification,
     get_unread_count,
     get_user_notifications,
     mark_all_as_read,
     mark_as_read,
+    unarchive_notification,
 )
 
 auth_bp = Blueprint("auth", __name__)
@@ -216,30 +218,55 @@ def _format_notif_date(date_val):
     except Exception:
         return str(date_val)
 
-@auth_bp.route("/api/notifications", methods=["GET"])
-@login_required
-def api_notifications_list():
-    uid = session["user_id"]
-    rows = get_user_notifications(uid, limit=30)
+def _serialize_notif_rows(rows):
     items = []
     for r in rows:
-        ref = r["reference_url"]
-        if ref and str(ref).startswith("patch:"):
+        raw_ref = r["reference_url"] or ""
+        is_archived = str(raw_ref).startswith("archived|")
+        ref = raw_ref[len("archived|"):] if is_archived else raw_ref
+        if not ref or str(ref).startswith("patch:"):
             ref = None
         items.append({
             "id": r["id"],
             "title": r["title"],
             "message": r["message"],
-            "type": r["type"],
+            "type": r["type"] or "info",
+            "is_archived": is_archived,
             "is_read": bool(r["is_read"]),
             "reference_url": ref,
             "created_at_label": _format_notif_date(r["created_at"]),
         })
+    return items
+
+@auth_bp.route("/api/notifications", methods=["GET"])
+@login_required
+def api_notifications_list():
+    uid = session["user_id"]
+    active_rows = get_user_notifications(uid, limit=30, archived=False)
+    archived_rows = get_user_notifications(uid, limit=30, archived=True)
     return jsonify({
-        "notifications": items,
+        "notifications": _serialize_notif_rows(active_rows),
+        "archived_notifications": _serialize_notif_rows(archived_rows),
+        "archived_count": len(archived_rows),
         "unread_count": get_unread_count(uid),
         "can_create": session.get("role") in ("admin", "owner"),
     })
+
+@auth_bp.route("/api/notifications/<int:notification_id>/archive", methods=["POST"])
+@login_required
+def api_notification_archive(notification_id):
+    validate_csrf()
+    uid = session["user_id"]
+    archive_notification(notification_id, uid)
+    return jsonify({"success": True, "unread_count": get_unread_count(uid)})
+
+@auth_bp.route("/api/notifications/<int:notification_id>/unarchive", methods=["POST"])
+@login_required
+def api_notification_unarchive(notification_id):
+    validate_csrf()
+    uid = session["user_id"]
+    unarchive_notification(notification_id, uid)
+    return jsonify({"success": True, "unread_count": get_unread_count(uid)})
 
 @auth_bp.route("/api/notifications/<int:notification_id>/read", methods=["POST"])
 @login_required

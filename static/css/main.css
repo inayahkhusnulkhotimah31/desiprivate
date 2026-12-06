@@ -11529,6 +11529,33 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   background: #FFFFFF;
 }
 
+.dp-notif-dd-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dp-notif-back-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dp-notif-back-btn[hidden] {
+  display: none !important;
+}
+
+.dp-notif-back-btn:hover {
+  background: #E2E8F0;
+}
+
 .dp-notif-dd-title {
   font-size: 0.9rem;
   font-weight: 700;
@@ -11565,6 +11592,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   font-weight: 600;
   color: #475569;
   cursor: pointer;
+  transition: background 150ms ease, color 180ms ease, transform 160ms ease;
 }
 
 .dp-notif-dd-readall:hover {
@@ -11572,8 +11600,14 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   color: #083A54;
 }
 
+.dp-notif-dd-readall.is-done {
+  background: #ECFDF5;
+  color: #15803D;
+  transform: scale(1.03);
+}
+
 .dp-notif-dd-readall:disabled {
-  opacity: 0.5;
+  opacity: 0.75;
   cursor: default;
 }
 
@@ -11681,14 +11715,59 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   pointer-events: none;
 }
 
+.dp-notif-archive-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  background: #F8FAFC;
+  color: #083A54;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.dp-notif-archive-row:hover {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+}
+
+.dp-notif-archive-row-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.dp-notif-archive-count {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .dp-notif-swipe-bg {
   position: absolute;
   inset: 0;
-  background: #DC2626;
+  background: #0F766E;
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 6px;
   padding: 0 18px;
   font-size: 0.78rem;
   font-weight: 700;
@@ -11700,7 +11779,11 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 }
 
 .dp-notif-item-shell.is-swipe-ready .dp-notif-swipe-bg {
-  background: #B91C1C;
+  background: #115E59;
+}
+
+.dp-notif-item-shell.is-archived-view .dp-notif-swipe-bg {
+  background: #075B8E;
 }
 
 .dp-notif-card {
@@ -11715,7 +11798,48 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   cursor: pointer;
   touch-action: pan-y;
   user-select: none;
-  transition: transform 180ms ease, background 150ms ease, border-color 150ms ease;
+  transition: transform 220ms ease, background 300ms ease, border-color 300ms ease, box-shadow 240ms ease;
+}
+
+.dp-notif-card.is-marking-read {
+  animation: dpNotifReadPulse 320ms ease;
+}
+
+@keyframes dpNotifReadPulse {
+  0% { transform: scale(1); background: #DBEAFE; }
+  45% { transform: scale(0.985); background: #ECFDF5; }
+  100% { transform: scale(1); background: #FFFFFF; }
+}
+
+.dp-notif-unread-dot {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  border-radius: 999px;
+  background: #004aad;
+  box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.16);
+  display: inline-block;
+  flex-shrink: 0;
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.dp-notif-unread-dot.is-fading-out,
+.dp-notif-badge-new.is-fading-out {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+#dpNotifDot {
+  width: 9px;
+  height: 9px;
+  background: #EF4444;
+  box-shadow: 0 0 0 2px #FFFFFF;
+  animation: dpBellDotPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes dpBellDotPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
 }
 
 .dp-notif-card.is-unread {

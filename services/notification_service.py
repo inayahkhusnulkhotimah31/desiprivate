@@ -9,6 +9,7 @@ _PATCH_TITLE = "Update Patch 1.1 Website DESI PRIVATE"
 _PATCH_MESSAGE = "Seluruh design sudah di update, update patch 1.1 website desi private. Developer UI/UX IG: @ghulamramadhan_"
 _PATCH_IP_PREFIX = "patch:1.1:ip:"
 _PATCH_DISMISSED_PREFIX = "patch:1.1:dismissed:"
+_ARCHIVED_REF_PREFIX = "archived|"
 
 def _current_client_ip():
     try:
@@ -21,7 +22,10 @@ def _current_client_ip():
 
 def _patch_tags(client_ip):
     ip = client_ip or _current_client_ip()
-    return f"{_PATCH_IP_PREFIX}{ip}", f"{_PATCH_DISMISSED_PREFIX}{ip}"
+    active = f"{_PATCH_IP_PREFIX}{ip}"
+    archived = f"{_ARCHIVED_REF_PREFIX}{active}"
+    dismissed = f"{_PATCH_DISMISSED_PREFIX}{ip}"
+    return active, archived, dismissed
 
 def ensure_release_notification(user_id, client_ip=None):
     if not user_id:
@@ -30,11 +34,11 @@ def ensure_release_notification(user_id, client_ip=None):
     cache_key = (user_id, ip)
     if cache_key in _PATCH_SEEDED_KEYS:
         return
-    active_tag, dismissed_tag = _patch_tags(ip)
+    active_tag, archived_tag, dismissed_tag = _patch_tags(ip)
     try:
         existing = query_db(
-            "SELECT id, title, message, reference_url FROM notifications WHERE user_id = ? AND reference_url IN (?, ?) LIMIT 1",
-            (user_id, active_tag, dismissed_tag),
+            "SELECT id, title, message, reference_url FROM notifications WHERE user_id = ? AND reference_url IN (?, ?, ?) LIMIT 1",
+            (user_id, active_tag, archived_tag, dismissed_tag),
             one=True
         )
         if not existing:
@@ -43,7 +47,7 @@ def ensure_release_notification(user_id, client_ip=None):
                 (user_id, _PATCH_TITLE, _PATCH_MESSAGE, "info", active_tag)
             )
             invalidate_unread_cache(user_id)
-        elif existing["reference_url"] == active_tag and (existing["title"] != _PATCH_TITLE or existing["message"] != _PATCH_MESSAGE):
+        elif existing["reference_url"] in (active_tag, archived_tag) and (existing["title"] != _PATCH_TITLE or existing["message"] != _PATCH_MESSAGE):
             execute_db(
                 "UPDATE notifications SET title = ?, message = ? WHERE id = ?",
                 (_PATCH_TITLE, _PATCH_MESSAGE, existing["id"])
@@ -87,11 +91,22 @@ def broadcast_notification(title, message, target_role="all", notif_type="info",
     invalidate_unread_cache()
     return count
 
-def get_user_notifications(user_id, limit=30, unread_only=False, client_ip=None):
+def get_user_notifications(user_id, limit=30, unread_only=False, client_ip=None, archived=False):
     ip = client_ip or _current_client_ip()
     ensure_release_notification(user_id, ip)
-    active_tag, _ = _patch_tags(ip)
-    visibility_clause = "(reference_url = ? OR ((reference_url IS NULL OR reference_url NOT LIKE 'patch:%') AND title NOT IN (?, ?)))"
+    active_tag, archived_tag, _ = _patch_tags(ip)
+    if archived:
+        query = """
+            SELECT id, user_id, title, message, type, is_read, reference_url, created_at
+            FROM notifications
+            WHERE user_id = ?
+              AND (reference_url = ? OR (reference_url LIKE 'archived|%' AND reference_url NOT LIKE 'archived|patch:%' AND title NOT IN (?, ?)))
+            ORDER BY id DESC
+            LIMIT ?
+        """
+        return query_db(query, (user_id, archived_tag, _PATCH_TITLE, _PATCH_OLD_TITLE, limit))
+
+    visibility_clause = "(reference_url = ? OR ((reference_url IS NULL OR (reference_url NOT LIKE 'patch:%' AND reference_url NOT LIKE 'archived|%')) AND title NOT IN (?, ?)))"
     if unread_only:
         query = f"""
             SELECT id, user_id, title, message, type, is_read, reference_url, created_at
@@ -113,7 +128,7 @@ def get_user_notifications(user_id, limit=30, unread_only=False, client_ip=None)
 def get_unread_count(user_id, client_ip=None):
     ip = client_ip or _current_client_ip()
     ensure_release_notification(user_id, ip)
-    active_tag, _ = _patch_tags(ip)
+    active_tag, _, _ = _patch_tags(ip)
     cache_key = (user_id, ip)
     now = time.monotonic()
     cached = _UNREAD_CACHE.get(cache_key)
@@ -124,7 +139,7 @@ def get_unread_count(user_id, client_ip=None):
         SELECT COUNT(*) as unread_count
         FROM notifications
         WHERE user_id = ? AND is_read = 0
-          AND (reference_url = ? OR ((reference_url IS NULL OR reference_url NOT LIKE 'patch:%') AND title NOT IN (?, ?)))
+          AND (reference_url = ? OR ((reference_url IS NULL OR (reference_url NOT LIKE 'patch:%' AND reference_url NOT LIKE 'archived|%')) AND title NOT IN (?, ?)))
         """,
         (user_id, active_tag, _PATCH_TITLE, _PATCH_OLD_TITLE),
         one=True
@@ -143,15 +158,55 @@ def mark_as_read(notification_id, user_id=None):
 
 def mark_all_as_read(user_id, client_ip=None):
     ip = client_ip or _current_client_ip()
-    active_tag, _ = _patch_tags(ip)
+    active_tag, _, _ = _patch_tags(ip)
     invalidate_unread_cache(user_id)
     query = """
         UPDATE notifications
         SET is_read = 1
         WHERE user_id = ? AND is_read = 0
-          AND (reference_url = ? OR ((reference_url IS NULL OR reference_url NOT LIKE 'patch:%') AND title NOT IN (?, ?)))
+          AND (reference_url = ? OR ((reference_url IS NULL OR (reference_url NOT LIKE 'patch:%' AND reference_url NOT LIKE 'archived|%')) AND title NOT IN (?, ?)))
     """
     return execute_db(query, (user_id, active_tag, _PATCH_TITLE, _PATCH_OLD_TITLE))
+
+def archive_notification(notification_id, user_id):
+    if not user_id:
+        return None
+    invalidate_unread_cache(user_id)
+    row = query_db(
+        "SELECT id, reference_url FROM notifications WHERE id = ? AND user_id = ?",
+        (notification_id, user_id),
+        one=True
+    )
+    if not row:
+        return None
+    cur_ref = row["reference_url"] or ""
+    new_ref = cur_ref if cur_ref.startswith(_ARCHIVED_REF_PREFIX) else f"{_ARCHIVED_REF_PREFIX}{cur_ref}"
+    return execute_db(
+        "UPDATE notifications SET reference_url = ?, is_read = 1 WHERE id = ? AND user_id = ?",
+        (new_ref, notification_id, user_id)
+    )
+
+def unarchive_notification(notification_id, user_id):
+    if not user_id:
+        return None
+    invalidate_unread_cache(user_id)
+    row = query_db(
+        "SELECT id, reference_url FROM notifications WHERE id = ? AND user_id = ?",
+        (notification_id, user_id),
+        one=True
+    )
+    if not row:
+        return None
+    cur_ref = row["reference_url"] or ""
+    if cur_ref.startswith(_ARCHIVED_REF_PREFIX):
+        restored = cur_ref[len(_ARCHIVED_REF_PREFIX):]
+        new_ref = restored if restored else None
+    else:
+        new_ref = cur_ref or None
+    return execute_db(
+        "UPDATE notifications SET reference_url = ? WHERE id = ? AND user_id = ?",
+        (new_ref, notification_id, user_id)
+    )
 
 def delete_notification(notification_id, user_id):
     if not user_id:
@@ -165,8 +220,9 @@ def delete_notification(notification_id, user_id):
     if not row:
         return None
     ref = row["reference_url"] or ""
-    if ref.startswith(_PATCH_IP_PREFIX):
-        dismissed_tag = _PATCH_DISMISSED_PREFIX + ref[len(_PATCH_IP_PREFIX):]
+    clean_ref = ref[len(_ARCHIVED_REF_PREFIX):] if ref.startswith(_ARCHIVED_REF_PREFIX) else ref
+    if clean_ref.startswith(_PATCH_IP_PREFIX):
+        dismissed_tag = _PATCH_DISMISSED_PREFIX + clean_ref[len(_PATCH_IP_PREFIX):]
         return execute_db(
             "UPDATE notifications SET reference_url = ?, is_read = 1 WHERE id = ? AND user_id = ?",
             (dismissed_tag, notification_id, user_id)
