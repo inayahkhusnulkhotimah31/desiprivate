@@ -11,6 +11,23 @@ from werkzeug.security import generate_password_hash
 def _title_name(value):
     return " ".join(w if "." in w else w.capitalize() for w in str(value or "").strip().split())
 
+def _sync_table_sequence(table_name):
+    if table_name not in ("users", "parents", "mentors", "students"):
+        return
+    try:
+        from services.database_service import is_postgres
+        row = query_db(f"SELECT COALESCE(MAX(id), 0) AS max_id FROM {table_name}", one=True)
+        max_id = int(row["max_id"]) if row and row["max_id"] is not None else 0
+        if is_postgres():
+            if max_id > 0:
+                query_db(f"SELECT setval(pg_get_serial_sequence('{table_name}', 'id'), ?, true)", (max_id,), one=True)
+            else:
+                query_db(f"SELECT setval(pg_get_serial_sequence('{table_name}', 'id'), 1, false)", one=True)
+        else:
+            execute_db("UPDATE sqlite_sequence SET seq = ? WHERE name = ?", (max_id, table_name))
+    except Exception:
+        pass
+
 def _clean_username(raw):
     import re
     return re.sub(r"\s+", "_", str(raw or "").strip().lower())
@@ -229,6 +246,7 @@ def create_student():
 
     try:
         if new_parent_name and new_parent_phone:
+            _sync_table_sequence("parents")
             parent_id = execute_db("""
                 INSERT INTO parents (full_name, phone, address, notes)
                 VALUES (?, ?, ?, 'Didaftarkan bersamaan dengan siswa baru')
@@ -338,6 +356,7 @@ def create_student():
     except (ValueError, TypeError):
         longitude = None
 
+    _sync_table_sequence("students")
     student_id = execute_db("""
         INSERT INTO students (
             parent_id, full_name, school, grade, birth_date, address, latitude, longitude, notes, status, payment_status,
@@ -589,6 +608,8 @@ def _safe_delete_user(user_id, commit=True, actor_user_id=None):
             execute_db("UPDATE users SET is_active = 0 WHERE id = ?", (user_id,), commit=commit)
     else:
         execute_db("DELETE FROM users WHERE id = ?", (user_id,), commit=commit)
+    if commit:
+        _sync_table_sequence("users")
 
 @admin_bp.route("/students/<int:student_id>/delete", methods=["POST"])
 def delete_student(student_id):
@@ -1053,11 +1074,13 @@ def create_parent():
             if _username_exists(username):
                 flash(f"ID Pengguna / Username '{username}' sudah digunakan. Silakan gunakan username lain.", "danger")
                 return redirect(url_for("admin.parents"))
+            _sync_table_sequence("users")
             user_id = execute_db("""
                 INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
                 VALUES (?, ?, 'parent', ?, ?, ?, 1)
             """, (username, generate_password_hash(password), full_name, email, phone))
 
+        _sync_table_sequence("parents")
         parent_id = execute_db("""
             INSERT INTO parents (user_id, full_name, phone, email, address, notes, status)
             VALUES (?, ?, ?, ?, ?, ?, 'aktif')
@@ -1248,11 +1271,13 @@ def create_mentor():
             if _username_exists(username):
                 flash("ID Pengguna / Username sudah digunakan. Silakan gunakan ID lain.", "danger")
                 return redirect(url_for("admin.mentors"))
+            _sync_table_sequence("users")
             user_id = execute_db("""
                 INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
                 VALUES (?, ?, 'mentor', ?, ?, ?, 1)
             """, (username, generate_password_hash(password), full_name, email, phone))
 
+        _sync_table_sequence("mentors")
         mentor_id = execute_db("""
             INSERT INTO mentors (user_id, full_name, phone, email, expertise, bio, status, address, latitude, longitude)
             VALUES (?, ?, ?, ?, ?, ?, 'aktif', ?, ?, ?)
@@ -1556,6 +1581,7 @@ def create_account():
         return redirect(url_for("admin.accounts"))
 
     try:
+        _sync_table_sequence("users")
         user_id = execute_db("""
             INSERT INTO users (username, password_hash, role, full_name, email, phone, is_active)
             VALUES (?, ?, ?, ?, ?, ?, 1)
