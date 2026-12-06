@@ -514,7 +514,7 @@
         <button type="button" class="modal-close-btn" id="dpAddAchHeaderBtn" onclick="setAchCardMode(false); closeModal('dpAddAchievementModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <form id="dpAddAchievementForm">
-        <div style="display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); min-height: min(74dvh, 660px);">
+        <div style="display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: min(76dvh, 700px);">
           <div style="padding: 16px 18px; border-right: 1px solid #E2E8F0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: min(76dvh, 700px);">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: #F1F5F9; border-radius: 10px;">
               <button type="button" id="dpAchOptFileBtn" onclick="selectAchPhotoTab('file')" style="height: 32px; border: none; border-radius: 7px; background: #FFFFFF; color: #083A54; font-size: 0.78rem; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Pilih File</button>
@@ -563,7 +563,7 @@
         </div>
       </form>
       <div id="dpAchCardEditorPane" style="display: none; flex-direction: column; height: min(76dvh, 700px);">
-        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=138" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block;"></iframe>
+        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=139" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block;"></iframe>
       </div>
     </div>
   </div>
