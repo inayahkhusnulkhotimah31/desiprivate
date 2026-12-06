@@ -9510,7 +9510,8 @@ html.dp-instant-hash body {
   align-items: start;
 }
 
-.dp-accordion-row .dp-dash-accordion[open] {
+.dp-accordion-row .dp-dash-accordion[open],
+.dp-accordion-row > .dp-dash-accordion:only-child {
   grid-column: 1 / -1;
 }
 
