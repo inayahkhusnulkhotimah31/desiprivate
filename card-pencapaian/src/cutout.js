@@ -92,10 +92,11 @@ function cleanCutoutAlphaMatte(canvas) {
   ctx.putImageData(imgData, 0, 0);
 }
 
-export function trimCanvasToDataUrl(srcCanvas, alphaThreshold = 12) {
+export function trimCanvasToDataUrl(srcCanvas, alphaThreshold = 32) {
   const { width, height } = srcCanvas;
   const srcCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
-  const { data } = srcCtx.getImageData(0, 0, width, height);
+  const imgData = srcCtx.getImageData(0, 0, width, height);
+  const { data } = imgData;
 
   let minX = width;
   let minY = height;
@@ -105,7 +106,12 @@ export function trimCanvasToDataUrl(srcCanvas, alphaThreshold = 12) {
   for (let y = 0; y < height; y += 1) {
     const rowOffset = y * width * 4;
     for (let x = 0; x < width; x += 1) {
-      const alpha = data[rowOffset + x * 4 + 3];
+      const idx = rowOffset + x * 4 + 3;
+      const alpha = data[idx];
+      if (alpha <= 18) {
+        data[idx] = 0;
+        continue;
+      }
       if (alpha > alphaThreshold) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -114,6 +120,7 @@ export function trimCanvasToDataUrl(srcCanvas, alphaThreshold = 12) {
       }
     }
   }
+  srcCtx.putImageData(imgData, 0, 0);
 
   if (maxX < minX || maxY < minY) {
     return {

@@ -4,7 +4,7 @@ export const CANVAS = {
 };
 
 export const ASSETS = {
-  background: "./assets/background.png",
+  background: "./assets/background.png?v=2",
   foreground: "./assets/foreground.png"
 };
 

@@ -26,6 +26,7 @@ export class CardEditor {
       width: CANVAS.width,
       height: CANVAS.height,
       preserveObjectStacking: true,
+      controlsAboveOverlay: true,
       selection: false,
       uniformScaling: true,
       backgroundColor: "transparent"

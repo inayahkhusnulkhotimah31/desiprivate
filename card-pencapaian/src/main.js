@@ -29,12 +29,16 @@ const canvasShell = document.getElementById("canvasShell");
 const brushEls = {
   overlay: document.getElementById("brushOverlay"),
   stage: document.getElementById("brushStage"),
+  panLayer: document.getElementById("brushPanLayer"),
   canvas: document.getElementById("brushCanvas"),
   cursor: document.getElementById("brushCursor"),
   eraseBtn: document.getElementById("brushEraseBtn"),
   restoreBtn: document.getElementById("brushRestoreBtn"),
   sizeRange: document.getElementById("brushSizeRange"),
   sizeValue: document.getElementById("brushSizeValue"),
+  zoomInBtn: document.getElementById("brushZoomInBtn"),
+  zoomOutBtn: document.getElementById("brushZoomOutBtn"),
+  zoomLabel: document.getElementById("brushZoomLabel"),
   undoBtn: document.getElementById("brushUndoBtn"),
   cancelBtn: document.getElementById("brushCancelBtn"),
   applyBtn: document.getElementById("brushApplyBtn")

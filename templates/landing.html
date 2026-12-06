@@ -516,20 +516,20 @@
       <form id="dpAddAchievementForm">
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label" for="dpAchName">Nama Siswa / Judul</label>
+            <label class="form-label" for="dpAchName">Nama Siswa / Judul <span style="color: #DC2626;">*</span></label>
             <input type="text" id="dpAchName" class="form-control" placeholder="Contoh: Muhammad Izhar Ismed" required>
           </div>
           <div class="form-group">
-            <label class="form-label" for="dpAchDesc">Deskripsi Singkat</label>
+            <label class="form-label" for="dpAchDesc">Deskripsi Singkat <span style="color: #DC2626;">*</span></label>
             <textarea id="dpAchDesc" class="form-control" rows="2" placeholder="Contoh: Juara 1 Olimpiade Matematika Tingkat Kota Makassar." required></textarea>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 110px; gap: 10px;">
             <div class="form-group">
-              <label class="form-label" for="dpAchBadge">Kategori / Medali</label>
+              <label class="form-label" for="dpAchBadge">Kategori / Medali <span style="color: #DC2626;">*</span></label>
               <input type="text" id="dpAchBadge" class="form-control" placeholder="Gold Medal" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="dpAchYear">Tahun</label>
+              <label class="form-label" for="dpAchYear">Tahun <span style="color: #DC2626;">*</span></label>
               <input type="text" id="dpAchYear" class="form-control" value="2026" maxlength="10" required>
             </div>
           </div>
@@ -560,7 +560,7 @@
         </div>
       </form>
       <div id="dpAchCardEditorPane" style="display: none; flex-direction: column; height: min(78dvh, 720px);">
-        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=119" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block;"></iframe>
+        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=121" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block;"></iframe>
       </div>
     </div>
   </div>

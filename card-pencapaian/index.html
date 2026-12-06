@@ -9,7 +9,7 @@
   <div class="app">
     <aside class="sidebar">
       <div class="panel-group">
-        <label class="field-label" for="photoInput">Foto Siswa</label>
+        <label class="field-label" for="photoInput">Foto Siswa <span class="req-star" aria-hidden="true">*</span></label>
         <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Unggah foto siswa">
           <input type="file" id="photoInput" accept="image/*" hidden>
           <span class="upload-title" id="uploadTitle">Pilih atau tarik foto ke sini</span>
@@ -37,23 +37,23 @@
 
       <div class="panel-group">
         <div class="field">
-          <label class="field-label" for="contestNameInput">Nama Lomba</label>
-          <input type="text" id="contestNameInput" value="OLIMPIADE MATEMATIKA" placeholder="Contoh: OLIMPIADE MATEMATIKA" autocomplete="off">
+          <label class="field-label" for="contestNameInput">Nama Lomba <span class="req-star" aria-hidden="true">*</span></label>
+          <input type="text" id="contestNameInput" value="OLIMPIADE MATEMATIKA" placeholder="Contoh: OLIMPIADE MATEMATIKA" autocomplete="off" required>
         </div>
 
         <div class="field">
-          <label class="field-label" for="contestSubInput">Sub-Deskripsi Lomba</label>
-          <input type="text" id="contestSubInput" value="TINGKAT NASIONAL 2026" placeholder="Contoh: TINGKAT NASIONAL 2026" autocomplete="off">
+          <label class="field-label" for="contestSubInput">Sub-Deskripsi Lomba <span class="opt-label">(Opsional)</span></label>
+          <input type="text" id="contestSubInput" value="" placeholder="Opsional — mis. TINGKAT NASIONAL 2026" autocomplete="off">
         </div>
 
         <div class="field">
-          <label class="field-label" for="studentNameInput">Nama Siswa</label>
-          <input type="text" id="studentNameInput" value="A. KARA MIKHAIL AZ ZAYYAN" placeholder="Contoh: A. KARA MIKHAIL AZ ZAYYAN" autocomplete="off">
+          <label class="field-label" for="studentNameInput">Nama Siswa <span class="req-star" aria-hidden="true">*</span></label>
+          <input type="text" id="studentNameInput" value="A. KARA MIKHAIL AZ ZAYYAN" placeholder="Contoh: A. KARA MIKHAIL AZ ZAYYAN" autocomplete="off" required>
         </div>
 
         <div class="field">
-          <label class="field-label" for="studentClassInput">Kelas</label>
-          <input type="text" id="studentClassInput" value="Kelas 5" placeholder="Contoh: Kelas 5" autocomplete="off">
+          <label class="field-label" for="studentClassInput">Kelas <span class="req-star" aria-hidden="true">*</span></label>
+          <input type="text" id="studentClassInput" value="Kelas 5" placeholder="Contoh: Kelas 5" autocomplete="off" required>
         </div>
       </div>
 
@@ -75,9 +75,14 @@
           </div>
           <label class="brush-size-control" for="brushSizeRange">
             <span>Kuas</span>
-            <input type="range" id="brushSizeRange" min="8" max="96" value="36">
-            <span id="brushSizeValue">36px</span>
+            <input type="range" id="brushSizeRange" min="8" max="96" value="40">
+            <span id="brushSizeValue">40px</span>
           </label>
+          <div class="brush-zoom-group">
+            <button type="button" class="brush-zoom-btn" id="brushZoomOutBtn" aria-label="Perkecil">&minus;</button>
+            <button type="button" class="brush-zoom-label" id="brushZoomLabel" title="Reset zoom">100%</button>
+            <button type="button" class="brush-zoom-btn" id="brushZoomInBtn" aria-label="Perbesar">+</button>
+          </div>
           <div class="brush-action-group">
             <button type="button" class="btn btn-secondary btn-sm" id="brushUndoBtn" disabled>Undo</button>
             <button type="button" class="btn btn-secondary btn-sm" id="brushCancelBtn">Batal</button>
@@ -85,7 +90,9 @@
           </div>
         </div>
         <div class="brush-stage" id="brushStage">
-          <canvas id="brushCanvas"></canvas>
+          <div class="brush-pan-layer" id="brushPanLayer">
+            <canvas id="brushCanvas"></canvas>
+          </div>
           <div class="brush-cursor" id="brushCursor" hidden></div>
         </div>
       </div>

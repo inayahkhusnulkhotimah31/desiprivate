@@ -73,6 +73,21 @@ function fitTextSpec(rawText, cfg) {
   };
 }
 
+function syncContestSubPosition(textObjects) {
+  const contestObj = textObjects.contestName;
+  const subObj = textObjects.contestSub;
+  const studentObj = textObjects.studentName;
+  if (!contestObj || !subObj) return;
+  contestObj.initDimensions();
+  subObj.initDimensions();
+  const contestBottom = contestObj.top + (contestObj.height || 0) / 2;
+  const subHalf = (subObj.height || 0) / 2;
+  const maxTop = studentObj ? (studentObj.top - (studentObj.height || 44) / 2 - subHalf - 22) : 870;
+  const targetTop = Math.min(maxTop, Math.max(660, contestBottom + subHalf + 18));
+  subObj.set({ top: targetTop });
+  subObj.setCoords();
+}
+
 export function createDynamicTexts(canvas, initialValues) {
   const keys = ["contestName", "contestSub", "studentName", "studentClass"];
   const textObjects = {};
@@ -100,6 +115,7 @@ export function createDynamicTexts(canvas, initialValues) {
     canvas.add(textObj);
   }
 
+  syncContestSubPosition(textObjects);
   return textObjects;
 }
 
@@ -117,5 +133,6 @@ export function updateDynamicTexts(canvas, textObjects, values) {
     textObj.initDimensions();
     textObj.setCoords();
   }
+  syncContestSubPosition(textObjects);
   canvas.requestRenderAll();
 }

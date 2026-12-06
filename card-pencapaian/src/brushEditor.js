@@ -1,6 +1,8 @@
 import { trimCanvasToDataUrl } from "./cutout.js";
 
 const MAX_UNDO = 15;
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4;
 
 export class BrushEditor {
   constructor(elements, onApply) {
@@ -8,6 +10,13 @@ export class BrushEditor {
     this.onApply = onApply;
     this.mode = "erase";
     this.brushSize = 40;
+    this.zoom = 1;
+    this.panX = 0;
+    this.panY = 0;
+    this.spaceDown = false;
+    this.panning = false;
+    this.panStart = null;
+    this.pinchState = null;
     this.originalCanvas = null;
     this.workingCanvas = null;
     this.maskCanvas = document.createElement("canvas");
@@ -32,6 +41,7 @@ export class BrushEditor {
 
     this.el.canvas.width = workingCanvas.width;
     this.el.canvas.height = workingCanvas.height;
+    this.resetView();
     this.setMode("erase");
     this.el.sizeRange.value = String(this.brushSize);
     this.el.sizeValue.textContent = `${this.brushSize}px`;
@@ -46,6 +56,8 @@ export class BrushEditor {
     this.el.cursor.hidden = true;
     this.el.cursor.classList.remove("is-painting");
     this.drawing = false;
+    this.panning = false;
+    this.pinchState = null;
     this.lastPoint = null;
   }
 
@@ -64,6 +76,34 @@ export class BrushEditor {
     if (typeof this.onApply === "function") {
       this.onApply(trimmed);
     }
+  }
+
+  resetView() {
+    this.zoom = 1;
+    this.panX = 0;
+    this.panY = 0;
+    this.applyTransform();
+  }
+
+  setZoom(nextZoom) {
+    const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(nextZoom) || 1));
+    this.zoom = Math.round(clamped * 100) / 100;
+    if (this.zoom <= 1.01) {
+      this.zoom = 1;
+      this.panX = 0;
+      this.panY = 0;
+    }
+    this.applyTransform();
+  }
+
+  applyTransform() {
+    if (this.el.panLayer) {
+      this.el.panLayer.style.transform = `translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
+    }
+    if (this.el.zoomLabel) {
+      this.el.zoomLabel.textContent = `${Math.round(this.zoom * 100)}%`;
+    }
+    requestAnimationFrame(() => this.updateDisplayScale());
   }
 
   setMode(mode) {
@@ -130,7 +170,7 @@ export class BrushEditor {
   }
 
   updateCursor(e) {
-    if (e.pointerType === "touch") {
+    if (e.pointerType === "touch" || this.panning || this.spaceDown) {
       this.el.cursor.hidden = true;
       return;
     }
@@ -175,17 +215,13 @@ export class BrushEditor {
       mCtx.globalCompositeOperation = "source-in";
       mCtx.drawImage(this.originalCanvas, 0, 0);
       mCtx.restore();
-      ctx.drawImage(
-        this.maskCanvas,
-        Math.max(0, Math.floor(x - radius - 1)),
-        Math.max(0, Math.floor(y - radius - 1)),
-        Math.ceil(radius * 2 + 2),
-        Math.ceil(radius * 2 + 2),
-        Math.max(0, Math.floor(x - radius - 1)),
-        Math.max(0, Math.floor(y - radius - 1)),
-        Math.ceil(radius * 2 + 2),
-        Math.ceil(radius * 2 + 2)
-      );
+      const sx = Math.max(0, Math.floor(x - radius - 1));
+      const sy = Math.max(0, Math.floor(y - radius - 1));
+      const sw = Math.min(this.workingCanvas.width - sx, Math.ceil(radius * 2 + 2));
+      const sh = Math.min(this.workingCanvas.height - sy, Math.ceil(radius * 2 + 2));
+      if (sw > 0 && sh > 0) {
+        ctx.drawImage(this.maskCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
+      }
     }
   }
 
@@ -209,13 +245,83 @@ export class BrushEditor {
     this.el.cancelBtn.addEventListener("click", () => this.cancel());
     this.el.applyBtn.addEventListener("click", () => this.apply());
 
+    if (this.el.zoomInBtn) {
+      this.el.zoomInBtn.addEventListener("click", () => this.setZoom(this.zoom + 0.35));
+    }
+    if (this.el.zoomOutBtn) {
+      this.el.zoomOutBtn.addEventListener("click", () => this.setZoom(this.zoom - 0.35));
+    }
+    if (this.el.zoomLabel) {
+      this.el.zoomLabel.addEventListener("click", () => this.resetView());
+    }
+
     this.el.sizeRange.addEventListener("input", () => {
       this.brushSize = Number(this.el.sizeRange.value) || 40;
       this.el.sizeValue.textContent = `${this.brushSize}px`;
     });
 
+    this.el.stage.addEventListener("wheel", (e) => {
+      if (this.el.overlay.hidden) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      this.setZoom(this.zoom + delta);
+    }, { passive: false });
+
+    this.el.stage.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        this.drawing = false;
+        this.lastPoint = null;
+        const [t1, t2] = e.touches;
+        this.pinchState = {
+          dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1,
+          midX: (t1.clientX + t2.clientX) / 2,
+          midY: (t1.clientY + t2.clientY) / 2,
+          startZoom: this.zoom,
+          startPanX: this.panX,
+          startPanY: this.panY
+        };
+      }
+    }, { passive: false });
+
+    this.el.stage.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && this.pinchState) {
+        e.preventDefault();
+        const [t1, t2] = e.touches;
+        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const midX = (t1.clientX + t2.clientX) / 2;
+        const midY = (t1.clientY + t2.clientY) / 2;
+        this.panX = this.pinchState.startPanX + (midX - this.pinchState.midX);
+        this.panY = this.pinchState.startPanY + (midY - this.pinchState.midY);
+        this.setZoom(this.pinchState.startZoom * (dist / this.pinchState.dist));
+      }
+    }, { passive: false });
+
+    this.el.stage.addEventListener("touchend", (e) => {
+      if (e.touches.length < 2) this.pinchState = null;
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !this.el.overlay.hidden) {
+        this.spaceDown = true;
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space") {
+        this.spaceDown = false;
+      }
+    });
+
     this.el.canvas.addEventListener("pointerdown", (e) => {
-      if (!this.workingCanvas) return;
+      if (!this.workingCanvas || this.pinchState) return;
+      if (e.button === 1 || this.spaceDown) {
+        e.preventDefault();
+        this.panning = true;
+        this.panStart = { x: e.clientX, y: e.clientY, panX: this.panX, panY: this.panY };
+        this.el.canvas.setPointerCapture(e.pointerId);
+        return;
+      }
       e.preventDefault();
       this.el.canvas.setPointerCapture(e.pointerId);
       this.pushUndoSnapshot();
@@ -228,8 +334,15 @@ export class BrushEditor {
     });
 
     this.el.canvas.addEventListener("pointermove", (e) => {
+      if (this.panning && this.panStart) {
+        e.preventDefault();
+        this.panX = this.panStart.panX + (e.clientX - this.panStart.x);
+        this.panY = this.panStart.panY + (e.clientY - this.panStart.y);
+        this.applyTransform();
+        return;
+      }
       this.updateCursor(e);
-      if (!this.drawing || !this.lastPoint) return;
+      if (!this.drawing || !this.lastPoint || this.pinchState) return;
       e.preventDefault();
       const pt = this.getCanvasPoint(e);
       this.paintSegment(this.lastPoint, pt);
@@ -238,6 +351,8 @@ export class BrushEditor {
 
     const stopDrawing = () => {
       this.drawing = false;
+      this.panning = false;
+      this.panStart = null;
       this.lastPoint = null;
       this.el.cursor.classList.remove("is-painting");
     };
