@@ -18,6 +18,7 @@ _DEFAULT_SETTINGS = {
     "default_bill_amount": 800000,
     "app_version": "v1.1",
 }
+DEFAULT_SITE_SETTINGS = _DEFAULT_SETTINGS
 
 def _normalize_wa_number(raw):
     digits = re.sub(r"\D+", "", str(raw or ""))
