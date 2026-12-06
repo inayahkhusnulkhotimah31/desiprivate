@@ -399,16 +399,16 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px;
+  padding: 28px 64px;
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
-  background: #e9eef5;
+  background: #f1f5f9;
 }
 
 #brushCanvas {
-  max-width: calc(100% - 16px);
-  max-height: calc(100% - 16px);
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 24px);
   width: auto;
   height: auto;
   display: block;
@@ -492,5 +492,9 @@ body {
     border-right: none;
     border-top: 1px solid var(--border);
     overflow: visible;
+  }
+
+  .brush-stage {
+    padding: 20px 32px;
   }
 }
