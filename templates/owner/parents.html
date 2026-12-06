@@ -120,7 +120,7 @@
       <div class="modal-title">Tambah Data Orang Tua / Wali Murid</div>
       <button type="button" class="modal-close-btn" onclick="closeModal('ownerAddParentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
-    <form method="POST" action="{{ url_for('owner.create_parent') }}">
+    <form method="POST" action="{{ url_for('owner.create_parent') }}" autocomplete="off">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="modal-body">
         <div class="form-group">
@@ -134,7 +134,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Email (Opsional)</label>
-            <input type="email" class="form-control" name="email" placeholder="wali@email.com">
+            <input type="email" class="form-control" name="email" placeholder="wali@email.com" autocomplete="off" data-lpignore="true">
           </div>
         </div>
         <div class="form-group">
@@ -154,7 +154,7 @@
             <div class="grid-form-2">
               <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label">ID Pengguna (Username)</label>
-                <input type="text" class="form-control" name="username" placeholder="Contoh: wali_kevin">
+                <input type="text" class="form-control" name="username" placeholder="Contoh: wali_kevin" autocomplete="off" data-lpignore="true">
               </div>
               <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label">Password</label>
