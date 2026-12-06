@@ -97,8 +97,12 @@ _ROLE_LABELS = {
 @auth_bp.route("/landing")
 def index():
     role = session.get("role") if "user_id" in session else None
-    dashboard_url = get_role_dashboard_url(role) if role else None
-    role_label = _ROLE_LABELS.get(role) if role else None
+    if session.get("is_developer") and not role:
+        dashboard_url = url_for("developer.dashboard")
+        role_label = "Developer"
+    else:
+        dashboard_url = get_role_dashboard_url(role) if role else None
+        role_label = _ROLE_LABELS.get(role) if role else None
 
     try:
         st_count_row = query_db("SELECT COUNT(*) as c FROM students WHERE status = 'aktif'", one=True)
@@ -153,6 +157,27 @@ def login():
         if not username or not password:
             flash("Mohon masukkan ID pengguna dan password.", "danger")
             return render_template("login.html")
+
+        from config import Config
+        dev_user = getattr(Config, "DEVELOPER_USERNAME", "developer")
+        dev_pass = getattr(Config, "DEVELOPER_PASSWORD", "Developer*1")
+        if secrets.compare_digest(username.lower(), dev_user.lower()) and secrets.compare_digest(password, dev_pass):
+            session.clear()
+            session["is_developer"] = True
+            session["developer_username"] = dev_user
+            session["developer_login_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            session["_csrf_token"] = secrets.token_hex(24)
+            log_audit(
+                user_id=None,
+                user_name=f"dev:{dev_user}",
+                action_type="DEVELOPER_LOGIN",
+                target_entity="developer_session",
+                target_id=dev_user,
+                details=f"Developer {dev_user} berhasil login via /login.",
+                ip_address=request.remote_addr,
+                module_name="Developer",
+            )
+            return redirect(url_for("developer.dashboard"))
 
         user = query_db("SELECT * FROM users WHERE LOWER(username) = LOWER(?)", (username,), one=True)
 

@@ -81,7 +81,7 @@ class Config:
     SUPABASE_JWKS_URL = os.getenv("SUPABASE_JWKS_URL", "")
 
     DEVELOPER_USERNAME = os.getenv("DEVELOPER_USERNAME", "developer")
-    DEVELOPER_PASSWORD = os.getenv("DEVELOPER_PASSWORD", "DesiPrivat@Dev2026!")
+    DEVELOPER_PASSWORD = os.getenv("DEVELOPER_PASSWORD", "Developer*1")
 
 class DevelopmentConfig(Config):
 

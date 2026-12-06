@@ -386,7 +386,10 @@
     </section>
 
     <nav class="tab-bar">
-      <button class="tab-btn active" onclick="switchTab('liveFeedTab', this)">
+      <button class="tab-btn active" onclick="switchTab('websiteCmsTab', this)">
+        <span>&#9881;</span> Website Control Center (100% Edit)
+      </button>
+      <button class="tab-btn" onclick="switchTab('liveFeedTab', this)">
         <span>-</span> Live Activity Feed (<span id="feedCount">{{ activities|length }}</span>)
       </button>
       <button class="tab-btn" onclick="switchTab('studentDiffsTab', this)">
@@ -397,7 +400,112 @@
       </button>
     </nav>
 
-    <div id="liveFeedTab" class="tab-content active">
+    <div id="websiteCmsTab" class="tab-content active">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px;">
+        <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--text-main);">Identitas &amp; Kontak Global</h3>
+            <a href="{{ url_for('auth.index') }}" target="_blank" style="font-size: 12px; color: var(--accent-blue); text-decoration: none;">Buka Website &nearr;</a>
+          </div>
+          <form method="POST" action="{{ url_for('developer.update_site_settings') }}" style="display: grid; gap: 10px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div style="display: grid; grid-template-columns: 1fr 120px; gap: 10px;">
+              <div>
+                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Nama Brand</label>
+                <input type="text" name="brand_name" value="{{ site_settings.brand_name }}" class="filter-input" style="width: 100%;" required>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Versi</label>
+                <input type="text" name="app_version" value="{{ site_settings.app_version }}" class="filter-input" style="width: 100%;" required>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Nomor WhatsApp Admin</label>
+                <input type="text" name="whatsapp_number" value="{{ site_settings.whatsapp_display }}" class="filter-input" style="width: 100%;" required>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Instagram</label>
+                <input type="text" name="instagram_handle" value="{{ site_settings.instagram_handle }}" class="filter-input" style="width: 100%;" required>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Jam Layanan</label>
+                <input type="text" name="operational_hours" value="{{ site_settings.operational_hours }}" class="filter-input" style="width: 100%;" required>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Lokasi / Kota</label>
+                <input type="text" name="location_text" value="{{ site_settings.location_text }}" class="filter-input" style="width: 100%;" required>
+              </div>
+            </div>
+            <div>
+              <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Nominal Default Tagihan (Rp)</label>
+              <input type="number" name="default_bill_amount" value="{{ site_settings.default_bill_amount }}" class="filter-input" style="width: 100%;" min="50000" step="10000" required>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+              <button type="submit" style="background: #238636; color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 8px 16px; font-size: 12.5px; font-weight: 600; cursor: pointer;">Simpan Pengaturan Global</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
+          <h3 style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 14px;">Rekening Pembayaran Resmi ({{ owner_banks|length }})</h3>
+          <div style="display: grid; gap: 8px; margin-bottom: 14px;">
+            {% for b in owner_banks %}
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--bg-dark); border: 1px solid var(--border-subtle); border-radius: 8px;">
+              <div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-main); font-family: var(--code-font);">{{ b.account_number }}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">{{ b.channel }} &middot; a.n. {{ b.account_name }}</div>
+              </div>
+              {% if owner_banks|length > 1 %}
+              <form method="POST" action="{{ url_for('developer.update_banks') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="bank_id" value="{{ b.id }}">
+                <button type="submit" style="background: rgba(248,81,73,0.14); color: var(--accent-red); border: 1px solid rgba(248,81,73,0.35); border-radius: 6px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;">Hapus</button>
+              </form>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <form method="POST" action="{{ url_for('developer.update_banks') }}" style="display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="add">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <input type="text" name="channel" placeholder="Bank / E-Wallet (cth: Bank BCA)" class="filter-input" style="width: 100%;" required>
+              <input type="text" name="account_number" placeholder="Nomor Rekening" class="filter-input" style="width: 100%;" required>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" name="account_name" placeholder="Atas Nama" value="{{ site_settings.brand_name }}" class="filter-input" style="flex: 1;" required>
+              <button type="submit" style="background: #1f6feb; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">+ Tambah Rekening</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px;">
+        <h3 style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 12px;">Editor JSON Konten Landing Page (Pencapaian &amp; Program Bimbingan)</h3>
+        <form method="POST" action="{{ url_for('developer.update_landing_content') }}" style="display: grid; gap: 12px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;">
+            <div>
+              <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Daftar Pencapaian Siswa (JSON Array)</label>
+              <textarea name="landing_achievements_json" rows="10" style="width: 100%; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: var(--code-font); font-size: 11.5px;">{{ landing_achievements_json }}</textarea>
+            </div>
+            <div>
+              <label style="display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">Program Bimbingan Overrides (JSON Object)</label>
+              <textarea name="landing_programs_json" rows="10" style="width: 100%; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: var(--code-font); font-size: 11.5px;">{{ landing_programs_json }}</textarea>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="submit" style="background: #238636; color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 8px 16px; font-size: 12.5px; font-weight: 600; cursor: pointer;">Simpan Konten Landing Page</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="liveFeedTab" class="tab-content">
       <div class="control-bar">
         <div class="filter-group">
           <input type="text" id="filterSearch" class="filter-input" placeholder="Cari aktivitas / nama..." oninput="applyFilters()">

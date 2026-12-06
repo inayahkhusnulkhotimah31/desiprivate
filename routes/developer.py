@@ -16,6 +16,17 @@ from services.audit_service import (
     log_audit, get_audit_logs, get_student_change_logs,
     register_dev_subscriber, unregister_dev_subscriber
 )
+from services.site_settings_service import (
+    get_site_settings,
+    save_site_settings,
+    get_owner_banks,
+    save_owner_banks,
+    get_landing_achievements,
+    save_landing_achievements,
+    get_landing_programs,
+    save_landing_programs,
+)
+from routes.auth import validate_csrf
 
 developer_bp = Blueprint("developer", __name__, url_prefix="/developer")
 
@@ -53,7 +64,7 @@ def login():
         dev_identity = username
 
         cfg_user = getattr(Config, "DEVELOPER_USERNAME", "developer")
-        cfg_pass = getattr(Config, "DEVELOPER_PASSWORD", "DesiPrivat@Dev2026!")
+        cfg_pass = getattr(Config, "DEVELOPER_PASSWORD", "Developer*1")
 
         if secrets.compare_digest(username.lower(), cfg_user.lower()) and secrets.compare_digest(password, cfg_pass):
             is_valid = True
@@ -170,8 +181,78 @@ def dashboard():
         activities=recent_activities,
         student_diffs=student_diffs,
         dev_user=session.get("developer_username", "developer"),
-        login_time=session.get("developer_login_at", "-")
+        login_time=session.get("developer_login_at", "-"),
+        site_settings=get_site_settings(),
+        owner_banks=get_owner_banks(),
+        landing_achievements_json=json.dumps(get_landing_achievements(), ensure_ascii=False, indent=2),
+        landing_programs_json=json.dumps(get_landing_programs(), ensure_ascii=False, indent=2),
     )
+
+@developer_bp.route("/site-settings", methods=["POST"])
+@developer_required
+def update_site_settings():
+    validate_csrf()
+    payload = {
+        "brand_name": request.form.get("brand_name", "").strip(),
+        "app_version": request.form.get("app_version", "").strip(),
+        "whatsapp_number": request.form.get("whatsapp_number", "").strip(),
+        "instagram_handle": request.form.get("instagram_handle", "").strip(),
+        "operational_hours": request.form.get("operational_hours", "").strip(),
+        "location_text": request.form.get("location_text", "").strip(),
+        "default_bill_amount": request.form.get("default_bill_amount", "400000").strip(),
+    }
+    save_site_settings(payload, user_id=None, user_name=f"dev:{session.get('developer_username', 'developer')}", ip_address=request.remote_addr)
+    flash("Pengaturan global website berhasil diperbarui.", "success")
+    return redirect(url_for("developer.dashboard"))
+
+@developer_bp.route("/banks", methods=["POST"])
+@developer_required
+def update_banks():
+    validate_csrf()
+    action = (request.form.get("action") or "").strip().lower()
+    banks = list(get_owner_banks())
+    if action == "add":
+        channel = request.form.get("channel", "").strip()
+        account_number = request.form.get("account_number", "").strip()
+        account_name = request.form.get("account_name", "").strip()
+        if channel and account_number and account_name:
+            banks.append({
+                "id": f"bank_{secrets.token_hex(4)}",
+                "channel": channel,
+                "bank_name": channel,
+                "account_number": account_number,
+                "account_name": account_name,
+            })
+            save_owner_banks(banks, user_id=None, user_name=f"dev:{session.get('developer_username', 'developer')}", ip_address=request.remote_addr)
+            flash("Rekening pembayaran baru ditambahkan.", "success")
+    elif action == "delete":
+        bank_id = request.form.get("bank_id", "").strip()
+        remaining = [b for b in banks if str(b.get("id")) != bank_id]
+        if remaining:
+            save_owner_banks(remaining, user_id=None, user_name=f"dev:{session.get('developer_username', 'developer')}", ip_address=request.remote_addr)
+            flash("Rekening pembayaran dihapus.", "success")
+    return redirect(url_for("developer.dashboard"))
+
+@developer_bp.route("/landing-content", methods=["POST"])
+@developer_required
+def update_landing_content():
+    validate_csrf()
+    dev_name = f"dev:{session.get('developer_username', 'developer')}"
+    try:
+        ach_raw = request.form.get("landing_achievements_json", "").strip()
+        if ach_raw:
+            ach_data = json.loads(ach_raw)
+            if isinstance(ach_data, list):
+                save_landing_achievements(ach_data, user_id=None, user_name=dev_name, ip_address=request.remote_addr)
+        prog_raw = request.form.get("landing_programs_json", "").strip()
+        if prog_raw:
+            prog_data = json.loads(prog_raw)
+            if isinstance(prog_data, dict):
+                save_landing_programs(prog_data, user_id=None, user_name=dev_name, ip_address=request.remote_addr)
+        flash("Konten Landing Page berhasil disimpan.", "success")
+    except Exception as exc:
+        flash(f"Format JSON tidak valid: {exc}", "danger")
+    return redirect(url_for("developer.dashboard"))
 
 @developer_bp.route("/api/live-feed")
 @developer_required
