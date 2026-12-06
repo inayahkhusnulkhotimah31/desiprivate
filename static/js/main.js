@@ -936,6 +936,10 @@ function initMain() {
 
   document.querySelectorAll(".modal-overlay").forEach((overlay) => {
     portalOverlayToBody(overlay);
+    overlay.querySelectorAll('form input[type="text"], form input[type="email"], form input[type="tel"], form input:not([type])').forEach((inp) => {
+      inp.setAttribute("autocomplete", "one-time-code");
+      inp.setAttribute("data-lpignore", "true");
+    });
     let startedOnBackdrop = false;
     overlay.addEventListener("pointerdown", (e) => {
       startedOnBackdrop = (e.target === overlay);
