@@ -107,11 +107,111 @@
             </td>
           </tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="6" style="text-align: center; padding: 6px !important;">
+              <button type="button" class="dp-table-add-btn" onclick="openModal('ownerAddStudentModal')">
+                {{ icon('plus') }} Siswa
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
   </div>
 </div>
+
+<div class="modal-overlay" id="ownerAddStudentModal">
+  <div class="modal-dialog" style="max-width: 640px;">
+    <div class="modal-header">
+      <div class="modal-title">Pendaftaran Siswa Baru</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('ownerAddStudentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <form method="POST" action="{{ url_for('owner.create_student') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="confirm_duplicate" value="1">
+      <input type="hidden" name="meetings_per_period" value="8">
+      <div class="modal-body">
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label class="form-label" style="margin-bottom: 0;">Data Orang Tua / Wali Murid (Wajib)</label>
+            <button type="button" class="btn btn-secondary btn-sm" id="ownerBtnToggleNewParent" onclick="toggleOwnerNewParentInput()" style="font-size: 11px; padding: 3px 8px;">
+              {{ icon('plus') }} Wali Baru
+            </button>
+          </div>
+          <div id="ownerExistingParentDiv">
+            <select class="form-select" id="ownerStParentSelect" name="parent_id">
+              <option value="">Pilih orang tua / wali</option>
+              {% for pr in parents %}
+                <option value="{{ pr.id }}" {% if loop.first and parents|length == 1 %}selected{% endif %}>{{ pr.full_name }} ({{ pr.phone }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div id="ownerNewParentDiv" style="display: none; background: rgba(238, 246, 255, 0.7); border: 1px dashed var(--blue-brand); border-radius: var(--radius-md); padding: 12px; margin-top: 6px;">
+            <div class="grid-form-2" style="gap: 10px;">
+              <div>
+                <label style="font-size: 11.5px; font-weight: 600; color: var(--navy-dark);">Nama Orang Tua/Wali Baru</label>
+                <input type="text" class="form-control" name="new_parent_name" id="ownerNewParentName" placeholder="Contoh: Ibu Satriana">
+              </div>
+              <div>
+                <label style="font-size: 11.5px; font-weight: 600; color: var(--navy-dark);">No. WhatsApp / HP</label>
+                <input type="text" class="form-control" name="new_parent_phone" id="ownerNewParentPhone" placeholder="Contoh: 0812-4438-8891">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ownerStNameInput">Nama Lengkap Siswa <span style="color: var(--danger);">*</span></label>
+          <input type="text" class="form-control" id="ownerStNameInput" name="full_name" placeholder="Contoh: Muhammad Kevin" required autocomplete="off">
+        </div>
+        <div class="grid-form-2">
+          <div class="form-group">
+            <label class="form-label" for="ownerStSchoolInput">Asal Sekolah</label>
+            <input type="text" class="form-control" id="ownerStSchoolInput" name="school" placeholder="Contoh: SMPN 1 Sleman">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ownerStGradeInput">Tingkat / Kelas</label>
+            <input type="text" class="form-control" id="ownerStGradeInput" name="grade" placeholder="Contoh: Kelas 8 SMP">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ownerStAddressInput">Alamat Tinggal Siswa</label>
+          <textarea class="form-control" id="ownerStAddressInput" name="address" placeholder="Alamat lengkap tempat pelaksanaan les privat..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Program Les yang Diambil <span style="color: var(--danger);">*</span></label>
+          <select class="form-select" name="program_id" required>
+            <option value="">Pilih program</option>
+            {% for p in programs %}
+              <option value="{{ p.id }}">{{ p.name }} ({{ p.level or 'Umum' }} - {{ p.service_type or 'Private Tutoring' }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="ownerStNotesInput">Catatan Tambahan</label>
+          <textarea class="form-control" id="ownerStNotesInput" name="notes" placeholder="Kebutuhan belajar, target nilai..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('ownerAddStudentModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Siswa</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function toggleOwnerNewParentInput() {
+    const ex = document.getElementById("ownerExistingParentDiv");
+    const nw = document.getElementById("ownerNewParentDiv");
+    const sel = document.getElementById("ownerStParentSelect");
+    const btn = document.getElementById("ownerBtnToggleNewParent");
+    const showNew = nw && nw.style.display === "none";
+    if (nw) nw.style.display = showNew ? "block" : "none";
+    if (ex) ex.style.display = showNew ? "none" : "block";
+    if (sel && showNew) sel.value = "";
+    if (btn) btn.textContent = showNew ? "Pilih Wali Ada" : "+ Wali Baru";
+  }
+</script>
 <script>
   let ownerStudentEditMode = false;
   let selectedOwnerStudentRow = null;

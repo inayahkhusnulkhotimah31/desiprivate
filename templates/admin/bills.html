@@ -8,7 +8,6 @@
   <div class="dp-bill-kpi dp-bill-kpi--primary">
     <div class="dp-bill-kpi-top">
       <span class="dp-bill-kpi-lbl">Sisa tunggakan</span>
-      <span class="dp-bill-kpi-count">{{ overview.unpaid_count }} siswa</span>
     </div>
     <div class="dp-bill-kpi-val dp-tabular" style="color: {% if overview.total_outstanding > 0 %}#dc2626{% else %}#083A54{% endif %};">
       Rp {{ "{:,.0f}".format(overview.total_outstanding).replace(",", ".") }}
@@ -18,7 +17,6 @@
   <div class="dp-bill-kpi">
     <div class="dp-bill-kpi-top">
       <span class="dp-bill-kpi-lbl">Dana diterima</span>
-      <span class="dp-bill-kpi-count">{{ overview.fully_paid_count }} lunas</span>
     </div>
     <div class="dp-bill-kpi-val dp-tabular" style="color: #059669;">
       Rp {{ "{:,.0f}".format(overview.total_collected).replace(",", ".") }}
@@ -28,7 +26,6 @@
   <div class="dp-bill-kpi">
     <div class="dp-bill-kpi-top">
       <span class="dp-bill-kpi-lbl">Total tagihan</span>
-      <span class="dp-bill-kpi-count">{{ overview.total_bills_count }} periode</span>
     </div>
     <div class="dp-bill-kpi-val dp-tabular">
       Rp {{ "{:,.0f}".format(overview.total_billed).replace(",", ".") }}

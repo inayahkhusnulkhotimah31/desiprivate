@@ -107,9 +107,67 @@
             </td>
           </tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="7" style="text-align: center; padding: 6px !important;">
+              <button type="button" class="dp-table-add-btn" onclick="openModal('ownerAddAccountModal')">
+                {{ icon('plus') }} Akun
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ownerAddAccountModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Buat Akun Pengguna Baru</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('ownerAddAccountModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <form method="POST" action="{{ url_for('owner.create_account') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-body">
+        <div class="grid-form-2">
+          <div class="form-group">
+            <label class="form-label">ID Pengguna (Username)</label>
+            <input type="text" class="form-control" name="username" placeholder="Contoh: staf_admin" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Peran (Role)</label>
+            <select class="form-select" name="role" required>
+              <option value="admin">Admin / Pengelola</option>
+              <option value="owner">Pemilik</option>
+              <option value="mentor">Mentor Pengajar</option>
+              <option value="parent">Orang Tua / Wali Murid</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap Pemilik Akun</label>
+          <input type="text" class="form-control" name="full_name" placeholder="Nama lengkap..." required>
+        </div>
+        <div class="grid-form-2">
+          <div class="form-group">
+            <label class="form-label">Kata Sandi (Password)</label>
+            <input type="password" class="form-control" name="password" autocomplete="new-password" placeholder="Minimal 6 karakter" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">No. Telepon</label>
+            <input type="text" class="form-control" name="phone" placeholder="0812-3456-7890">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Email (Opsional)</label>
+          <input type="email" class="form-control" name="email" placeholder="user@desiprivat.id">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('ownerAddAccountModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">Buat Akun</button>
+      </div>
+    </form>
   </div>
 </div>
 

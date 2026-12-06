@@ -78,7 +78,7 @@
   <div class="stat-card">
     <div class="stat-info">
       <div class="stat-label">Foto lengkap</div>
-      <div class="stat-value dp-tabular" style="color: var(--blue-primary);">{{ total_documented_sessions or 0 }}</div>
+      <div class="stat-value dp-tabular">{{ total_documented_sessions or 0 }}</div>
     </div>
   </div>
   <div class="stat-card">
@@ -91,10 +91,7 @@
 
 <div class="card">
   <div class="card-header">
-    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-      <div class="card-title">Siklus Absensi Siswa</div>
-      <span class="badge badge-info">1 Periode = 8 Pertemuan</span>
-    </div>
+    <div class="card-title">Siklus Absensi Siswa</div>
   </div>
   <div class="card-body">
     <form method="GET" action="{{ url_for('owner.attendance') }}" class="filter-bar">
@@ -103,6 +100,7 @@
       {% if search %}
         <a href="{{ url_for('owner.attendance') }}" class="btn btn-secondary">Reset</a>
       {% endif %}
+      <span class="badge badge-info" style="margin-left: auto;">1 Periode = 8 Pertemuan</span>
     </form>
 
     <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar Siswa dan Siklus Absensi">

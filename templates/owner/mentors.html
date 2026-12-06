@@ -89,9 +89,76 @@
           {% else %}
           <tr><td colspan="6" style="text-align:center; padding:32px; color:var(--gray-500);">Tidak ada data mentor yang sesuai.</td></tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="6" style="text-align: center; padding: 6px !important;">
+              <button type="button" class="dp-table-add-btn" onclick="openModal('ownerAddMentorModal')">
+                {{ icon('plus') }} Mentor
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ownerAddMentorModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Tambah Mentor Baru</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('ownerAddMentorModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <form method="POST" action="{{ url_for('owner.create_mentor') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap &amp; Gelar</label>
+          <input type="text" class="form-control" name="full_name" placeholder="Contoh: Sarah Nurhaliza, S.Pd." required>
+        </div>
+        <div class="grid-form-2">
+          <div class="form-group">
+            <label class="form-label">No. Telepon / WhatsApp</label>
+            <input type="text" class="form-control" name="phone" placeholder="0812-3456-7890" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" name="email" placeholder="mentor@desiprivat.id">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bidang Keahlian / Mata Pelajaran</label>
+          <input type="text" class="form-control" name="expertise" placeholder="Contoh: Matematika SMP, Fisika SMA, Calistung SD" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alamat Domisili Mentor</label>
+          <textarea class="form-control" name="address" placeholder="Alamat lengkap domisili mentor..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio / Pengalaman Mengajar</label>
+          <textarea class="form-control" name="bio" placeholder="Latar belakang pendidikan, sertifikasi, pengalaman bimbingan privat..."></textarea>
+        </div>
+        <div style="background: var(--blue-soft); padding: 14px; border-radius: var(--radius-md); border: 1px dashed var(--blue-brand); margin-top: 14px;">
+          <div style="font-weight: 700; font-size: 13px; color: var(--navy-primary); margin-bottom: 8px;">
+            <input type="checkbox" id="ownerCreateMentorAccountCheck" name="create_account" value="1" onchange="document.getElementById('ownerMentorAccountFields').style.display = this.checked ? 'grid' : 'none'">
+            <label for="ownerCreateMentorAccountCheck" style="cursor: pointer;"> Buat Akun Login Mentor Sekaligus</label>
+          </div>
+          <div id="ownerMentorAccountFields" class="grid-form-2" style="display: none; margin-top: 10px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">ID Pengguna (Username)</label>
+              <input type="text" class="form-control" name="username" placeholder="Contoh: mentor_sarah">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Kata Sandi (Password)</label>
+              <input type="password" class="form-control" name="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('ownerAddMentorModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Mentor</button>
+      </div>
+    </form>
   </div>
 </div>
 

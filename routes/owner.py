@@ -324,15 +324,41 @@ def students():
 
     students_list = get_students_report(status_filter, program_filter, search)
     programs_list = query_db("SELECT id, name FROM programs ORDER BY name ASC")
+    parents_list = query_db("SELECT id, full_name, phone FROM parents ORDER BY full_name ASC")
 
     return render_template(
         "owner/students.html",
         students=students_list,
         programs=programs_list,
+        parents=parents_list,
         status_filter=status_filter,
         program_filter=program_filter,
         search=search
     )
+
+@owner_bp.route("/students/create", methods=["POST"])
+def create_student():
+    from routes.admin import create_student as admin_create_student
+    admin_create_student()
+    return redirect(url_for("owner.students"))
+
+@owner_bp.route("/mentors/create", methods=["POST"])
+def create_mentor():
+    from routes.admin import create_mentor as admin_create_mentor
+    admin_create_mentor()
+    return redirect(url_for("owner.mentors"))
+
+@owner_bp.route("/parents/create", methods=["POST"])
+def create_parent():
+    from routes.admin import create_parent as admin_create_parent
+    admin_create_parent()
+    return redirect(url_for("owner.parents"))
+
+@owner_bp.route("/accounts/create", methods=["POST"])
+def create_account():
+    from routes.admin import create_account as admin_create_account
+    admin_create_account()
+    return redirect(url_for("owner.admins"))
 
 @owner_bp.route("/mentors")
 def mentors():

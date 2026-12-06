@@ -101,9 +101,74 @@
             </td>
           </tr>
           {% endfor %}
+          <tr class="dp-add-row">
+            <td colspan="7" style="text-align: center; padding: 6px !important;">
+              <button type="button" class="dp-table-add-btn" onclick="openModal('ownerAddParentModal')">
+                {{ icon('plus') }} Wali
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ownerAddParentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Tambah Data Orang Tua / Wali Murid</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('ownerAddParentModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <form method="POST" action="{{ url_for('owner.create_parent') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap Orang Tua / Wali</label>
+          <input type="text" class="form-control" name="full_name" placeholder="Contoh: Ibu Ratna Kumalasari" required>
+        </div>
+        <div class="grid-form-2">
+          <div class="form-group">
+            <label class="form-label">No. Telepon / WhatsApp</label>
+            <input type="text" class="form-control" name="phone" placeholder="0812-3456-7890" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email (Opsional)</label>
+            <input type="email" class="form-control" name="email" placeholder="wali@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alamat Rumah / Tempat Tinggal</label>
+          <textarea class="form-control" name="address" placeholder="Alamat lengkap domisili wali..." rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan Tambahan (Hubungan / Instruksi Khusus)</label>
+          <input type="text" class="form-control" name="notes" placeholder="Contoh: Ibu kandung, kontak utama konfirmasi">
+        </div>
+        <div style="background: rgba(238, 246, 255, 0.7); padding: 14px; border-radius: var(--radius-md); border: 1px solid rgba(37, 99, 235, 0.2); font-size: 13px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--navy-dark); cursor: pointer;">
+            <input type="checkbox" name="create_account" value="1" onchange="document.getElementById('ownerAddParentAccountFields').style.display = this.checked ? 'block' : 'none'">
+            {{ icon('key') }} Buat Akun Login untuk Orang Tua / Wali Ini
+          </label>
+          <div id="ownerAddParentAccountFields" style="display: none; margin-top: 12px;">
+            <div class="grid-form-2">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">ID Pengguna (Username)</label>
+                <input type="text" class="form-control" name="username" placeholder="Contoh: wali_kevin">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-control" name="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('ownerAddParentModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Data Wali</button>
+      </div>
+    </form>
   </div>
 </div>
 <script>
