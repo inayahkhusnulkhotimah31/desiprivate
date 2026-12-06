@@ -364,22 +364,29 @@ export class CardEditor {
     updateDynamicTexts(this.canvas, this.textObjects, values);
   }
 
-  exportPng(studentName) {
-    if (!this.canvas) return;
+  renderCleanDataUrl(multiplier = EXPORT_CONFIG.multiplier, format = EXPORT_CONFIG.format, quality = 0.9) {
+    if (!this.canvas) return "";
     const active = this.canvas.getActiveObject();
     this.clearGuides();
     this.canvas.discardActiveObject();
     this.canvas.renderAll();
 
     const dataUrl = this.canvas.toDataURL({
-      format: EXPORT_CONFIG.format,
-      multiplier: EXPORT_CONFIG.multiplier
+      format,
+      multiplier,
+      quality
     });
 
     if (active) {
       this.canvas.setActiveObject(active);
       this.canvas.requestRenderAll();
     }
+    return dataUrl;
+  }
+
+  exportPng(studentName) {
+    const dataUrl = this.renderCleanDataUrl(EXPORT_CONFIG.multiplier, EXPORT_CONFIG.format, 1);
+    if (!dataUrl) return;
 
     const slug = (studentName || "siswa")
       .trim()

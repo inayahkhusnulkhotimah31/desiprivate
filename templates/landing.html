@@ -241,17 +241,8 @@
     <section class="dp-section-simple dp-section-alabaster dp-cv-auto" id="pencapaian">
       <div class="dp-container">
         <div class="dp-section-head">
-          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
-            <div>
-              <h2 class="dp-h2">Pencapaian Siswa.</h2>
-              <p class="dp-section-lead">Langkah nyata para siswa DESI PRIVATE di berbagai kompetisi akademik.</p>
-            </div>
-            {% if current_user and current_user.role in ('admin', 'owner') %}
-            <button type="button" class="btn btn-outline" onclick="openCardMakerModal()" style="height: 36px; padding: 0 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;">
-              Buat Card Pencapaian
-            </button>
-            {% endif %}
-          </div>
+          <h2 class="dp-h2">Pencapaian Siswa.</h2>
+          <p class="dp-section-lead">Langkah nyata para siswa DESI PRIVATE di berbagai kompetisi akademik.</p>
         </div>
 
         {% set verified_svg %}
@@ -517,10 +508,10 @@
 
   {% if current_user and current_user.role in ('admin', 'owner') %}
   <div class="modal-overlay" id="dpAddAchievementModal" role="dialog" aria-modal="true" aria-labelledby="dpAddAchTitle">
-    <div class="modal-dialog" style="max-width: 460px;">
+    <div class="modal-dialog" id="dpAddAchievementDialog" style="max-width: 460px; transition: max-width 180ms ease;">
       <div class="modal-header">
         <div class="modal-title" id="dpAddAchTitle">Tambah Pencapaian</div>
-        <button type="button" class="modal-close-btn" onclick="closeModal('dpAddAchievementModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button type="button" class="modal-close-btn" onclick="setAchCardMode(false); closeModal('dpAddAchievementModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <form id="dpAddAchievementForm">
         <div class="modal-body">
@@ -543,30 +534,37 @@
             </div>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
-              <label class="form-label" for="dpAchPhoto" style="margin-bottom: 0;">Foto Poster (opsional)</label>
-              <button type="button" onclick="openCardMakerModal()" style="background: none; border: none; padding: 0; color: #004aad; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Buat Card Otomatis</button>
+            <label class="form-label" style="margin-bottom: 6px;">Foto Poster</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: #F1F5F9; border-radius: 10px; margin-bottom: 8px;">
+              <button type="button" id="dpAchOptFileBtn" onclick="setAchCardMode(false)" style="height: 32px; border: none; border-radius: 7px; background: #FFFFFF; color: #083A54; font-size: 0.78rem; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Pilih File</button>
+              <button type="button" id="dpAchOptAutoBtn" onclick="setAchCardMode(true)" style="height: 32px; border: none; border-radius: 7px; background: transparent; color: #475569; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Edit Card Otomatis</button>
             </div>
-            <input type="file" id="dpAchPhoto" class="form-control" accept="image/*">
+            <div id="dpAchFileInputWrap">
+              <input type="file" id="dpAchPhoto" class="form-control" accept="image/*">
+            </div>
+            <div id="dpAchCardPreviewWrap" style="margin-top: 8px; padding: 8px 10px; border: 1px solid #BFDBFE; background: #EFF6FF; border-radius: 10px; display: none; align-items: center; gap: 10px;">
+              <img id="dpAchCardPreviewImg" src="" alt="Preview Card Otomatis" style="width: 44px; height: 55px; object-fit: cover; border-radius: 6px; border: 1px solid #CBD5E1; flex-shrink: 0;">
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 0.78rem; font-weight: 700; color: #083A54;">Card otomatis siap disimpan</div>
+                <div style="font-size: 0.72rem; color: #475569;">Akan dipakai sebagai foto pencapaian ini</div>
+              </div>
+              <button type="button" onclick="setAchCardMode(true)" style="border: 1px solid #BFDBFE; background: #FFFFFF; color: #004aad; border-radius: 7px; height: 28px; padding: 0 9px; font-size: 0.74rem; font-weight: 600; cursor: pointer;">Ubah</button>
+              <button type="button" onclick="clearGeneratedAchCard()" style="border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626; border-radius: 7px; height: 28px; padding: 0 8px; font-size: 0.74rem; font-weight: 600; cursor: pointer;">Hapus</button>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" id="dpAchDeleteBtn" style="margin-right: auto; color: #DC2626; border-color: #FECACA; display: none;">Hapus</button>
-          <button type="button" class="btn btn-outline" onclick="closeModal('dpAddAchievementModal')">Batal</button>
+          <button type="button" class="btn btn-outline" onclick="setAchCardMode(false); closeModal('dpAddAchievementModal')">Batal</button>
           <button type="submit" class="btn btn-primary">Simpan</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="dpCardMakerModal" role="dialog" aria-modal="true" aria-labelledby="dpCardMakerTitle">
-    <div class="modal-dialog" style="max-width: 1080px; width: min(94vw, 1080px); height: min(88dvh, 820px); display: flex; flex-direction: column;">
-      <div class="modal-header">
-        <div class="modal-title" id="dpCardMakerTitle">Buat Card Pencapaian</div>
-        <button type="button" class="modal-close-btn" onclick="closeModal('dpCardMakerModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      </div>
-      <div class="modal-body" style="padding: 0; flex: 1; min-height: 0; overflow: hidden;">
-        <iframe id="dpCardMakerFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}" style="width: 100%; height: 100%; border: 0; display: block;"></iframe>
+      <div id="dpAchCardEditorPane" style="display: none; flex-direction: column; height: min(78dvh, 720px);">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid #E2E8F0; background: #F8FAFC;">
+          <button type="button" onclick="setAchCardMode(false)" style="border: 1px solid #CBD5E1; background: #FFFFFF; color: #1E293B; border-radius: 8px; height: 30px; padding: 0 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;">&larr; Kembali ke Form</button>
+          <span style="font-size: 0.76rem; color: #64748B;">Unggah foto, tekan <strong>Sunting Kuas</strong> untuk hapus/kembalikan manual, lalu <strong>Gunakan Foto Card</strong></span>
+        </div>
+        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=114" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block;"></iframe>
       </div>
     </div>
   </div>
@@ -622,17 +620,6 @@
     </button>
   </div>
 
-  <script>
-    function openCardMakerModal() {
-      const frame = document.getElementById("dpCardMakerFrame");
-      if (frame && !frame.getAttribute("src")) {
-        frame.setAttribute("src", frame.getAttribute("data-src"));
-      }
-      if (typeof openModal === "function") {
-        openModal("dpCardMakerModal");
-      }
-    }
-  </script>
   <script src="{{ url_for('static', filename='js/main.js') }}?v=44" defer></script>
   <script>
 (function () {
@@ -770,6 +757,8 @@
       function openEditForCard(card) {
         if (!card || !achForm) return;
         editingCard = card;
+        if (typeof window.clearGeneratedAchCard === "function") window.clearGeneratedAchCard();
+        if (typeof window.setAchCardMode === "function") window.setAchCardMode(false);
         const stats = card.querySelectorAll(".dp-sophie-stat");
         document.getElementById("dpAchName").value = (card.querySelector(".dp-sophie-name") && card.querySelector(".dp-sophie-name").textContent.trim()) || card.getAttribute("data-poster-title") || "";
         document.getElementById("dpAchDesc").value = (card.querySelector(".dp-sophie-desc") && card.querySelector(".dp-sophie-desc").textContent.trim()) || "";
@@ -1115,11 +1104,67 @@
       const modalTitleEl = document.getElementById("dpAddAchTitle");
       const delBtn = document.getElementById("dpAchDeleteBtn");
       const achForm = document.getElementById("dpAddAchievementForm");
+      const achDialog = document.getElementById("dpAddAchievementDialog");
+      const achCardPane = document.getElementById("dpAchCardEditorPane");
+      const achCardFrame = document.getElementById("dpAchCardFrame");
+      const achCardPreviewWrap = document.getElementById("dpAchCardPreviewWrap");
+      const achCardPreviewImg = document.getElementById("dpAchCardPreviewImg");
+      let generatedCardDataUrl = null;
+
+      window.clearGeneratedAchCard = function () {
+        generatedCardDataUrl = null;
+        if (achCardPreviewWrap) achCardPreviewWrap.style.display = "none";
+        if (achCardPreviewImg) achCardPreviewImg.src = "";
+      };
+
+      window.setAchCardMode = function (showEditor) {
+        if (!achForm || !achCardPane || !achDialog) return;
+        achForm.style.display = showEditor ? "none" : "";
+        achCardPane.style.display = showEditor ? "flex" : "none";
+        achDialog.style.maxWidth = showEditor ? "min(94vw, 1020px)" : "460px";
+        achDialog.style.width = showEditor ? "min(94vw, 1020px)" : "";
+        if (showEditor && achCardFrame) {
+          const sendInit = function () {
+            try {
+              const nameVal = (document.getElementById("dpAchName") && document.getElementById("dpAchName").value || "").trim();
+              if (achCardFrame.contentWindow && nameVal) {
+                achCardFrame.contentWindow.postMessage({ type: "DP_CARD_INIT", studentName: nameVal }, window.location.origin);
+              }
+            } catch (_) {}
+          };
+          if (!achCardFrame.getAttribute("src")) {
+            achCardFrame.addEventListener("load", sendInit, { once: true });
+            achCardFrame.setAttribute("src", achCardFrame.getAttribute("data-src"));
+          } else {
+            sendInit();
+          }
+        }
+      };
+
+      window.addEventListener("message", function (event) {
+        if (event.origin !== window.location.origin) return;
+        const msg = event.data;
+        if (!msg || msg.type !== "DP_CARD_READY" || !msg.dataUrl) return;
+        generatedCardDataUrl = msg.dataUrl;
+        if (achCardPreviewImg) achCardPreviewImg.src = msg.dataUrl;
+        if (achCardPreviewWrap) achCardPreviewWrap.style.display = "flex";
+        const photoEl = document.getElementById("dpAchPhoto");
+        if (photoEl) photoEl.value = "";
+        const nameEl = document.getElementById("dpAchName");
+        if (nameEl && !nameEl.value.trim() && msg.studentName) nameEl.value = msg.studentName;
+        const descEl = document.getElementById("dpAchDesc");
+        if (descEl && !descEl.value.trim() && msg.contestName) {
+          descEl.value = msg.contestSub ? (msg.contestName + " · " + msg.contestSub) : msg.contestName;
+        }
+        window.setAchCardMode(false);
+      });
 
       if (addCard && achForm) {
         addCard.addEventListener("click", function () {
           editingCard = null;
           achForm.reset();
+          window.clearGeneratedAchCard();
+          window.setAchCardMode(false);
           const yearEl = document.getElementById("dpAchYear");
           if (yearEl) yearEl.value = "2026";
           if (modalTitleEl) modalTitleEl.textContent = "Tambah Pencapaian";
@@ -1134,6 +1179,8 @@
           const card = window.__dpActivePosterCard;
           if (!card) return;
           editingCard = card;
+          window.clearGeneratedAchCard();
+          window.setAchCardMode(false);
           const stats = card.querySelectorAll(".dp-sophie-stat");
           document.getElementById("dpAchName").value = (card.querySelector(".dp-sophie-name") && card.querySelector(".dp-sophie-name").textContent.trim()) || card.getAttribute("data-poster-title") || "";
           document.getElementById("dpAchDesc").value = (card.querySelector(".dp-sophie-desc") && card.querySelector(".dp-sophie-desc").textContent.trim()) || "";
@@ -1192,7 +1239,7 @@
           const file = fileInput && fileInput.files && fileInput.files[0];
           if (!name || !desc) return;
           const existingSrc = editingCard ? (editingCard.getAttribute("data-poster-src") || fallbackImg) : fallbackImg;
-          readCompressedImage(file, existingSrc, function (imgData) {
+          const finishSave = function (imgData) {
             if (editingCard) {
               const updated = { name: name, desc: desc, badge: badge, year: year, img: imgData };
               applyCardData(editingCard, updated);
@@ -1214,10 +1261,17 @@
               grid.insertBefore(buildCard(item), addCard);
             }
             achForm.reset();
+            window.clearGeneratedAchCard();
+            window.setAchCardMode(false);
             const yearEl = document.getElementById("dpAchYear");
             if (yearEl) yearEl.value = "2026";
             if (typeof window.closeModal === "function") window.closeModal("dpAddAchievementModal");
-          });
+          };
+          if (generatedCardDataUrl) {
+            finishSave(generatedCardDataUrl);
+          } else {
+            readCompressedImage(file, existingSrc, finishSave);
+          }
         });
       }
 

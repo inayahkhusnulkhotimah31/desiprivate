@@ -163,9 +163,37 @@ async function bootstrap() {
     setStatus("Posisi foto dikembalikan ke default.");
   });
 
+  const isEmbedded = window.self !== window.top;
+  downloadBtn.textContent = isEmbedded ? "Gunakan Foto Card" : "Download PNG (2x)";
+
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin) return;
+    const msg = event.data;
+    if (!msg || msg.type !== "DP_CARD_INIT") return;
+    if (msg.studentName) studentNameInput.value = msg.studentName;
+    if (msg.contestName) contestNameInput.value = msg.contestName;
+    editor.updateTexts(readFormValues());
+  });
+
   downloadBtn.addEventListener("click", () => {
-    editor.exportPng(studentNameInput.value);
-    setStatus("PNG 2x berhasil diunduh.");
+    if (isEmbedded) {
+      const dataUrl = editor.renderCleanDataUrl(0.6, "jpeg", 0.84);
+      window.parent.postMessage(
+        {
+          type: "DP_CARD_READY",
+          dataUrl,
+          studentName: studentNameInput.value.trim(),
+          contestName: contestNameInput.value.trim(),
+          contestSub: contestSubInput.value.trim(),
+          studentClass: studentClassInput.value.trim()
+        },
+        window.location.origin
+      );
+      setStatus("Foto card diterapkan ke form pencapaian.");
+    } else {
+      editor.exportPng(studentNameInput.value);
+      setStatus("PNG 2x berhasil diunduh.");
+    }
   });
 }
 
