@@ -67,7 +67,7 @@
             <td class="dp-sel-col">
               <input type="radio" name="selectedAccount" class="dp-row-radio" aria-label="Pilih {{ acc.username }}" onclick="event.stopPropagation(); selectAccountRow(this.closest('tr'));">
             </td>
-            <td>#{{ acc.id }}</td>
+            <td>#{{ loop.index }}</td>
             <td>
               <strong style="color: var(--navy-dark); text-transform: lowercase;">{{ (acc.username or '')|lower|replace(' ', '_') }}</strong>
               {% if acc.id == session.user_id %}

@@ -70,7 +70,7 @@
             <td class="dp-sel-col">
               <input type="radio" name="selectedParent" class="dp-row-radio" aria-label="Pilih {{ p.full_name }}" onclick="event.stopPropagation(); selectParentRow(this.closest('tr'));">
             </td>
-            <td>#{{ p.id }}</td>
+            <td>#{{ loop.index }}</td>
             <td>
               <strong style="color: var(--navy-dark); text-transform: capitalize;">{{ p.full_name }}</strong>
             </td>

@@ -277,7 +277,7 @@ def admins():
         SELECT id, username, role, full_name, email, phone, is_active, created_at
         FROM users
         {where_clause}
-        ORDER BY created_at DESC
+        ORDER BY CASE role WHEN 'owner' THEN 1 WHEN 'admin' THEN 2 WHEN 'mentor' THEN 3 WHEN 'parent' THEN 4 ELSE 5 END ASC, id ASC
     """, args)
     return render_template("owner/admins.html", admins=admins_list, role_filter=role_filter, search=search)
 
