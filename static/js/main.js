@@ -279,6 +279,15 @@ document.addEventListener("focusout", function (e) {
         return sep + ch.toUpperCase();
       });
     });
+
+    scope.querySelectorAll(".modal-overlay form .form-group [required], .dp-settings-form [required]").forEach(function (field) {
+      const grp = field.closest(".form-group, .dp-bank-field");
+      if (!grp) return;
+      const lbl = grp.querySelector(".form-label, label");
+      if (!lbl || lbl.dataset.dpReqMarked || lbl.textContent.indexOf("*") !== -1) return;
+      lbl.dataset.dpReqMarked = "1";
+      lbl.insertAdjacentHTML("beforeend", ' <span style="color: #DC2626;" aria-hidden="true">*</span>');
+    });
   }
 
   let timer = null;
