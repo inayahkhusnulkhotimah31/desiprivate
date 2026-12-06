@@ -27,6 +27,7 @@
       <div style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px;">
         <a href="{{ url_for('owner.bills' if (is_owner_view or session.role == 'owner') else 'admin.bills') }}" style="padding: 4px 12px; border-radius: 6px; color: #475569; font-size: 12px; font-weight: 600; text-decoration: none;">Tagihan</a>
         <a href="{{ url_for('owner.payments' if (is_owner_view or session.role == 'owner') else 'admin.payments') }}" style="padding: 4px 12px; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 12px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Riwayat Pembayaran</a>
+        <a href="{{ url_for('owner.bills' if (is_owner_view or session.role == 'owner') else 'admin.bills') }}#rekening" style="padding: 4px 12px; border-radius: 6px; color: #475569; font-size: 12px; font-weight: 600; text-decoration: none;">Rekening Pembayaran</a>
       </div>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">

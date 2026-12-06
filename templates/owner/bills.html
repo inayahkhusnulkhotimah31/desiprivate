@@ -46,16 +46,6 @@
   </div>
 </div>
 
-<details class="dp-dash-accordion" style="margin-bottom: 12px;">
-  <summary class="dp-dash-accordion-summary">
-    <span>Rekening Pembayaran Resmi</span>
-    <span class="dp-dash-accordion-meta">Lihat detail ▾</span>
-  </summary>
-  <div class="card-body">
-    {% include 'partials/owner_bank_card.html' %}
-  </div>
-</details>
-
 {% if billing_alerts %}
 <div class="billing-alert-banner">
   <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;">
@@ -233,13 +223,14 @@
 <div class="card" id="ownerBillsCard">
   <div class="card-header">
     <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-      <div class="card-title">Daftar Tagihan Siswa</div>
+      <div class="card-title" id="ownerBillsCardHeading">Daftar Tagihan Siswa</div>
       <div style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px;">
-        <a href="{{ url_for('owner.bills') }}" style="padding: 4px 12px; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 12px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Tagihan</a>
+        <button type="button" id="tabOwnerBills" onclick="switchOwnerBillsTab('bills')" data-no-auto-icon="1" style="padding: 4px 12px; border: none; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Tagihan</button>
         <a href="{{ url_for('owner.payments') }}" style="padding: 4px 12px; border-radius: 6px; color: #475569; font-size: 12px; font-weight: 600; text-decoration: none;">Riwayat Pembayaran</a>
+        <button type="button" id="tabOwnerBanks" onclick="switchOwnerBillsTab('bank')" data-no-auto-icon="1" style="padding: 4px 12px; border: none; border-radius: 6px; background: transparent; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer;">Rekening Pembayaran</button>
       </div>
     </div>
-    <div style="display: flex; align-items: center; gap: 8px;">
+    <div id="ownerBillsHeaderActions" style="display: flex; align-items: center; gap: 8px;">
       {% if bills %}
       <div class="dp-selection-bar" id="ownerBillSelectionBar" hidden>
         <button type="button" class="dp-sel-action" onclick="runSelectedOwnerBillAction('receipt')" title="Lihat Kuitansi">{{ icon('receipt') }} Kuitansi</button>
@@ -253,6 +244,10 @@
     </div>
   </div>
   <div class="card-body">
+    <div id="ownerBillsBankPane" hidden>
+      {% include 'partials/owner_bank_card.html' %}
+    </div>
+    <div id="ownerBillsListPane">
 
     <form method="GET" action="{{ url_for('owner.bills') }}" class="filter-bar">
       <input type="text" name="q" value="{{ search or '' }}" placeholder="Cari nama siswa, wali, atau kode..." aria-label="Cari tagihan" class="form-control" style="max-width: 260px;">
@@ -343,8 +338,40 @@
         </tbody>
       </table>
     </div>
+    </div>
   </div>
 </div>
+
+<script>
+  function switchOwnerBillsTab(tab) {
+    const isBank = tab === "bank";
+    const listPane = document.getElementById("ownerBillsListPane");
+    const bankPane = document.getElementById("ownerBillsBankPane");
+    const actions = document.getElementById("ownerBillsHeaderActions");
+    const title = document.getElementById("ownerBillsCardHeading");
+    const tBills = document.getElementById("tabOwnerBills");
+    const tBanks = document.getElementById("tabOwnerBanks");
+    if (listPane) listPane.hidden = isBank;
+    if (bankPane) bankPane.hidden = !isBank;
+    if (actions) actions.style.display = isBank ? "none" : "flex";
+    if (title) title.textContent = isBank ? "Rekening Pembayaran" : "Daftar Tagihan Siswa";
+    if (tBills) {
+      tBills.style.background = isBank ? "transparent" : "#FFFFFF";
+      tBills.style.color = isBank ? "#475569" : "#083A54";
+      tBills.style.fontWeight = isBank ? "600" : "700";
+      tBills.style.boxShadow = isBank ? "none" : "0 1px 2px rgba(15,23,42,0.08)";
+    }
+    if (tBanks) {
+      tBanks.style.background = isBank ? "#FFFFFF" : "transparent";
+      tBanks.style.color = isBank ? "#083A54" : "#475569";
+      tBanks.style.fontWeight = isBank ? "700" : "600";
+      tBanks.style.boxShadow = isBank ? "0 1px 2px rgba(15,23,42,0.08)" : "none";
+    }
+  }
+  if (window.location.hash === "#rekening") {
+    switchOwnerBillsTab("bank");
+  }
+</script>
 
 <div class="modal-overlay" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
   <div class="modal-dialog" style="max-width: 500px; width: 100%;">

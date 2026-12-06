@@ -156,6 +156,7 @@ document.addEventListener("focusout", function (e) {
     btns.forEach(function (el) {
       if (el.dataset.dpIconHydrated) return;
       el.dataset.dpIconHydrated = "1";
+      if (el.getAttribute("data-no-auto-icon") === "1") return;
       if (el.querySelector("svg")) return;
       if (el.closest(".dp-floating-nav, .dp-shell-floating-nav, .mobile-bottom-nav, .dp-mobile-menu-sheet, .dp-cmd-palette")) return;
       if (el.matches(".modal-close-btn, .dp-fc-bell, .dp-dash-logout-btn, .dp-notif-del-btn, .dp-cmd-trigger, .dp-brand-trigger, .dp-nav-pill, .dp-mobile-nav-item")) return;

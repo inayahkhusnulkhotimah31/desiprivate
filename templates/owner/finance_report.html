@@ -70,17 +70,18 @@
   <div class="card-body">
     <div class="filter-bar" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
       <form method="GET" action="{{ url_for('owner.finance_report') }}" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;">
-        <select name="month" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
+        <select name="month" class="form-select" style="max-width: 210px;" onchange="this.form.submit()">
           <option value="all" {% if selected_month == 'all' %}selected{% endif %}>Semua Periode</option>
           {% for ym in available_months %}
             <option value="{{ ym }}" {% if selected_month == ym %}selected{% endif %}>Bulan {{ ym }}</option>
           {% endfor %}
         </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
       </form>
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="filterFinanceType('all')" id="btnTabAll" style="font-weight: 700;">Semua</button>
-        <button type="button" class="btn btn-outline-success btn-sm" onclick="filterFinanceType('masuk')" id="btnTabMasuk">Uang Masuk</button>
-        <button type="button" class="btn btn-outline-danger btn-sm" onclick="filterFinanceType('keluar')" id="btnTabKeluar">Uang Keluar</button>
+      <div style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px;">
+        <button type="button" data-no-auto-icon="1" onclick="filterFinanceType('all')" id="btnTabAll" style="padding: 5px 12px; border: none; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Semua</button>
+        <button type="button" data-no-auto-icon="1" onclick="filterFinanceType('masuk')" id="btnTabMasuk" style="padding: 5px 12px; border: none; border-radius: 6px; background: transparent; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer;">Uang Masuk</button>
+        <button type="button" data-no-auto-icon="1" onclick="filterFinanceType('keluar')" id="btnTabKeluar" style="padding: 5px 12px; border: none; border-radius: 6px; background: transparent; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer;">Uang Keluar</button>
       </div>
     </div>
 
@@ -323,9 +324,16 @@ const opExpenseCategories = [
     const btnKeluar = document.getElementById("btnTabKeluar");
 
     if (btnAll && btnMasuk && btnKeluar) {
-      btnAll.className = (type === 'all') ? "btn btn-secondary btn-sm" : "btn btn-outline-secondary btn-sm";
-      btnMasuk.className = (type === 'masuk') ? "btn btn-success btn-sm" : "btn btn-outline-success btn-sm";
-      btnKeluar.className = (type === 'keluar') ? "btn btn-danger btn-sm" : "btn btn-outline-danger btn-sm";
+      [
+        { el: btnAll, active: type === 'all', color: '#083A54' },
+        { el: btnMasuk, active: type === 'masuk', color: '#15803D' },
+        { el: btnKeluar, active: type === 'keluar', color: '#B91C1C' }
+      ].forEach(function (item) {
+        item.el.style.background = item.active ? '#FFFFFF' : 'transparent';
+        item.el.style.color = item.active ? item.color : '#475569';
+        item.el.style.fontWeight = item.active ? '700' : '600';
+        item.el.style.boxShadow = item.active ? '0 1px 2px rgba(15,23,42,0.08)' : 'none';
+      });
     }
   }
 

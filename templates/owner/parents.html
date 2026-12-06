@@ -4,11 +4,22 @@
 {% block page_subtitle %}Pengawasan data wali murid, nomor kontak telepon, dan anak yang terhubung dalam bimbingan (Akses Pemilik){% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card" id="ownerParentsCard">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title">Data Wali</div>
-    <div style="font-size: 12px; color: var(--text-muted);">
-      Total Wali Murid: <strong>{{ parents|length }}</strong> Orang
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="card-title">Data Wali</div>
+      <span style="font-size: 12px; color: var(--text-muted);">{{ parents|length }} Orang</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      {% if parents %}
+      <div class="dp-selection-bar" id="ownerParentSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" id="ownerParentSelWaBtn" onclick="runSelectedOwnerParentAction('wa')" title="Hubungi via WhatsApp">{{ icon('phone') }} WhatsApp</button>
+        <button type="button" class="dp-sel-action" id="ownerParentSelCopyBtn" onclick="runSelectedOwnerParentAction('copy')" title="Salin Nomor Telepon">{{ icon('clipboard') }} Salin HP</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleOwnerParentEdit" onclick="toggleOwnerParentEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+      {% endif %}
     </div>
   </div>
   <div class="card-body">
@@ -24,6 +35,7 @@
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>Nama Wali Murid</th>
             <th>No. Telepon / WhatsApp</th>
             <th>Anak yang Terhubung</th>
@@ -34,7 +46,15 @@
         </thead>
         <tbody>
           {% for p in parents %}
-          <tr>
+          <tr
+            class="dp-selectable-row"
+            onclick="selectOwnerParentRow(this, event)"
+            data-phone="{{ (p.phone or '')|escape }}"
+            data-name="{{ (p.full_name or '')|escape }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedOwnerParent" class="dp-row-radio" aria-label="Pilih {{ p.full_name }}" onclick="event.stopPropagation(); selectOwnerParentRow(this.closest('tr'));">
+            </td>
             <td>
               <strong style="color: var(--navy-dark); font-size: 14px;">{{ p.full_name }}</strong>
               <div style="font-size: 11px; color: var(--text-muted);">
@@ -86,4 +106,66 @@
     </div>
   </div>
 </div>
+<script>
+  let ownerParentEditMode = false;
+  let selectedOwnerParentRow = null;
+
+  function toggleOwnerParentEditMode() {
+    const card = document.getElementById("ownerParentsCard");
+    const bar = document.getElementById("ownerParentSelectionBar");
+    const btn = document.getElementById("btnToggleOwnerParentEdit");
+    ownerParentEditMode = !ownerParentEditMode;
+    if (card) card.classList.toggle("is-edit-mode", ownerParentEditMode);
+    if (bar) bar.hidden = !ownerParentEditMode;
+    if (btn) {
+      btn.innerHTML = ownerParentEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", ownerParentEditMode);
+      btn.classList.toggle("btn-secondary", !ownerParentEditMode);
+    }
+    if (ownerParentEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedOwnerParentRow) selectOwnerParentRow(first);
+    } else if (selectedOwnerParentRow) {
+      selectedOwnerParentRow.classList.remove("is-selected");
+      const r = selectedOwnerParentRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedOwnerParentRow = null;
+    }
+  }
+
+  function selectOwnerParentRow(tr, e) {
+    if (e && e.target.closest("a, button, input:not(.dp-row-radio)")) return;
+    if (!ownerParentEditMode || !tr) return;
+    if (selectedOwnerParentRow) {
+      selectedOwnerParentRow.classList.remove("is-selected");
+      const pr = selectedOwnerParentRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedOwnerParentRow = tr;
+    tr.classList.add("is-selected");
+    const r = tr.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+    const hasPhone = Boolean((tr.getAttribute("data-phone") || "").trim());
+    const waBtn = document.getElementById("ownerParentSelWaBtn");
+    const cpBtn = document.getElementById("ownerParentSelCopyBtn");
+    if (waBtn) waBtn.hidden = !hasPhone;
+    if (cpBtn) cpBtn.hidden = !hasPhone;
+  }
+
+  function runSelectedOwnerParentAction(action) {
+    if (!selectedOwnerParentRow) {
+      alert("Pilih wali terlebih dahulu.");
+      return;
+    }
+    const raw = (selectedOwnerParentRow.getAttribute("data-phone") || "").trim();
+    if (!raw) return;
+    if (action === "wa") {
+      let digits = raw.replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      window.open("https://wa.me/" + digits, "_blank", "noopener");
+    } else if (action === "copy") {
+      navigator.clipboard && navigator.clipboard.writeText(raw);
+    }
+  }
+</script>
 {% endblock %}
