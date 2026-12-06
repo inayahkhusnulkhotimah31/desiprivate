@@ -3,16 +3,25 @@
 {% block page_title %}Ringkasan{% endblock %}
 
 {% block content %}
+{% set has_att_pct = (summary.total_attendance_records and summary.total_attendance_records > 0) %}
+{% set att_pct_val = summary.attendance_attended_pct if has_att_pct else 0 %}
 <section class="dp-an-sheet dp-an-sheet--tight">
   <div class="dp-att-hero">
     <div class="dp-att-hero-head">
       <div>
-        <div class="dp-att-eyebrow">Sesi Tervalidasi</div>
+        <div class="dp-att-eyebrow">Rasio Kehadiran</div>
         <div class="dp-att-big-row">
-          <span class="dp-att-pct dp-tabular">{{ summary.completed_sessions }}</span>
-          <span class="dp-att-pill-meta dp-tabular">{{ summary.active_students }} siswa aktif · {{ ready_honor_count }} honor siap kirim</span>
+          <span class="dp-att-pct dp-tabular">{{ att_pct_val }}%</span>
+          <span class="dp-att-pill-meta dp-tabular">{{ summary.completed_sessions }} sesi terabsen · {{ summary.monthly_sessions }} bulan ini · {{ ready_honor_count }} honor siap kirim</span>
         </div>
       </div>
+      <div class="dp-att-badges dp-tabular">
+        <span class="dp-att-dot dp-att-dot--on"></span> {{ summary.attendance_attended_count|default(0) }} Terabsen
+        <span class="dp-att-dot dp-att-dot--off" style="margin-left: 12px;"></span> {{ summary.attendance_absent_count|default(0) }} Belum
+      </div>
+    </div>
+    <div class="dp-att-bar" aria-hidden="true">
+      <div class="dp-att-bar-fill" style="width: {{ att_pct_val if att_pct_val > 0 else 0 }}%;"></div>
     </div>
   </div>
 
@@ -22,12 +31,12 @@
       <div class="dp-an-tile-val dp-tabular">{{ ready_honor_count }}</div>
     </div>
     <div class="dp-an-tile stat-card">
-      <div class="dp-an-tile-lbl">Siswa Aktif</div>
-      <div class="dp-an-tile-val dp-tabular">{{ summary.active_students }}</div>
+      <div class="dp-an-tile-lbl">Sesi Hari Ini</div>
+      <div class="dp-an-tile-val dp-tabular">{{ summary.today_schedules }}</div>
     </div>
     <div class="dp-an-tile stat-card">
-      <div class="dp-an-tile-lbl">Mentor Aktif</div>
-      <div class="dp-an-tile-val dp-tabular">{{ summary.active_mentors }}</div>
+      <div class="dp-an-tile-lbl">Siswa / Mentor Aktif</div>
+      <div class="dp-an-tile-val dp-tabular">{{ summary.active_students }} <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-muted);">/ {{ summary.active_mentors }}</span></div>
     </div>
   </div>
 </section>
