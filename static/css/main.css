@@ -11651,6 +11651,27 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   .dp-shell-with-floating-nav .card-header {
     padding: 10px 12px !important;
     min-height: 44px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+
+  .dp-shell-with-floating-nav .card-header > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .dp-shell-with-floating-nav .card-header > div:last-child {
+    flex-shrink: 0;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .dp-shell-with-floating-nav .card-title {
@@ -11712,6 +11733,60 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
     font-size: 11px !important;
     padding: 4px 8px !important;
     min-height: 26px !important;
+  }
+}
+
+button[id^="btnToggle"][id$="Edit"],
+#dpBankEditModeBtn,
+.dp-bank-btn--icon {
+  font-size: 0 !important;
+  gap: 0 !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 8px !important;
+  flex-shrink: 0;
+}
+
+button[id^="btnToggle"][id$="Edit"] svg,
+#dpBankEditModeBtn svg,
+.dp-bank-btn--icon svg {
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-layout-grid.dp-admin-grid-v13 {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .dashboard-layout-grid.dp-admin-grid-v13 .dashboard-main-col {
+    display: contents !important;
+  }
+
+  .dashboard-layout-grid.dp-admin-grid-v13 .dp-an-sheet {
+    order: 1;
+  }
+
+  .dashboard-layout-grid.dp-admin-grid-v13 .dp-ops-card {
+    order: 2;
+  }
+
+  .dashboard-layout-grid.dp-admin-grid-v13 .dashboard-side-col {
+    order: 3;
+    position: static !important;
+  }
+
+  .dashboard-layout-grid.dp-admin-grid-v13 .dp-accordion-row {
+    order: 4;
   }
 }
 
