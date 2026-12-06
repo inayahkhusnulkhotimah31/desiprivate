@@ -9,27 +9,30 @@
     <div class="card-title">Riwayat Aktivitas</div>
   </div>
   <div class="card-body">
+    <div class="filter-bar" style="margin-bottom: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <input type="text" id="dpAuditSearch" placeholder="Cari pengguna, aksi, atau rincian..." class="form-control" style="max-width: 320px;" oninput="(function(q){document.querySelectorAll('#dpAuditTable tbody tr').forEach(function(r){r.style.display=!q||r.textContent.toLowerCase().indexOf(q)!==-1?'':'none';});})(this.value.trim().toLowerCase())">
+    </div>
     <div class="table-responsive" tabindex="0" role="region" aria-label="Riwayat Aktivitas Pemilik">
-      <table class="table-desi">
+      <table class="table-desi" id="dpAuditTable">
         <thead>
           <tr>
-            <th>Waktu</th>
+            <th style="white-space: nowrap;">Waktu</th>
             <th>Pengguna</th>
             <th>Jenis Aksi</th>
             <th>Entitas</th>
             <th>Rincian Aktivitas</th>
-            <th>IP Address</th>
+            <th style="white-space: nowrap;">IP Address</th>
           </tr>
         </thead>
         <tbody>
           {% for log in logs %}
           <tr>
-            <td><small>{{ log.created_at|date_indo }}</small></td>
+            <td style="white-space: nowrap;"><small>{{ log.created_at|date_indo }}</small></td>
             <td><strong>{{ log.user_name or 'Sistem' }}</strong></td>
-            <td><span class="badge badge-info" style="font-family: monospace;">{{ log.action_type }}</span></td>
-            <td>{{ log.target_entity }}</td>
-            <td>{{ log.details }}</td>
-            <td><small style="font-family: monospace;">{{ log.ip_address }}</small></td>
+            <td><span class="badge badge-info" style="font-family: monospace; font-size: 11px;">{{ log.action_type }}</span></td>
+            <td style="font-size: 12.5px;">{{ log.target_entity }}</td>
+            <td style="max-width: 340px; white-space: normal; word-break: break-word; overflow-wrap: anywhere; font-size: 12px; color: var(--text-muted);">{{ (log.details or '')[:220] }}{% if log.details and log.details|length > 220 %}&hellip;{% endif %}</td>
+            <td style="white-space: nowrap;"><small style="font-family: monospace;">{{ log.ip_address }}</small></td>
           </tr>
           {% else %}
           <tr><td colspan="6" style="text-align:center; padding:20px; color:var(--gray-500);">Tidak ada catatan audit.</td></tr>

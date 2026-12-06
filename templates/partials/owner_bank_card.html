@@ -86,7 +86,7 @@
     {% endif %}
     {% set bid = b.id or ('bank_' ~ loop.index) %}
 
-    <div class="dp-bank-item" data-bank-id="{{ bid }}" data-bank-label="{{ b.channel|escape }} ({{ b.account_number|escape }})" onclick="selectBankItem(this, event)">
+    <div class="dp-bank-item" data-bank-id="{{ bid }}" data-bank-primary="{{ '1' if loop.first else '0' }}" data-bank-label="{{ b.channel|escape }} ({{ b.account_number|escape }})" onclick="selectBankItem(this, event)">
       <div class="dp-bank-strip">
         <div class="dp-bank-main">
           {% if can_edit_banks %}
@@ -248,6 +248,10 @@ if (typeof window.toggleBankEditMode !== "function") {
     item.classList.add("is-selected");
     const r = item.querySelector(".dp-bank-radio");
     if (r) r.checked = true;
+    const delBtn = document.querySelector("#dpBankSelectionBar .dp-sel-action--danger");
+    if (delBtn) {
+      delBtn.hidden = item.getAttribute("data-bank-primary") === "1";
+    }
   };
 
   window.runSelectedBankAction = function (action) {
@@ -260,6 +264,7 @@ if (typeof window.toggleBankEditMode !== "function") {
     if (action === "edit") {
       window.toggleBankEditById(bid, true);
     } else if (action === "delete") {
+      if (window.__dpSelectedBankItem.getAttribute("data-bank-primary") === "1") return;
       if (confirm("Hapus rekening " + label + "?")) {
         const f = document.getElementById("dpBankDeleteForm-" + bid);
         if (f) f.submit();

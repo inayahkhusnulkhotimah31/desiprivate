@@ -301,15 +301,15 @@
             </td>
             <td style="text-align: right;">
               <div style="display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; flex-wrap: nowrap;">
-                <a href="{{ url_for('owner.payments', bill_id=b.id) }}" class="btn btn-secondary btn-sm" title="Lihat Kuitansi">Kuitansi</a>
+                <a href="{{ url_for('owner.payments', bill_id=b.id) }}" class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 11.5px; white-space: nowrap;" title="Lihat Kuitansi">Kuitansi</a>
                 {% if b.status != 'lunas' and b.parent_phone %}
                   {% set is_new_val = (b.period_number == 1 and (b.payment_validated_by is none or b.student_payment_status == 'menunggu_validasi')) %}
                   {% set wa_type = 'siswa_baru' if is_new_val else 'periode_berikutnya' %}
-                  <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm" title="{{ 'Kirim WA Validasi Siswa Baru' if is_new_val else 'Kirim WA Tagihan' }}">
+                  <a href="{{ wa_billing_url(b.parent_phone, b.student_name, b.remaining_amount or b.total_amount, bill_type=wa_type, period_number=b.period_number, program_name=b.program_name, parent_name=b.parent_name) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm" style="padding: 4px 8px; font-size: 11.5px; white-space: nowrap;" title="{{ 'Kirim WA Validasi Siswa Baru' if is_new_val else 'Kirim WA Tagihan' }}">
                     Tagih WA
                   </a>
                 {% endif %}
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="openPaymentModal({{ b.id }}, '{{ b.bill_code }}', '{{ b.student_name|escape }}', '{{ b.program_name|escape }}', {{ b.total_amount }}, {{ b.paid_amount or 0 }}, {{ b.remaining_amount or 0 }})">
+                <button type="button" class="btn btn-outline-primary btn-sm" style="padding: 4px 8px; font-size: 11.5px; white-space: nowrap;" onclick="openPaymentModal({{ b.id }}, '{{ b.bill_code }}', '{{ b.student_name|escape }}', '{{ b.program_name|escape }}', {{ b.total_amount }}, {{ b.paid_amount or 0 }}, {{ b.remaining_amount or 0 }})">
                   Bayar
                 </button>
               </div>

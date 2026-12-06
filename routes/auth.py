@@ -443,6 +443,9 @@ def manage_bank_accounts():
         if len(banks) <= 1:
             flash("Minimal harus ada satu rekening pembayaran resmi.", "warning")
             return redirect(request.referrer or url_for("auth.site_settings_page"))
+        if banks and str(banks[0].get("id")) == bank_id:
+            flash("Rekening utama pertama tidak dapat dihapus, hanya dapat diubah.", "warning")
+            return redirect(request.referrer or url_for("auth.site_settings_page"))
         next_banks = [b for b in banks if b["id"] != bank_id]
         if len(next_banks) == len(banks):
             flash("Rekening tidak ditemukan.", "danger")

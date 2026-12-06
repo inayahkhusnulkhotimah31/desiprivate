@@ -32,9 +32,9 @@
             <th>Nama Mentor</th>
             <th>Kontak Telepon / WhatsApp</th>
             <th>Bidang Keahlian</th>
-            <th>Detail Honor &amp; Murid</th>
             <th>Beban Mengajar Aktif</th>
             <th>Status</th>
+            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -59,19 +59,19 @@
               </span>
             </td>
             <td>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="openMentorFeeModal({{ m.id }}, '{{ m.full_name|escape }}')">
-                Detail Honor
-              </button>
+              <span class="badge badge-info">{{ m.active_schedules_count or 0 }} Sesi Terjadwal</span>
               {% if m.custom_fees_count and m.custom_fees_count > 0 %}
-                <div style="font-size: 11px; color: #16a34a; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 3px;">
+                <div style="font-size: 11px; color: #16a34a; font-weight: 600; margin-top: 3px;">
                   {{ m.custom_fees_count }} Program Diatur
                 </div>
               {% endif %}
             </td>
-            <td>
-              <span class="badge badge-info">{{ m.active_schedules_count or 0 }} Sesi Terjadwal</span>
-            </td>
             <td>{{ m.status|status_badge|safe }}</td>
+            <td style="text-align: right; white-space: nowrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openMentorFeeModal({{ m.id }}, '{{ m.full_name|escape }}')">
+                Detail Honor
+              </button>
+            </td>
           </tr>
           {% else %}
           <tr><td colspan="6" style="text-align:center; padding:32px; color:var(--gray-500);">Tidak ada data mentor yang sesuai.</td></tr>

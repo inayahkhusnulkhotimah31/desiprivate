@@ -5,189 +5,137 @@
 
 {% block content %}
 <style>
-.finance-filter-card {
-    background: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
   .badge-masuk {
     background: #dcfce7;
     color: #15803d;
     font-weight: 600;
-    font-size: 11.5px;
-    padding: 3px 8px;
-    border-radius: 6px;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
   }
   .badge-keluar {
     background: #fee2e2;
     color: #b91c1c;
     font-weight: 600;
-    font-size: 11.5px;
-    padding: 3px 8px;
-    border-radius: 6px;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
   }
 </style>
 
-<div class="finance-filter-card">
-  <form method="GET" action="{{ url_for('owner.finance_report') }}" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0;">
-    <label style="font-size: 13px; font-weight: 700; color: var(--navy-dark); display: flex; align-items: center; gap: 6px;">
-      {{ icon('calendar') }} Filter Periode Bulan:
-    </label>
-    <select name="month" class="form-select" style="min-width: 170px; font-size: 13px;" onchange="this.form.submit()">
-      <option value="all" {% if selected_month == 'all' %}selected{% endif %}>Semua Periode (Keseluruhan)</option>
-      {% for ym in available_months %}
-        <option value="{{ ym }}" {% if selected_month == ym %}selected{% endif %}>
-          Bulan {{ ym }}
-        </option>
-      {% endfor %}
-    </select>
-    <noscript>
-      <button type="submit" class="btn btn-secondary btn-sm">Terapkan</button>
-    </noscript>
-  </form>
-
-  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-    <button type="button" class="btn btn-primary" onclick="openModal('operationalCashModal')">
-      {{ icon('plus-circle') }} Catat Kas
-    </button>
-    <a href="{{ url_for('owner.export_finance_excel', month=selected_month) }}" class="btn btn-secondary">
-      {{ icon('download') }} Export Excel
-    </a>
+<div class="dp-bill-kpis" style="margin-bottom: 12px;">
+  <div class="dp-bill-kpi" onclick="filterFinanceType('masuk')" style="cursor: pointer;" title="Filter uang masuk">
+    <div class="dp-bill-kpi-label">Total Uang Masuk</div>
+    <div class="dp-bill-kpi-val dp-tabular" style="color: #15803d;">Rp {{ "{:,.0f}".format(report.total_income).replace(",", ".") }}</div>
+    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">{{ report.income_records|length }} transaksi wali murid</div>
   </div>
-</div>
-
-<div class="stats-grid" style="margin-bottom: 12px;">
-
-  <div class="stat-card interactive success" onclick="filterFinanceType('masuk')" title="Klik untuk memfilter transaksi uang masuk">
-    <div class="stat-icon" style="background: #dcfce7; color: #16a34a;">{{ icon('trending-up') }}</div>
-    <div>
-      <div class="stat-value" style="color: #16a34a;">
-        Rp {{ "{:,.0f}".format(report.total_income).replace(",", ".") }}
-      </div>
-      <div class="stat-label">Total Uang Masuk (Wali Murid)</div>
-      <div class="stat-hint" style="color: #16a34a;">{{ report.income_records|length }} Transaksi Masuk &darr;</div>
-    </div>
+  <div class="dp-bill-kpi" onclick="filterFinanceType('keluar')" style="cursor: pointer;" title="Filter uang keluar">
+    <div class="dp-bill-kpi-label">Total Uang Keluar</div>
+    <div class="dp-bill-kpi-val dp-tabular" style="color: #b91c1c;">Rp {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }}</div>
+    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">{{ report.expense_records|length }} pencairan honor &amp; kas</div>
   </div>
-
-  <div class="stat-card interactive danger" onclick="filterFinanceType('keluar')" title="Klik untuk memfilter transaksi uang keluar">
-    <div class="stat-icon" style="background: #fee2e2; color: #dc2626;">{{ icon('credit-card') }}</div>
-    <div>
-      <div class="stat-value" style="color: #dc2626;">
-        Rp {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }}
-      </div>
-      <div class="stat-label">Total Uang Keluar (Honor Mentor)</div>
-      <div class="stat-hint" style="color: #dc2626;">{{ report.expense_records|length }} Pencairan Honor &darr;</div>
-    </div>
-  </div>
-
-  <div class="stat-card interactive info" onclick="filterFinanceType('all')" title="Klik untuk melihat seluruh mutasi arus kas">
-    <div class="stat-icon">{{ icon('dollar-sign') }}</div>
-    <div>
-      <div class="stat-value" style="color: var(--navy-dark);">
-        Rp {{ "{:,.0f}".format(report.net_balance).replace(",", ".") }}
-      </div>
-      <div class="stat-label">Saldo Kas Bersih (Surplus / Net)</div>
-      <div class="stat-hint">Lihat Semua Mutasi &darr;</div>
-    </div>
+  <div class="dp-bill-kpi" onclick="filterFinanceType('all')" style="cursor: pointer;" title="Lihat semua mutasi">
+    <div class="dp-bill-kpi-label">Saldo Kas Bersih</div>
+    <div class="dp-bill-kpi-val dp-tabular">Rp {{ "{:,.0f}".format(report.net_balance).replace(",", ".") }}</div>
+    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">{{ report.transactions|length }} total mutasi</div>
   </div>
 </div>
 
 <div class="card">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title">Buku Kas Masuk &amp; Keluar (Periode: {{ selected_month if selected_month != 'all' else 'Seluruh Waktu' }})
-    </div>
-    <div style="display: flex; gap: 6px;">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="filterFinanceType('all')" id="btnTabAll" style="font-weight: 700;">Semua</button>
-      <button type="button" class="btn btn-outline-success btn-sm" onclick="filterFinanceType('masuk')" id="btnTabMasuk">Uang Masuk</button>
-      <button type="button" class="btn btn-outline-danger btn-sm" onclick="filterFinanceType('keluar')" id="btnTabKeluar">Uang Keluar</button>
+    <div class="card-title">Buku Kas ({{ selected_month if selected_month != 'all' else 'Seluruh Periode' }})</div>
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('operationalCashModal')">
+        {{ icon('plus-circle') }} Catat Kas
+      </button>
+      <a href="{{ url_for('owner.export_finance_excel', month=selected_month) }}" class="btn btn-secondary btn-sm">
+        {{ icon('download') }} Export Excel
+      </a>
     </div>
   </div>
-  <div class="card-body" style="padding: 0;">
+  <div class="card-body">
+    <div class="filter-bar" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <form method="GET" action="{{ url_for('owner.finance_report') }}" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;">
+        <select name="month" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
+          <option value="all" {% if selected_month == 'all' %}selected{% endif %}>Semua Periode</option>
+          {% for ym in available_months %}
+            <option value="{{ ym }}" {% if selected_month == ym %}selected{% endif %}>Bulan {{ ym }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="filterFinanceType('all')" id="btnTabAll" style="font-weight: 700;">Semua</button>
+        <button type="button" class="btn btn-outline-success btn-sm" onclick="filterFinanceType('masuk')" id="btnTabMasuk">Uang Masuk</button>
+        <button type="button" class="btn btn-outline-danger btn-sm" onclick="filterFinanceType('keluar')" id="btnTabKeluar">Uang Keluar</button>
+      </div>
+    </div>
+
     <div class="table-responsive">
       <table class="table-desi">
         <thead>
           <tr>
             <th>Tanggal</th>
-            <th>Jenis Kas</th>
-            <th>Kategori</th>
+            <th>Jenis &amp; Kategori</th>
             <th>Pihak Terkait</th>
-            <th>Deskripsi / Sesi</th>
-            <th style="text-align: right;">Uang Masuk (Rp)</th>
-            <th style="text-align: right;">Uang Keluar (Rp)</th>
-            <th>Keterangan / Ref</th>
-            <th style="text-align: center; width: 60px;">Aksi</th>
+            <th>Deskripsi &amp; Keterangan</th>
+            <th style="text-align: right;">Nominal (Rp)</th>
+            <th style="text-align: right; width: 64px;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for t in report.transactions %}
           <tr class="tx-row" data-type="{{ t.type }}">
-            <td>
+            <td style="white-space: nowrap;">
               <div style="font-weight: 600; color: var(--navy-dark); font-size: 12.5px;">
                 {{ t.date|date_indo if t.date else '-' }}
               </div>
             </td>
             <td>
               {% if t.type == 'masuk' %}
-                <span class="badge-masuk">{{ icon('check-circle') }} Uang Masuk</span>
+                <span class="badge-masuk">{{ icon('check-circle') }} Masuk</span>
               {% else %}
-                <span class="badge-keluar">{{ icon('credit-card') }} Uang Keluar</span>
+                <span class="badge-keluar">{{ icon('credit-card') }} Keluar</span>
               {% endif %}
-            </td>
-            <td>
-              <span style="font-size: 12px; font-weight: 600; color: var(--navy-primary);">
-                {{ t.category }}
-              </span>
+              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;">{{ t.category }}</div>
             </td>
             <td>
               <strong style="color: var(--navy-dark); font-size: 13px;">{{ t.party }}</strong>
             </td>
-            <td>
-              <span style="font-size: 12px; color: var(--text-main);">{{ t.description }}</span>
+            <td style="max-width: 280px; white-space: normal; word-break: break-word;">
+              <div style="font-size: 12.5px; color: var(--text-main);">{{ t.description }}</div>
+              {% if t.notes %}<div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">{{ t.notes }}</div>{% endif %}
             </td>
-            <td style="text-align: right;">
+            <td style="text-align: right; white-space: nowrap;" class="dp-tabular">
               {% if t.type == 'masuk' %}
-                <strong style="color: #16a34a; font-size: 13.5px;">
-                  + Rp {{ "{:,.0f}".format(t.amount).replace(",", ".") }}
-                </strong>
+                <strong style="color: #15803d; font-size: 13px;">+ Rp {{ "{:,.0f}".format(t.amount).replace(",", ".") }}</strong>
               {% else %}
-                <span style="color: var(--gray-400);">-</span>
+                <strong style="color: #b91c1c; font-size: 13px;">- Rp {{ "{:,.0f}".format(t.amount).replace(",", ".") }}</strong>
               {% endif %}
             </td>
             <td style="text-align: right;">
-              {% if t.type == 'keluar' %}
-                <strong style="color: #dc2626; font-size: 13.5px;">
-                  - Rp {{ "{:,.0f}".format(t.amount).replace(",", ".") }}
-                </strong>
-              {% else %}
-                <span style="color: var(--gray-400);">-</span>
-              {% endif %}
-            </td>
-            <td>
-              <span style="font-size: 11.5px; color: var(--text-muted);">{{ t.notes }}</span>
-            </td>
-            <td style="text-align: center;">
               {% if t.is_operational %}
                 <form method="POST" action="{{ url_for('owner.delete_operational_cash', tx_id=t.raw_id) }}" onsubmit="return confirm('Hapus catatan kas operasional ini?');" style="display: inline;">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  <button type="submit" class="btn btn-danger btn-sm" style="padding: 3px 7px; font-size: 11px;" title="Hapus Catatan Kas">
+                  <button type="submit" class="btn btn-danger btn-sm" style="padding: 4px 8px; font-size: 11px;" title="Hapus Catatan Kas">
                     {{ icon('trash') }}
                   </button>
                 </form>
               {% else %}
-                <span style="color: var(--gray-400); font-size: 11px;">-</span>
+                <span style="color: var(--gray-400); font-size: 11px;">—</span>
               {% endif %}
             </td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="9" style="text-align: center; padding: 40px; color: var(--gray-500);">
+            <td colspan="6" style="text-align: center; padding: 36px; color: var(--gray-500);">
               Belum ada riwayat transaksi keuangan pada periode bulan ini.
             </td>
           </tr>
@@ -195,18 +143,12 @@
         </tbody>
         {% if report.transactions %}
         <tfoot>
-          <tr style="background: #f8fafc; font-weight: 800; border-top: 2px solid #cbd5e1;">
-            <td colspan="5" style="text-align: right; padding: 12px 16px; font-size: 13px;">
-              TOTAL MUTASI KEUANGAN:
+          <tr style="background: #f8fafc; font-weight: 700; border-top: 2px solid #cbd5e1;">
+            <td colspan="4" style="text-align: right; padding: 12px 14px; font-size: 12.5px; color: var(--navy-dark);">
+              Saldo Bersih (Masuk Rp {{ "{:,.0f}".format(report.total_income).replace(",", ".") }} &minus; Keluar Rp {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }})
             </td>
-            <td style="text-align: right; color: #16a34a; font-size: 14px; padding: 12px 16px;">
-              Rp {{ "{:,.0f}".format(report.total_income).replace(",", ".") }}
-            </td>
-            <td style="text-align: right; color: #dc2626; font-size: 14px; padding: 12px 16px;">
-              Rp {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }}
-            </td>
-            <td style="padding: 12px 16px; font-size: 12px; color: var(--navy-primary);" colspan="2">
-              Saldo Bersih: <strong>Rp {{ "{:,.0f}".format(report.net_balance).replace(",", ".") }}</strong>
+            <td colspan="2" style="text-align: right; color: var(--navy-dark); font-size: 14px; padding: 12px 14px; white-space: nowrap;" class="dp-tabular">
+              Rp {{ "{:,.0f}".format(report.net_balance).replace(",", ".") }}
             </td>
           </tr>
         </tfoot>
@@ -219,8 +161,8 @@
 <div class="modal-overlay" id="operationalCashModal">
   <div class="modal-dialog" style="max-width: 520px;">
     <div class="modal-header">
-      <div class="modal-title" style="color: white; display: flex; align-items: center; gap: 8px;">
-        {{ icon('plus-circle') }} Catat Kas Masuk / Keluar Operasional
+      <div class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+        {{ icon('plus-circle') }} Catat Kas Operasional
       </div>
       <button type="button" class="modal-close-btn" onclick="closeModal('operationalCashModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>

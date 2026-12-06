@@ -81,8 +81,8 @@
                     </button>
                   </form>
                 {% endif %}
-                <a href="{{ url_for('owner.student_attendance_detail', student_id=st.id) }}" class="btn btn-outline-primary btn-sm" style="font-size: 11.5px; padding: 4px 10px;">
-                  {{ icon('clipboard') }} Riwayat Absensi
+                <a href="{{ url_for('owner.student_attendance_detail', student_id=st.id) }}" class="btn btn-outline-primary btn-sm" style="font-size: 11.5px; padding: 4px 9px; white-space: nowrap;" title="Riwayat Absensi">
+                  {{ icon('clipboard') }} Riwayat
                 </a>
               </div>
             </td>
