@@ -730,6 +730,7 @@
             dragging = true;
             swiped = false;
             card.style.transition = "none";
+            try { card.setPointerCapture(e.pointerId); } catch (_) {}
           });
 
           card.addEventListener("pointermove", (e) => {
@@ -916,7 +917,7 @@
           notifDd.addEventListener("click", (e) => {
             e.stopPropagation();
           });
-          document.addEventListener("click", (e) => {
+          document.addEventListener("pointerdown", (e) => {
             if (notifSwiping || Date.now() < notifSuppressCloseUntil) return;
             if (notifWrap && !notifDd.hidden && !notifWrap.contains(e.target)) {
               setNotifOpen(false);
