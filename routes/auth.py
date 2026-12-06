@@ -21,6 +21,7 @@ from services.notification_service import (
     unarchive_notification,
 )
 from services.site_settings_service import (
+    DEFAULT_SITE_SETTINGS,
     get_landing_achievements,
     get_landing_programs,
     get_owner_banks,
@@ -387,6 +388,15 @@ def site_settings_page():
         abort(403, description="Akses ditolak.")
     if request.method == "POST":
         validate_csrf()
+        if (request.form.get("action") or "").strip().lower() == "reset_default":
+            save_site_settings(
+                dict(DEFAULT_SITE_SETTINGS),
+                session["user_id"],
+                session["username"],
+                request.remote_addr
+            )
+            flash("Pengaturan website berhasil dikembalikan ke data awal.", "success")
+            return redirect(url_for("auth.site_settings_page"))
         save_site_settings(
             {
                 "brand_name": request.form.get("brand_name"),

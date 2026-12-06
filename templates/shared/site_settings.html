@@ -51,7 +51,8 @@
       </div>
 
       <div class="dp-bank-edit-actions">
-        <button type="submit" class="dp-bank-btn dp-bank-btn--primary">Simpan Pengaturan</button>
+        <button type="submit" name="action" value="reset_default" formnovalidate class="dp-bank-btn dp-bank-btn--ghost" onclick="return confirm('Kembalikan semua pengaturan website ke data awal?')">Kembalikan Default</button>
+        <button type="submit" name="action" value="save" class="dp-bank-btn dp-bank-btn--primary">Simpan Pengaturan</button>
       </div>
     </form>
   </div>
