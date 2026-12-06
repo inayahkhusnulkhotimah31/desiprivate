@@ -11579,7 +11579,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 
 .dp-notif-create-form {
   padding: 10px 12px;
-  border-bottom: 1px solid #E2E8F0;
+  border-top: 1px solid #E2E8F0;
   background: #F8FAFC;
   display: flex;
   flex-direction: column;
@@ -11689,10 +11689,14 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 18px;
+  padding: 0 18px;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.01em;
+}
+
+.dp-notif-item-shell.is-swipe-right .dp-notif-swipe-bg {
+  justify-content: flex-start;
 }
 
 .dp-notif-item-shell.is-swipe-ready .dp-notif-swipe-bg {
@@ -11829,13 +11833,15 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   color: #B91C1C;
 }
 
-.dp-notif-dd-foot {
-  padding: 7px 12px;
+.dp-notif-dd-add-bar {
+  padding: 6px 10px 8px;
   border-top: 1px solid #F1F5F9;
-  background: #F8FAFC;
-  font-size: 0.69rem;
-  color: #94A3B8;
-  text-align: center;
+  background: #FFFFFF;
+}
+
+.dp-notif-bottom-add-btn {
+  width: 100%;
+  justify-content: center;
 }
 
 .dp-notif-dd-loading,

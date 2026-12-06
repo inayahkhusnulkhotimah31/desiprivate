@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=111">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=112">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -147,12 +147,10 @@
           <div class="dp-notif-dropdown" id="dpNotifDropdown" role="region" aria-label="Daftar Notifikasi" hidden data-list-url="{{ url_for('auth.api_notifications_list') }}" data-read-all-url="{{ url_for('auth.api_notifications_read_all') }}" data-create-url="{{ url_for('auth.api_notification_create') }}" data-csrf="{{ csrf_token() }}" data-can-create="{{ '1' if current_user.role in ('admin', 'owner') else '0' }}">
             <div class="dp-notif-dd-head">
               <span class="dp-notif-dd-title">Notifikasi</span>
-              <div class="dp-notif-dd-head-actions">
-                {% if current_user.role in ('admin', 'owner') %}
-                  <button type="button" class="dp-notif-dd-add" id="dpNotifAddToggleBtn">+ Tambah</button>
-                {% endif %}
-                <button type="button" class="dp-notif-dd-readall" id="dpNotifReadAllBtn">Tandai dibaca</button>
-              </div>
+              <button type="button" class="dp-notif-dd-readall" id="dpNotifReadAllBtn">Tandai dibaca</button>
+            </div>
+            <div class="dp-notif-dd-body" id="dpNotifBody">
+              <div class="dp-notif-dd-loading">Memuat notifikasi...</div>
             </div>
             {% if current_user.role in ('admin', 'owner') %}
             <form class="dp-notif-create-form" id="dpNotifCreateForm" hidden>
@@ -170,11 +168,12 @@
               </div>
               <div class="dp-notif-form-msg" id="dpNotifFormMsg" aria-live="polite"></div>
             </form>
-            {% endif %}
-            <div class="dp-notif-dd-body" id="dpNotifBody">
-              <div class="dp-notif-dd-loading">Memuat notifikasi...</div>
+            <div class="dp-notif-dd-add-bar">
+              <button type="button" class="dp-table-add-btn dp-notif-bottom-add-btn" id="dpNotifAddToggleBtn">
+                {{ icon('plus') }} Notifikasi
+              </button>
             </div>
-            <div class="dp-notif-dd-foot">Geser kiri atau tekan notifikasi untuk hapus</div>
+            {% endif %}
           </div>
         </div>
         <a href="{{ url_for('auth.logout') }}" class="dp-dash-logout-btn" title="Keluar dari sistem">
@@ -692,11 +691,12 @@
               card.style.transform = "";
               return;
             }
-            if (dx < -8) {
+            if (Math.abs(dx) > 8) {
               swiped = true;
-              currentX = Math.max(-120, dx);
+              currentX = Math.max(-120, Math.min(120, dx));
               card.style.transform = `translateX(${currentX}px)`;
-              shell.classList.toggle("is-swipe-ready", currentX <= -72);
+              shell.classList.toggle("is-swipe-right", currentX > 0);
+              shell.classList.toggle("is-swipe-ready", Math.abs(currentX) >= 72);
             }
           });
 
@@ -704,12 +704,12 @@
             if (!dragging) return;
             dragging = false;
             card.style.transition = "";
-            if (currentX <= -72) {
-              card.style.transform = "translateX(-110%)";
+            if (Math.abs(currentX) >= 72) {
+              card.style.transform = currentX > 0 ? "translateX(110%)" : "translateX(-110%)";
               removeNotifById(id, shell);
             } else {
               card.style.transform = "";
-              shell.classList.remove("is-swipe-ready");
+              shell.classList.remove("is-swipe-ready", "is-swipe-right");
             }
             if (swiped) {
               card.dataset.justSwiped = "1";
