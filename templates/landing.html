@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=136">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=137">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -194,7 +194,7 @@
               <a href="#pencapaian" class="dp-landing-dd-link" role="menuitem" data-landing-menu-link>Prestasi</a>
               <a href="#program" class="dp-landing-dd-link" role="menuitem" data-landing-menu-link>Program</a>
               {% if current_user and dashboard_url and role_label %}
-                <a href="{{ dashboard_url }}" class="dp-landing-dd-link dp-landing-dd-link--role" role="menuitem">{{ role_label }}</a>
+                <a href="{{ dashboard_url }}" class="dp-landing-dd-link" role="menuitem">{{ role_label }}</a>
               {% endif %}
             </div>
             <div class="dp-landing-dd-foot">

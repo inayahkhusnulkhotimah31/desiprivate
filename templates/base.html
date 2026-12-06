@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=136">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=137">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -201,7 +201,7 @@
               <a href="/#pencapaian" class="dp-landing-dd-link" role="menuitem">Prestasi</a>
               <a href="/#program" class="dp-landing-dd-link" role="menuitem">Program</a>
               {% if role_pair %}
-                <a href="{{ role_pair[1] }}" class="dp-landing-dd-link dp-landing-dd-link--role" role="menuitem">{{ role_pair[0] }}</a>
+                <a href="{{ role_pair[1] }}" class="dp-landing-dd-link" role="menuitem">{{ role_pair[0] }}</a>
               {% endif %}
             </div>
             <div class="dp-landing-dd-foot">
@@ -1184,25 +1184,6 @@
             }
           });
         });
-
-        function applyMobileTableLabels() {
-          document.querySelectorAll("table.table-desi").forEach((tbl) => {
-            const headers = Array.from(tbl.querySelectorAll("thead th")).map((th) => (th.textContent || "").trim());
-            if (!headers.length) return;
-            tbl.querySelectorAll("tbody tr").forEach((tr) => {
-              const cells = Array.from(tr.children);
-              if (cells.length <= 1 && cells[0] && cells[0].hasAttribute("colspan")) return;
-              cells.forEach((td, idx) => {
-                if (td.classList.contains("dp-sel-col")) return;
-                const lbl = headers[idx] || "";
-                if (lbl) td.setAttribute("data-label", lbl);
-              });
-            });
-          });
-        }
-
-        applyMobileTableLabels();
-        document.addEventListener("dp:navigated", applyMobileTableLabels);
 
         document.querySelectorAll(".dp-shell-floating-nav a.dp-dash-pill-link:not(.is-active), .dp-shell-floating-nav a.dp-brand-home-link").forEach((link) => {
           link.addEventListener("click", () => {
