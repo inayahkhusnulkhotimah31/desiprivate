@@ -11905,7 +11905,12 @@ button[id^="btnToggle"][id$="Edit"] svg,
   .dp-shell-with-floating-nav .grid-profile-layout {
     display: flex !important;
     flex-direction: column !important;
+    align-items: stretch !important;
     gap: 12px !important;
+  }
+
+  .dp-shell-with-floating-nav .grid-profile-layout > div {
+    width: 100% !important;
   }
 }
 
