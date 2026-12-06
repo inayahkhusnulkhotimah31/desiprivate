@@ -619,7 +619,7 @@
     </button>
   </div>
 
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=45" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=46" defer></script>
   <script>
 (function () {
       const roleLink = document.querySelector("a.dp-nav-role-link");
@@ -1443,7 +1443,7 @@
           document.getElementById("dpProgName").value = btn.getAttribute("data-prog-title") || "";
           document.getElementById("dpProgShort").value = (card.querySelector("p") && card.querySelector("p").textContent.trim()) || "";
           document.getElementById("dpProgDesc").value = btn.getAttribute("data-prog-desc") || "";
-          document.getElementById("dpProgFocus").value = (btn.getAttribute("data-prog-focus") || "").split("|").map(function (s) { return s.trim(); }).filter(Boolean).join("\n");
+          document.getElementById("dpProgFocus").value = (btn.getAttribute("data-prog-focus") || "").split("|").map(function (s) { return s.replace(/^[•\-*]\s*/, "").trim(); }).filter(Boolean).map(function (s) { return "• " + s; }).join("\n");
           document.getElementById("dpProgLead").value = btn.getAttribute("data-prog-cadence-lead") || "";
           document.getElementById("dpProgNote").value = btn.getAttribute("data-prog-cadence") || "";
           if (typeof window.__dpCloseProgramDrawer === "function") window.__dpCloseProgramDrawer();
@@ -1453,7 +1453,7 @@
         progEditForm.addEventListener("submit", function (e) {
           e.preventDefault();
           if (!editingProgCard) return;
-          const focusLines = (document.getElementById("dpProgFocus").value || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).join("|");
+          const focusLines = (document.getElementById("dpProgFocus").value || "").split(/\r?\n/).map(function (s) { return s.replace(/^[•\-*]\s*/, "").trim(); }).filter(Boolean).join("|");
           const updated = {
             title: (document.getElementById("dpProgName").value || "").trim(),
             short: (document.getElementById("dpProgShort").value || "").trim(),

@@ -13,7 +13,7 @@ document.addEventListener("keydown", function (e) {
   const ta = e.target && e.target.closest ? e.target.closest(".modal-dialog textarea") : null;
   if (!ta) return;
   if (e.shiftKey) {
-    if (ta.id === "dpProgDesc") {
+    if (ta.id === "dpProgDesc" || ta.id === "dpProgFocus") {
       e.preventDefault();
       const start = ta.selectionStart || 0;
       const end = ta.selectionEnd || 0;
