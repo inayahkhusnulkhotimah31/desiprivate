@@ -146,6 +146,29 @@ export class BrushEditor {
     this.el.undoBtn.disabled = this.undoStack.length === 0;
   }
 
+  computeActiveBounds(alphaThreshold = 32) {
+    const { width, height } = this.workingCanvas;
+    const ctx = this.workingCanvas.getContext("2d", { willReadFrequently: true });
+    const { data } = ctx.getImageData(0, 0, width, height);
+    let minX = width;
+    let minY = height;
+    let maxX = -1;
+    let maxY = -1;
+    for (let y = 0; y < height; y += 2) {
+      const row = y * width * 4;
+      for (let x = 0; x < width; x += 2) {
+        if (data[row + x * 4 + 3] > alphaThreshold) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < minX || maxY < minY) return null;
+    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+  }
+
   redrawPreview() {
     if (!this.workingCanvas) return;
     const ctx = this.el.canvas.getContext("2d");
@@ -157,6 +180,30 @@ export class BrushEditor {
       ctx.restore();
     }
     ctx.drawImage(this.workingCanvas, 0, 0);
+
+    const bounds = this.computeActiveBounds();
+    if (bounds) {
+      const lw = Math.max(1.5, 2 / (this.displayScale || 1));
+      const dash = Math.max(6, 8 / (this.displayScale || 1));
+      ctx.save();
+      ctx.strokeStyle = "#004aad";
+      ctx.lineWidth = lw;
+      ctx.setLineDash([dash, dash * 0.7]);
+      ctx.strokeRect(bounds.x + 0.5, bounds.y + 0.5, bounds.w - 1, bounds.h - 1);
+      ctx.setLineDash([]);
+      const cs = Math.max(7, 10 / (this.displayScale || 1));
+      ctx.fillStyle = "#004aad";
+      const corners = [
+        [bounds.x, bounds.y],
+        [bounds.x + bounds.w, bounds.y],
+        [bounds.x, bounds.y + bounds.h],
+        [bounds.x + bounds.w, bounds.y + bounds.h]
+      ];
+      for (const [cx, cy] of corners) {
+        ctx.fillRect(cx - cs / 2, cy - cs / 2, cs, cs);
+      }
+      ctx.restore();
+    }
   }
 
   getCanvasPoint(e) {
