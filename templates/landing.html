@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_02.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_03.webp') }}">
   <link rel="preload" as="image" type="image/webp" href="{{ url_for('static', filename='images/client/galeri_04.webp') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=138">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=139">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -601,8 +601,8 @@
       </div>
       <div style="position: relative; background: #F1F5F9; min-height: min(76dvh, 700px);">
       <form id="dpAddAchievementForm" style="background: #FFFFFF;">
-        <div style="display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: min(76dvh, 700px);">
-          <div style="padding: 16px 18px; border-right: 1px solid #E2E8F0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: min(76dvh, 700px);">
+        <div class="dp-ach-file-layout">
+          <div class="dp-ach-file-sidebar">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: #F1F5F9; border-radius: 10px;">
               <button type="button" id="dpAchOptFileBtn" onclick="selectAchPhotoTab('file')" style="height: 32px; border: none; border-radius: 7px; background: #FFFFFF; color: #083A54; font-size: 0.78rem; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Pilih File</button>
               <button type="button" id="dpAchOptAutoBtn" onclick="selectAchPhotoTab('auto')" style="height: 32px; border: none; border-radius: 7px; background: transparent; color: #475569; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Edit Card Otomatis</button>
@@ -639,7 +639,7 @@
               <button type="submit" class="btn btn-primary" style="flex: 1;">Simpan</button>
             </div>
           </div>
-          <div id="dpAchPreviewStage" style="background: #F1F5F9; display: flex; align-items: center; justify-content: center; padding: 24px; min-height: 360px; overflow: hidden; user-select: none;">
+          <div id="dpAchPreviewStage" class="dp-ach-file-stage">
             <div id="dpAchPreviewWrap" style="display: none; cursor: grab; touch-action: none;">
               <img id="dpAchPreviewImg" src="" alt="Preview Foto Poster" draggable="false" style="max-width: 100%; max-height: min(64dvh, 560px); width: auto; height: auto; border-radius: 12px; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16); display: block; pointer-events: none;">
             </div>
@@ -650,7 +650,7 @@
         </div>
       </form>
       <div id="dpAchCardEditorPane" style="position: absolute; inset: 0; display: flex; flex-direction: column; background: #F1F5F9; visibility: hidden; opacity: 0; pointer-events: none; z-index: 2;">
-        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=143" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block; background: #F1F5F9;"></iframe>
+        <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=144" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block; background: #F1F5F9;"></iframe>
       </div>
       </div>
     </div>
