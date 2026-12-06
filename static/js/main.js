@@ -979,6 +979,15 @@ function initMain() {
       inp.setAttribute("autocomplete", "one-time-code");
       inp.setAttribute("data-lpignore", "true");
     });
+    overlay.querySelectorAll("button").forEach((b) => {
+      if (b.type === "button" && b.textContent.replace(/\s+/g, " ").trim().toLowerCase() === "batal") {
+        const footer = b.closest(".modal-footer");
+        b.remove();
+        if (footer && footer.children.length === 0) {
+          footer.style.display = "none";
+        }
+      }
+    });
     let startedOnBackdrop = false;
     overlay.addEventListener("pointerdown", (e) => {
       startedOnBackdrop = (e.target === overlay);
