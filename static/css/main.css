@@ -11130,12 +11130,12 @@ html.dp-opening-gate .dp-shell-with-floating-nav::before {
     flex-shrink: 0 !important;
   }
 
-  .dp-nav-login-btn {
+  .dp-nav-login-btn,
+  .dp-dash-logout-btn {
     display: none !important;
   }
 
-  .dp-login-home-btn,
-  .dp-dash-logout-btn {
+  .dp-login-home-btn {
     width: 36px !important;
     min-width: 36px !important;
     height: 36px !important;
@@ -11670,7 +11670,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 @media (min-width: 1025px) {
   .dp-shell-floating-nav .dp-cmd-trigger,
   .dp-shell-floating-nav .dp-fc-bell,
-  .dp-shell-floating-nav .dp-dash-logout-btn {
+  .dp-shell-floating-nav .dp-landing-burger-btn {
     height: 38px !important;
     min-height: 38px !important;
     border-radius: 10px !important;
@@ -11980,7 +11980,7 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   }
   .dp-shell-floating-nav .dp-cmd-trigger,
   .dp-shell-floating-nav .dp-fc-bell,
-  .dp-shell-floating-nav .dp-dash-logout-btn {
+  .dp-shell-floating-nav .dp-landing-burger-btn {
     width: 34px !important;
     height: 34px !important;
     min-width: 34px !important;
