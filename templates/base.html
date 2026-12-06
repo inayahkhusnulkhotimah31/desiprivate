@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=137">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=138">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -454,11 +454,10 @@
           <span>Jadwal</span>
         </a>
         <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--center">
-          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if is_data_active %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if is_data_active %}active{% endif %}" aria-label="Data" aria-expanded="false" aria-haspopup="true">
             <span class="dp-bottom-center-outer">
               <span class="dp-bottom-center-inner">{{ icon('users') }}</span>
             </span>
-            <span class="dp-bottom-center-lbl">Data</span>
           </button>
           <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--center" hidden>
             <a href="{{ url_for('admin.students') }}" class="dp-bottom-dropup-item {% if 'admin.student' in ep %}is-active{% endif %}">{{ icon('graduation-cap') }}<span>Siswa</span></a>
@@ -498,11 +497,10 @@
           <span>Absensi</span>
         </a>
         <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--center">
-          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if is_dir_active %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if is_dir_active %}active{% endif %}" aria-label="Data" aria-expanded="false" aria-haspopup="true">
             <span class="dp-bottom-center-outer">
               <span class="dp-bottom-center-inner">{{ icon('users') }}</span>
             </span>
-            <span class="dp-bottom-center-lbl">Data</span>
           </button>
           <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--center" hidden>
             <a href="{{ url_for('owner.students') }}" class="dp-bottom-dropup-item {% if ep == 'owner.students' %}is-active{% endif %}">{{ icon('graduation-cap') }}<span>Siswa</span></a>
@@ -545,11 +543,10 @@
           <span>Jadwal</span>
         </a>
         <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--center">
-          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if is_mentor_data %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if is_mentor_data %}active{% endif %}" aria-label="Siswa" aria-expanded="false" aria-haspopup="true">
             <span class="dp-bottom-center-outer">
               <span class="dp-bottom-center-inner">{{ icon('graduation-cap') }}</span>
             </span>
-            <span class="dp-bottom-center-lbl">Siswa</span>
           </button>
           <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--center" hidden>
             <a href="{{ url_for('mentor.students') }}" class="dp-bottom-dropup-item {% if ep == 'mentor.students' %}is-active{% endif %}">{{ icon('graduation-cap') }}<span>Daftar Siswa</span></a>
@@ -576,11 +573,10 @@
           <span>Jadwal</span>
         </a>
         <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--center">
-          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if ep in ('parent.attendance', 'parent.progress') %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if ep in ('parent.attendance', 'parent.progress') %}active{% endif %}" aria-label="Ananda" aria-expanded="false" aria-haspopup="true">
             <span class="dp-bottom-center-outer">
               <span class="dp-bottom-center-inner">{{ icon('trending-up') }}</span>
             </span>
-            <span class="dp-bottom-center-lbl">Ananda</span>
           </button>
           <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--center" hidden>
             <a href="{{ url_for('parent.attendance') }}" class="dp-bottom-dropup-item {% if ep == 'parent.attendance' %}is-active{% endif %}">{{ icon('check-circle') }}<span>Kehadiran</span></a>

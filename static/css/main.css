@@ -8546,17 +8546,17 @@ html.dp-scroll-lock body {
 
   .dp-bottom-center-btn {
     position: relative;
-    justify-content: flex-end !important;
-    padding-bottom: 6px !important;
+    justify-content: center !important;
+    padding-bottom: 0 !important;
   }
 
   .dp-bottom-center-outer {
     position: absolute;
-    top: -22px;
+    top: -10px;
     left: 50%;
     transform: translateX(-50%);
-    width: 60px;
-    height: 60px;
+    width: 54px;
+    height: 54px;
     border-radius: 9999px;
     background: var(--bg-page, #F7F7F5);
     display: flex;
@@ -8566,8 +8566,8 @@ html.dp-scroll-lock body {
   }
 
   .dp-bottom-center-inner {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 9999px;
     background: var(--blue-primary, #0093D6);
     color: #FFFFFF;
@@ -10548,8 +10548,9 @@ html.dp-instant-hash body {
 .dp-selection-bar {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 6px;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 2px 5px;
   border-radius: 8px;
   background: #f8fafc;
   border: 1px solid rgba(15, 23, 42, 0.08);
@@ -10562,13 +10563,19 @@ html.dp-instant-hash body {
 .dp-sel-action {
   background: none;
   border: none;
-  padding: 5px 10px;
+  padding: 4px 8px;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #334155;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.dp-sel-action svg {
+  width: 13px;
+  height: 13px;
 }
 
 .dp-sel-action:hover {
@@ -11588,29 +11595,29 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 
 @media (max-width: 768px) {
   html {
-    font-size: 14px;
+    font-size: 13.5px;
   }
 
   .dp-shell-with-floating-nav {
-    padding-top: 82px !important;
+    padding-top: 80px !important;
   }
 
   .dp-shell-with-floating-nav .content-body {
-    padding: 0 14px 92px 14px !important;
+    padding: 0 12px 92px 12px !important;
   }
 
   .dp-page-head {
-    margin-bottom: 12px !important;
+    margin-bottom: 10px !important;
   }
 
   .dp-page-head h1 {
-    font-size: 1.25rem !important;
+    font-size: 1.125rem !important;
     line-height: 1.25 !important;
   }
 
   .dp-page-head p {
-    font-size: 0.85rem !important;
-    line-height: 1.45 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.4 !important;
   }
 
   .dp-shell-with-floating-nav .card {
@@ -11618,33 +11625,73 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   }
 
   .dp-shell-with-floating-nav .card-header {
-    padding: 12px 14px !important;
-    min-height: 46px !important;
+    padding: 10px 12px !important;
+    min-height: 44px !important;
   }
 
   .dp-shell-with-floating-nav .card-title {
-    font-size: 0.95rem !important;
+    font-size: 0.875rem !important;
   }
 
   .dp-shell-with-floating-nav .card-body {
-    padding: 12px 14px !important;
+    padding: 12px !important;
+  }
+
+  .dp-shell-with-floating-nav .btn-sm {
+    font-size: 11.5px !important;
+    padding: 4px 9px !important;
+    min-height: 30px !important;
+  }
+
+  .dp-shell-with-floating-nav .table-desi th {
+    font-size: 11px !important;
+    padding: 7px 10px !important;
+  }
+
+  .dp-shell-with-floating-nav .table-desi td {
+    font-size: 12.5px !important;
+    padding: 8px 10px !important;
   }
 
   .dp-shell-with-floating-nav .dp-bill-kpi,
   .dp-shell-with-floating-nav .stats-grid .stat-card {
-    padding: 12px 14px !important;
-    min-height: 76px !important;
+    padding: 11px 12px !important;
+    min-height: 70px !important;
   }
 
   .dp-shell-with-floating-nav .dp-bill-kpi-lbl,
   .dp-shell-with-floating-nav .stats-grid .stat-label {
-    font-size: 0.78rem !important;
+    font-size: 0.74rem !important;
   }
 
   .dp-shell-with-floating-nav .dp-bill-kpi-val,
   .dp-shell-with-floating-nav .stats-grid .stat-value {
-    font-size: 1.22rem !important;
+    font-size: 1.12rem !important;
   }
+
+  .dp-seg-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .dp-seg-tab {
+    font-size: 11px !important;
+    padding: 4px 8px !important;
+    white-space: nowrap;
+  }
+}
+
+.dp-settings-form .dp-bank-field label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.dp-settings-form .dp-bank-field input,
+.dp-settings-form .dp-bank-field textarea,
+.dp-settings-form .dp-bank-field select {
+  font-size: 0.8125rem;
+  padding: 7px 10px;
 }
 
 .dp-shell-with-floating-nav .grid-profile-layout {
@@ -12595,10 +12642,6 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   visibility: hidden;
 }
 
-.card:has(.dp-bank-toolbar) > .card-header {
-  display: none;
-}
-
 .dp-bank-radio {
   display: none;
   width: 16px;
@@ -12663,12 +12706,62 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 14px 16px;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: #FFFFFF;
   border: 1px solid var(--border, #E2E8F0);
+}
+
+.dp-bank-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dp-bank-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.dp-bank-number {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #083A54;
+  line-height: 1.25;
+}
+
+.dp-bank-sub {
+  font-size: 0.74rem;
+  color: #64748B;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.dp-bank-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.dp-bank-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 10px;
+  min-height: 30px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .dp-dash-accordion .dp-bank-stack {
@@ -12740,10 +12833,6 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
 
 .dp-dash-accordion[open]:has(.dp-bank-toolbar) > .dp-dash-accordion-summary > span:first-child {
   visibility: hidden;
-}
-
-.card:has(.dp-bank-toolbar) > .card-header {
-  display: none;
 }
 
 .dp-bank-radio {

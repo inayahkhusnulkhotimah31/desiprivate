@@ -77,10 +77,10 @@
   <div class="card-header">
     <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
       <div class="card-title" id="billsCardHeading">Daftar Tagihan Siswa</div>
-      <div style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px;">
-        <button type="button" id="tabAdminBills" onclick="switchAdminBillsTab('bills')" data-no-auto-icon="1" style="padding: 4px 12px; border: none; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Tagihan</button>
-        <a href="{{ url_for('admin.payments') }}" style="padding: 4px 12px; border-radius: 6px; color: #475569; font-size: 12px; font-weight: 600; text-decoration: none;">Riwayat Pembayaran</a>
-        <button type="button" id="tabAdminBanks" onclick="switchAdminBillsTab('bank')" data-no-auto-icon="1" style="padding: 4px 12px; border: none; border-radius: 6px; background: transparent; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer;">Rekening Pembayaran</button>
+      <div class="dp-seg-tabs" style="display: inline-flex; background: #F1F5F9; padding: 3px; border-radius: 8px; gap: 3px;">
+        <button type="button" class="dp-seg-tab is-active" id="tabAdminBills" onclick="switchAdminBillsTab('bills')" data-no-auto-icon="1" style="padding: 4px 10px; border: none; border-radius: 6px; background: #FFFFFF; color: #083A54; font-size: 11.5px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.08);">Tagihan</button>
+        <a href="{{ url_for('admin.payments') }}" class="dp-seg-tab" style="padding: 4px 10px; border-radius: 6px; color: #475569; font-size: 11.5px; font-weight: 600; text-decoration: none;">Riwayat Pembayaran</a>
+        <button type="button" class="dp-seg-tab" id="tabAdminBanks" onclick="switchAdminBillsTab('bank')" data-no-auto-icon="1" style="padding: 4px 10px; border: none; border-radius: 6px; background: transparent; color: #475569; font-size: 11.5px; font-weight: 600; cursor: pointer;">Rekening Pembayaran</button>
       </div>
     </div>
     <div id="adminBillsHeaderActions" style="display: flex; align-items: center; gap: 8px;">
