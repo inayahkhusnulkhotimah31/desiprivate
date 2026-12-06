@@ -199,10 +199,11 @@ def login():
             return render_template("login.html")
 
         norm_username = _normalize_username(username)
+        compact_username = re.sub(r"[\s_]+", "", (username or "").strip().lower())
 
         user = query_db(
-            "SELECT * FROM users WHERE REPLACE(LOWER(username), ' ', '_') = ?",
-            (norm_username,),
+            "SELECT * FROM users WHERE REPLACE(LOWER(username), ' ', '_') = ? OR REPLACE(REPLACE(LOWER(username), '_', ''), ' ', '') = ?",
+            (norm_username, compact_username),
             one=True,
         )
 

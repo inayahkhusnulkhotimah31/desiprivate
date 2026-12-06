@@ -4,11 +4,22 @@
 {% block page_subtitle %}Pengawasan profil siswa, asal sekolah, wali murid & no telepon, serta program les yang diikuti (Akses Pemilik){% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card" id="ownerStudentsCard">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title">Data Siswa</div>
-    <div style="font-size: 12px; color: var(--text-muted);">
-      Total Terdaftar: <strong>{{ students|length }}</strong> Siswa
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="card-title">Data Siswa</div>
+      <span style="font-size: 12px; color: var(--text-muted);">{{ students|length }} Siswa</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      {% if students %}
+      <div class="dp-selection-bar" id="ownerStudentSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedOwnerStudentAction('history')" title="Riwayat Absensi">{{ icon('clipboard') }} Riwayat</button>
+        <button type="button" class="dp-sel-action" id="ownerStudentSelValidateBtn" onclick="runSelectedOwnerStudentAction('validate')" title="Validasi Pembayaran" hidden>{{ icon('check-circle') }} Validasi</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleOwnerStudentEdit" onclick="toggleOwnerStudentEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+      {% endif %}
     </div>
   </div>
   <div class="card-body">
@@ -30,17 +41,27 @@
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>Nama Siswa</th>
             <th>Asal Sekolah &amp; Kelas</th>
             <th>Wali Murid &amp; No. Telepon</th>
             <th>Program Les</th>
             <th>Status Siswa</th>
-            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for st in students %}
-          <tr>
+          <tr
+            class="dp-selectable-row"
+            onclick="selectOwnerStudentRow(this, event)"
+            data-id="{{ st.id }}"
+            data-name="{{ st.full_name|escape }}"
+            data-history-url="{{ url_for('owner.student_attendance_detail', student_id=st.id) }}"
+            data-can-validate="{{ '1' if st.status == 'menunggu_validasi' else '0' }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedOwnerStudent" class="dp-row-radio" aria-label="Pilih {{ st.full_name }}" onclick="event.stopPropagation(); selectOwnerStudentRow(this.closest('tr'));">
+            </td>
             <td>
               <strong style="color: var(--navy-dark); font-size: 14px;">{{ st.full_name }}</strong>
               <div style="font-size: 11px; color: var(--text-muted);">ID: #{{ st.id }}</div>
@@ -67,24 +88,16 @@
                   <span class="badge badge-info" style="font-size: 11px; margin: 2px 2px 2px 0;">{{ prog.strip() }}</span>
                 {% endfor %}
               {% else %}
-                <span style="font-size: 11.5px; color: var(--gray-400); italic;">Belum ada program</span>
+                <span style="font-size: 11.5px; color: var(--gray-400); font-style: italic;">Belum ada program</span>
               {% endif %}
             </td>
-            <td>{{ st.status|status_badge|safe }}</td>
-            <td style="text-align: right;">
-              <div style="display: inline-flex; gap: 6px; align-items: center;">
-                {% if st.status == 'menunggu_validasi' %}
-                  <form method="POST" action="{{ url_for('owner.validate_student_payment', student_id=st.id) }}" onsubmit="return confirm('Validasi pembayaran {{ st.full_name }} dan izinkan pembelajaran dimulai?');" style="display: inline; margin: 0;">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn btn-success btn-sm" style="font-size: 11px; padding: 4px 8px; white-space: nowrap;">
-                      {{ icon('check-circle') }} Validasi Pembayaran
-                    </button>
-                  </form>
-                {% endif %}
-                <a href="{{ url_for('owner.student_attendance_detail', student_id=st.id) }}" class="btn btn-outline-primary btn-sm" style="font-size: 11.5px; padding: 4px 9px; white-space: nowrap;" title="Riwayat Absensi">
-                  {{ icon('clipboard') }} Riwayat
-                </a>
-              </div>
+            <td>
+              {{ st.status|status_badge|safe }}
+              {% if st.status == 'menunggu_validasi' %}
+                <form id="ownerValidateStudentForm-{{ st.id }}" method="POST" action="{{ url_for('owner.validate_student_payment', student_id=st.id) }}" style="display: none;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                </form>
+              {% endif %}
             </td>
           </tr>
           {% else %}
@@ -99,4 +112,65 @@
     </div>
   </div>
 </div>
+<script>
+  let ownerStudentEditMode = false;
+  let selectedOwnerStudentRow = null;
+
+  function toggleOwnerStudentEditMode() {
+    const card = document.getElementById("ownerStudentsCard");
+    const bar = document.getElementById("ownerStudentSelectionBar");
+    const btn = document.getElementById("btnToggleOwnerStudentEdit");
+    ownerStudentEditMode = !ownerStudentEditMode;
+    if (card) card.classList.toggle("is-edit-mode", ownerStudentEditMode);
+    if (bar) bar.hidden = !ownerStudentEditMode;
+    if (btn) {
+      btn.innerHTML = ownerStudentEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", ownerStudentEditMode);
+      btn.classList.toggle("btn-secondary", !ownerStudentEditMode);
+    }
+    if (ownerStudentEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedOwnerStudentRow) selectOwnerStudentRow(first);
+    } else if (selectedOwnerStudentRow) {
+      selectedOwnerStudentRow.classList.remove("is-selected");
+      const r = selectedOwnerStudentRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedOwnerStudentRow = null;
+    }
+  }
+
+  function selectOwnerStudentRow(tr, e) {
+    if (e && e.target.closest("a, button, input:not(.dp-row-radio)")) return;
+    if (!ownerStudentEditMode || !tr) return;
+    if (selectedOwnerStudentRow) {
+      selectedOwnerStudentRow.classList.remove("is-selected");
+      const pr = selectedOwnerStudentRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedOwnerStudentRow = tr;
+    tr.classList.add("is-selected");
+    const r = tr.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+    const valBtn = document.getElementById("ownerStudentSelValidateBtn");
+    if (valBtn) valBtn.hidden = tr.getAttribute("data-can-validate") !== "1";
+  }
+
+  function runSelectedOwnerStudentAction(action) {
+    if (!selectedOwnerStudentRow) {
+      alert("Pilih siswa terlebih dahulu.");
+      return;
+    }
+    if (action === "history") {
+      const url = selectedOwnerStudentRow.getAttribute("data-history-url");
+      if (url) window.location.href = url;
+    } else if (action === "validate") {
+      const sid = selectedOwnerStudentRow.getAttribute("data-id");
+      const name = selectedOwnerStudentRow.getAttribute("data-name") || "siswa ini";
+      if (confirm("Validasi pembayaran " + name + " dan izinkan pembelajaran dimulai?")) {
+        const f = document.getElementById("ownerValidateStudentForm-" + sid);
+        if (f) f.submit();
+      }
+    }
+  }
+</script>
 {% endblock %}

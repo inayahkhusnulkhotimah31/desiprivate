@@ -50,27 +50,48 @@
 </div>
 {% endif %}
 
-<div class="card">
+<div class="card" id="ownerHonorCard">
   <div class="card-header">
     <div class="card-title">Daftar Honor Mentor per Periode</div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      {% if honors %}
+      <div class="dp-selection-bar" id="ownerHonorSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" id="ownerHonorSelEditBtn" onclick="runSelectedOwnerHonorAction('sessions')" title="Sesuaikan Sesi">{{ icon('edit') }} Sesi</button>
+        <button type="button" class="dp-sel-action" id="ownerHonorSelTransferBtn" onclick="runSelectedOwnerHonorAction('transfer')" title="Tandai Sudah Ditransfer">{{ icon('check') }} Transfer</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleOwnerHonorEdit" onclick="toggleOwnerHonorEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+      {% endif %}
+    </div>
   </div>
   <div class="card-body" style="padding: 0 !important;">
     <div class="table-responsive">
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>Mentor</th>
             <th>Siswa &amp; Program</th>
             <th>Periode</th>
             <th>Tarif / Sesi</th>
             <th>Total Honor</th>
             <th>Status</th>
-            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for h in honors %}
-          <tr class="honor-row" data-status="{{ h.status }}">
+          <tr
+            class="honor-row dp-selectable-row"
+            onclick="selectOwnerHonorRow(this, event)"
+            data-status="{{ h.status }}"
+            data-id="{{ h.id }}"
+            data-mentor="{{ h.mentor_name|escape }}"
+            data-fee="{{ '{:,.0f}'.format(h.total_fee).replace(',', '.') }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedOwnerHonor" class="dp-row-radio" aria-label="Pilih honor {{ h.mentor_name }}" onclick="event.stopPropagation(); selectOwnerHonorRow(this.closest('tr'));">
+            </td>
             <td>
               <strong style="color: var(--navy-dark); font-size: 14px;">{{ h.mentor_name }}</strong>
               {% if h.mentor_phone %}
@@ -126,29 +147,15 @@
               {% if h.status == 'sudah_ditransfer' %}
                 <span class="badge badge-success" style="font-size: 11.5px;">Sudah Ditransfer</span>
                 <div style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;">
-                  {{ h.transferred_at|date_indo if h.transferred_at else '' }}
+                  {{ h.transferred_at|date_indo if h.transferred_at else '' }}{% if h.transfer_notes %} · {{ h.transfer_notes }}{% endif %}
                 </div>
               {% else %}
                 <span class="badge badge-warning" style="font-size: 11.5px; background: #fef08a; color: #854d0e;">
                   Siap Ditransfer
                 </span>
-              {% endif %}
-            </td>
-            <td style="text-align: right;">
-              {% if h.status == 'sudah_ditransfer' %}
-                <span style="font-size: 12px; color: var(--green-success); font-weight: 600;">
-                  {{ icon('check-circle') }} Honor Ditransfer
-                </span>
-                {% if h.transfer_notes %}
-                  <div style="font-size: 11px; color: var(--text-muted);">{{ h.transfer_notes }}</div>
-                {% endif %}
-              {% else %}
-                <form method="POST" action="{{ url_for('owner.confirm_honor_transfer', honor_id=h.id) }}" onsubmit="return confirm('Konfirmasi bahwa fee honor Rp {{ "{:,.0f}".format(h.total_fee).replace(",", ".") }} untuk {{ h.mentor_name }} telah selesai ditransfer?');" style="display: inline-flex; align-items: center; gap: 6px; margin: 0;">
+                <form id="ownerTransferHonorForm-{{ h.id }}" method="POST" action="{{ url_for('owner.confirm_honor_transfer', honor_id=h.id) }}" style="display: none;">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  <input type="text" name="transfer_notes" placeholder="Catatan / No Ref Bank (Opsional)" class="form-control form-control-sm" style="font-size: 11.5px; max-width: 170px;">
-                  <button type="submit" class="btn btn-primary btn-sm" style="font-size: 11.5px; padding: 5px 12px; font-weight: 600; white-space: nowrap;">
-                    {{ icon('check') }} Tandai Sudah Ditransfer
-                  </button>
+                  <input type="hidden" name="transfer_notes" id="ownerTransferNotes-{{ h.id }}" value="">
                 </form>
               {% endif %}
             </td>
@@ -171,6 +178,71 @@ function toggleEditSession(id) {
     const f = document.getElementById('edit-session-form-' + id);
     if (f) {
       f.style.display = (f.style.display === 'none' || f.style.display === '') ? 'inline-flex' : 'none';
+    }
+  }
+
+  let ownerHonorEditMode = false;
+  let selectedOwnerHonorRow = null;
+
+  function toggleOwnerHonorEditMode() {
+    const card = document.getElementById("ownerHonorCard");
+    const bar = document.getElementById("ownerHonorSelectionBar");
+    const btn = document.getElementById("btnToggleOwnerHonorEdit");
+    ownerHonorEditMode = !ownerHonorEditMode;
+    if (card) card.classList.toggle("is-edit-mode", ownerHonorEditMode);
+    if (bar) bar.hidden = !ownerHonorEditMode;
+    if (btn) {
+      btn.innerHTML = ownerHonorEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", ownerHonorEditMode);
+      btn.classList.toggle("btn-secondary", !ownerHonorEditMode);
+    }
+    if (ownerHonorEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedOwnerHonorRow) selectOwnerHonorRow(first);
+    } else if (selectedOwnerHonorRow) {
+      selectedOwnerHonorRow.classList.remove("is-selected");
+      const r = selectedOwnerHonorRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedOwnerHonorRow = null;
+    }
+  }
+
+  function selectOwnerHonorRow(tr, e) {
+    if (e && e.target.closest("a, button, form, input:not(.dp-row-radio)")) return;
+    if (!ownerHonorEditMode || !tr) return;
+    if (selectedOwnerHonorRow) {
+      selectedOwnerHonorRow.classList.remove("is-selected");
+      const pr = selectedOwnerHonorRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedOwnerHonorRow = tr;
+    tr.classList.add("is-selected");
+    const r = tr.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+    const isPaid = tr.getAttribute("data-status") === "sudah_ditransfer";
+    const eBtn = document.getElementById("ownerHonorSelEditBtn");
+    const tBtn = document.getElementById("ownerHonorSelTransferBtn");
+    if (eBtn) eBtn.hidden = isPaid;
+    if (tBtn) tBtn.hidden = isPaid;
+  }
+
+  function runSelectedOwnerHonorAction(action) {
+    if (!selectedOwnerHonorRow) {
+      alert("Pilih honor terlebih dahulu.");
+      return;
+    }
+    const hid = selectedOwnerHonorRow.getAttribute("data-id");
+    if (action === "sessions") {
+      toggleEditSession(hid);
+    } else if (action === "transfer") {
+      const mentor = selectedOwnerHonorRow.getAttribute("data-mentor");
+      const fee = selectedOwnerHonorRow.getAttribute("data-fee");
+      const notes = prompt("Catatan / No Ref Bank (opsional) untuk transfer Rp " + fee + " ke " + mentor + ":", "");
+      if (notes === null) return;
+      const notesEl = document.getElementById("ownerTransferNotes-" + hid);
+      if (notesEl) notesEl.value = notes.trim();
+      const f = document.getElementById("ownerTransferHonorForm-" + hid);
+      if (f) f.submit();
     }
   }
 

@@ -4,11 +4,21 @@
 {% block page_subtitle %}Pengawasan profil tentor/mentor, spesialisasi keahlian, nomor telepon, dan status mengajar (Akses Pemilik){% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card" id="ownerMentorsCard">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div class="card-title">Data Mentor</div>
-    <div style="font-size: 12px; color: var(--text-muted);">
-      Total Mentor: <strong>{{ mentors|length }}</strong> Orang
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="card-title">Data Mentor</div>
+      <span style="font-size: 12px; color: var(--text-muted);">{{ mentors|length }} Orang</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      {% if mentors %}
+      <div class="dp-selection-bar" id="ownerMentorSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedOwnerMentorAction('honor')" title="Detail Honor">{{ icon('wallet') }} Detail Honor</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleOwnerMentorEdit" onclick="toggleOwnerMentorEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+      {% endif %}
     </div>
   </div>
   <div class="card-body">
@@ -29,17 +39,25 @@
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>Nama Mentor</th>
             <th>Kontak Telepon / WhatsApp</th>
             <th>Bidang Keahlian</th>
             <th>Beban Mengajar Aktif</th>
             <th>Status</th>
-            <th style="text-align: right;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for m in mentors %}
-          <tr>
+          <tr
+            class="dp-selectable-row"
+            onclick="selectOwnerMentorRow(this, event)"
+            data-id="{{ m.id }}"
+            data-name="{{ m.full_name|escape }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedOwnerMentor" class="dp-row-radio" aria-label="Pilih {{ m.full_name }}" onclick="event.stopPropagation(); selectOwnerMentorRow(this.closest('tr'));">
+            </td>
             <td>
               <strong style="color: var(--navy-dark); font-size: 14px;">{{ m.full_name }}</strong>
               <div style="font-size: 11px; color: var(--text-muted);">ID: #{{ m.id }}</div>
@@ -67,11 +85,6 @@
               {% endif %}
             </td>
             <td>{{ m.status|status_badge|safe }}</td>
-            <td style="text-align: right; white-space: nowrap;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="openMentorFeeModal({{ m.id }}, '{{ m.full_name|escape }}')">
-                Detail Honor
-              </button>
-            </td>
           </tr>
           {% else %}
           <tr><td colspan="6" style="text-align:center; padding:32px; color:var(--gray-500);">Tidak ada data mentor yang sesuai.</td></tr>
@@ -407,6 +420,59 @@ async function submitNewStudentFee(e) {
     }
   } catch (err) {
     showModalAlert("Terjadi kesalahan jaringan: " + err.message, "danger");
+  }
+}
+
+let ownerMentorEditMode = false;
+let selectedOwnerMentorRow = null;
+
+function toggleOwnerMentorEditMode() {
+  const card = document.getElementById("ownerMentorsCard");
+  const bar = document.getElementById("ownerMentorSelectionBar");
+  const btn = document.getElementById("btnToggleOwnerMentorEdit");
+  ownerMentorEditMode = !ownerMentorEditMode;
+  if (card) card.classList.toggle("is-edit-mode", ownerMentorEditMode);
+  if (bar) bar.hidden = !ownerMentorEditMode;
+  if (btn) {
+    btn.innerHTML = ownerMentorEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+    btn.classList.toggle("btn-primary", ownerMentorEditMode);
+    btn.classList.toggle("btn-secondary", !ownerMentorEditMode);
+  }
+  if (ownerMentorEditMode) {
+    const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+    if (first && !selectedOwnerMentorRow) selectOwnerMentorRow(first);
+  } else if (selectedOwnerMentorRow) {
+    selectedOwnerMentorRow.classList.remove("is-selected");
+    const r = selectedOwnerMentorRow.querySelector(".dp-row-radio");
+    if (r) r.checked = false;
+    selectedOwnerMentorRow = null;
+  }
+}
+
+function selectOwnerMentorRow(tr, e) {
+  if (e && e.target.closest("a, button, input:not(.dp-row-radio)")) return;
+  if (!ownerMentorEditMode || !tr) return;
+  if (selectedOwnerMentorRow) {
+    selectedOwnerMentorRow.classList.remove("is-selected");
+    const pr = selectedOwnerMentorRow.querySelector(".dp-row-radio");
+    if (pr) pr.checked = false;
+  }
+  selectedOwnerMentorRow = tr;
+  tr.classList.add("is-selected");
+  const r = tr.querySelector(".dp-row-radio");
+  if (r) r.checked = true;
+}
+
+function runSelectedOwnerMentorAction(action) {
+  if (!selectedOwnerMentorRow) {
+    alert("Pilih mentor terlebih dahulu.");
+    return;
+  }
+  if (action === "honor") {
+    openMentorFeeModal(
+      Number(selectedOwnerMentorRow.getAttribute("data-id")),
+      selectedOwnerMentorRow.getAttribute("data-name") || ""
+    );
   }
 }
 </script>

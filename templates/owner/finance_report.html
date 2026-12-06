@@ -49,16 +49,22 @@
   </div>
 </div>
 
-<div class="card">
+<div class="card" id="ownerFinanceCard">
   <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
     <div class="card-title">Buku Kas ({{ selected_month if selected_month != 'all' else 'Seluruh Periode' }})</div>
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <div class="dp-selection-bar" id="ownerFinanceSelectionBar" hidden>
+        <button type="button" class="dp-sel-action dp-sel-action--danger" id="ownerFinanceDelBtn" onclick="runSelectedOwnerFinanceAction('delete')" title="Hapus Catatan Kas">{{ icon('trash') }} Hapus</button>
+      </div>
       <button type="button" class="btn btn-primary btn-sm" onclick="openModal('operationalCashModal')">
         {{ icon('plus-circle') }} Catat Kas
       </button>
       <a href="{{ url_for('owner.export_finance_excel', month=selected_month) }}" class="btn btn-secondary btn-sm">
         {{ icon('download') }} Export Excel
       </a>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleOwnerFinanceEdit" onclick="toggleOwnerFinanceEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
     </div>
   </div>
   <div class="card-body">
@@ -82,17 +88,26 @@
       <table class="table-desi">
         <thead>
           <tr>
+            <th class="dp-sel-col"></th>
             <th>Tanggal</th>
             <th>Jenis &amp; Kategori</th>
             <th>Pihak Terkait</th>
             <th>Deskripsi &amp; Keterangan</th>
             <th style="text-align: right;">Nominal (Rp)</th>
-            <th style="text-align: right; width: 64px;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {% for t in report.transactions %}
-          <tr class="tx-row" data-type="{{ t.type }}">
+          <tr
+            class="tx-row dp-selectable-row"
+            onclick="selectOwnerFinanceRow(this, event)"
+            data-type="{{ t.type }}"
+            data-is-op="{{ '1' if t.is_operational else '0' }}"
+            data-raw-id="{{ t.raw_id }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedOwnerFinance" class="dp-row-radio" aria-label="Pilih transaksi" onclick="event.stopPropagation(); selectOwnerFinanceRow(this.closest('tr'));">
+            </td>
             <td style="white-space: nowrap;">
               <div style="font-weight: 600; color: var(--navy-dark); font-size: 12.5px;">
                 {{ t.date|date_indo if t.date else '-' }}
@@ -119,17 +134,10 @@
               {% else %}
                 <strong style="color: #b91c1c; font-size: 13px;">- Rp {{ "{:,.0f}".format(t.amount).replace(",", ".") }}</strong>
               {% endif %}
-            </td>
-            <td style="text-align: right;">
               {% if t.is_operational %}
-                <form method="POST" action="{{ url_for('owner.delete_operational_cash', tx_id=t.raw_id) }}" onsubmit="return confirm('Hapus catatan kas operasional ini?');" style="display: inline;">
+                <form id="ownerDelCashForm-{{ t.raw_id }}" method="POST" action="{{ url_for('owner.delete_operational_cash', tx_id=t.raw_id) }}" style="display: none;">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                  <button type="submit" class="btn btn-danger btn-sm" style="padding: 4px 8px; font-size: 11px;" title="Hapus Catatan Kas">
-                    {{ icon('trash') }}
-                  </button>
                 </form>
-              {% else %}
-                <span style="color: var(--gray-400); font-size: 11px;">—</span>
               {% endif %}
             </td>
           </tr>
@@ -144,10 +152,10 @@
         {% if report.transactions %}
         <tfoot>
           <tr style="background: #f8fafc; font-weight: 700; border-top: 2px solid #cbd5e1;">
-            <td colspan="4" style="text-align: right; padding: 12px 14px; font-size: 12.5px; color: var(--navy-dark);">
+            <td colspan="5" style="text-align: right; padding: 12px 14px; font-size: 12.5px; color: var(--navy-dark);">
               Saldo Bersih (Masuk Rp {{ "{:,.0f}".format(report.total_income).replace(",", ".") }} &minus; Keluar Rp {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }})
             </td>
-            <td colspan="2" style="text-align: right; color: var(--navy-dark); font-size: 14px; padding: 12px 14px; white-space: nowrap;" class="dp-tabular">
+            <td style="text-align: right; color: var(--navy-dark); font-size: 14px; padding: 12px 14px; white-space: nowrap;" class="dp-tabular">
               Rp {{ "{:,.0f}".format(report.net_balance).replace(",", ".") }}
             </td>
           </tr>
@@ -318,6 +326,61 @@ const opExpenseCategories = [
       btnAll.className = (type === 'all') ? "btn btn-secondary btn-sm" : "btn btn-outline-secondary btn-sm";
       btnMasuk.className = (type === 'masuk') ? "btn btn-success btn-sm" : "btn btn-outline-success btn-sm";
       btnKeluar.className = (type === 'keluar') ? "btn btn-danger btn-sm" : "btn btn-outline-danger btn-sm";
+    }
+  }
+
+  let ownerFinanceEditMode = false;
+  let selectedOwnerFinanceRow = null;
+
+  function toggleOwnerFinanceEditMode() {
+    const card = document.getElementById("ownerFinanceCard");
+    const bar = document.getElementById("ownerFinanceSelectionBar");
+    const btn = document.getElementById("btnToggleOwnerFinanceEdit");
+    ownerFinanceEditMode = !ownerFinanceEditMode;
+    if (card) card.classList.toggle("is-edit-mode", ownerFinanceEditMode);
+    if (bar) bar.hidden = !ownerFinanceEditMode;
+    if (btn) {
+      btn.innerHTML = ownerFinanceEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", ownerFinanceEditMode);
+      btn.classList.toggle("btn-secondary", !ownerFinanceEditMode);
+    }
+    if (ownerFinanceEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row[data-is-op='1']") || card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedOwnerFinanceRow) selectOwnerFinanceRow(first);
+    } else if (selectedOwnerFinanceRow) {
+      selectedOwnerFinanceRow.classList.remove("is-selected");
+      const r = selectedOwnerFinanceRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedOwnerFinanceRow = null;
+    }
+  }
+
+  function selectOwnerFinanceRow(tr, e) {
+    if (e && e.target.closest("a, button, input:not(.dp-row-radio)")) return;
+    if (!ownerFinanceEditMode || !tr) return;
+    if (selectedOwnerFinanceRow) {
+      selectedOwnerFinanceRow.classList.remove("is-selected");
+      const pr = selectedOwnerFinanceRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedOwnerFinanceRow = tr;
+    tr.classList.add("is-selected");
+    const r = tr.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+    const delBtn = document.getElementById("ownerFinanceDelBtn");
+    if (delBtn) delBtn.hidden = tr.getAttribute("data-is-op") !== "1";
+  }
+
+  function runSelectedOwnerFinanceAction(action) {
+    if (!selectedOwnerFinanceRow || action !== "delete") return;
+    if (selectedOwnerFinanceRow.getAttribute("data-is-op") !== "1") {
+      alert("Hanya catatan kas operasional yang dapat dihapus.");
+      return;
+    }
+    const rawId = selectedOwnerFinanceRow.getAttribute("data-raw-id");
+    if (confirm("Hapus catatan kas operasional ini?")) {
+      const f = document.getElementById("ownerDelCashForm-" + rawId);
+      if (f) f.submit();
     }
   }
 </script>

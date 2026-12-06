@@ -38,7 +38,7 @@
             <td>
               <strong style="color: var(--navy-dark); font-size: 14px;">{{ p.full_name }}</strong>
               <div style="font-size: 11px; color: var(--text-muted);">
-                Username: <code>@{{ p.username or '-' }}</code>
+                Username: <code style="text-transform: lowercase;">@{{ (p.username or '-')|lower|replace(' ', '_') }}</code>
               </div>
             </td>
             <td>
