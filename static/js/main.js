@@ -8,6 +8,33 @@ function dpPreventBackgroundScroll(e) {
 window.addEventListener("wheel", dpPreventBackgroundScroll, { passive: false });
 window.addEventListener("touchmove", dpPreventBackgroundScroll, { passive: false });
 
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Enter" || e.isComposing) return;
+  const ta = e.target && e.target.closest ? e.target.closest(".modal-dialog textarea") : null;
+  if (!ta) return;
+  if (e.shiftKey) {
+    if (ta.id === "dpProgDesc") {
+      e.preventDefault();
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      const val = ta.value || "";
+      const prefix = start === 0 || val.slice(0, start).endsWith("\n") ? "• " : "\n• ";
+      ta.value = val.slice(0, start) + prefix + val.slice(end);
+      const pos = start + prefix.length;
+      ta.setSelectionRange(pos, pos);
+    }
+    return;
+  }
+  const form = ta.closest("form");
+  if (!form) return;
+  e.preventDefault();
+  if (typeof form.requestSubmit === "function") {
+    form.requestSubmit();
+  } else {
+    form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+  }
+});
+
 function lockPageScroll() {
   document.documentElement.classList.add("dp-scroll-lock");
 }
@@ -330,7 +357,24 @@ function initMain() {
       const leadEl = document.getElementById("dpDrawerCadenceLead");
       const cadEl = document.getElementById("dpDrawerCadence");
       if (titleEl) titleEl.textContent = btn.getAttribute("data-prog-title") || "Program Bimbingan";
-      if (descEl) descEl.textContent = btn.getAttribute("data-prog-desc") || "";
+      if (descEl) {
+        const rawDesc = (btn.getAttribute("data-prog-desc") || "").trim();
+        const descLines = rawDesc.split(/\r?\n/).map((s) => s.replace(/^[•\-*]\s*/, "").trim()).filter(Boolean);
+        descEl.innerHTML = "";
+        if (descLines.length > 1) {
+          const ul = document.createElement("ul");
+          ul.className = "dp-drawer-focus-list";
+          ul.style.margin = "0";
+          descLines.forEach((line) => {
+            const li = document.createElement("li");
+            li.textContent = line;
+            ul.appendChild(li);
+          });
+          descEl.appendChild(ul);
+        } else {
+          descEl.textContent = descLines[0] || "";
+        }
+      }
       if (focusEl) {
         focusEl.textContent = "";
         const rawFocus = btn.getAttribute("data-prog-focus") || "";

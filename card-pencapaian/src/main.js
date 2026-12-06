@@ -224,6 +224,15 @@ async function bootstrap() {
     editor.updateTexts(readFormValues());
   });
 
+  if (achDescInput) {
+    achDescInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        downloadBtn.click();
+      }
+    });
+  }
+
   downloadBtn.addEventListener("click", () => {
     if (isEmbedded) {
       const dataUrl = editor.renderCleanDataUrl(0.6, "jpeg", 0.84);
