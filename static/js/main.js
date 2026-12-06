@@ -1,6 +1,6 @@
 function dpPreventBackgroundScroll(e) {
   if (!document.documentElement.classList.contains("dp-scroll-lock")) return;
-  const scrollable = e.target && e.target.closest ? e.target.closest(".modal-body, .dp-drawer-body, .dp-mobile-menu-sheet-body, .dp-cmd-list") : null;
+  const scrollable = e.target && e.target.closest ? e.target.closest(".modal-body, .modal-dialog .table-responsive, .dp-drawer-body, .dp-mobile-menu-sheet-body, .dp-cmd-list") : null;
   if (scrollable && scrollable.scrollHeight > scrollable.clientHeight) return;
   e.preventDefault();
 }
@@ -936,8 +936,15 @@ function initMain() {
 
   document.querySelectorAll(".modal-overlay").forEach((overlay) => {
     portalOverlayToBody(overlay);
+    let startedOnBackdrop = false;
+    overlay.addEventListener("pointerdown", (e) => {
+      startedOnBackdrop = (e.target === overlay);
+    });
     overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) window.closeModal(overlay.id);
+      if (startedOnBackdrop && e.target === overlay) {
+        window.closeModal(overlay.id);
+      }
+      startedOnBackdrop = false;
     });
     overlay.addEventListener("touchmove", (e) => {
       if (e.target === overlay) e.preventDefault();

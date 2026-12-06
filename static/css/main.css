@@ -8278,6 +8278,7 @@ img,
 
 html.dp-scroll-lock,
 html.dp-scroll-lock body {
+  overflow: hidden !important;
   overscroll-behavior: none !important;
 }
 
