@@ -1639,10 +1639,11 @@ form.modal-content {
   .card-header {
     padding: 12px 14px;
     flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    align-items: flex-start;
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 10px;
+    text-align: left;
   }
 
   .card-header > div:first-child {
@@ -1650,12 +1651,12 @@ form.modal-content {
   }
 
   .card-header > div:last-child {
-    margin-left: auto;
+    margin-left: 0;
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
 
   .card-header .btn {
@@ -11654,30 +11655,51 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
     border-radius: 14px !important;
   }
 
+  .dp-page-head,
+  .dp-page-head h1,
+  .dp-page-head p {
+    text-align: left !important;
+  }
+
   .dp-shell-with-floating-nav .card-header {
     padding: 10px 12px !important;
     min-height: 44px !important;
     display: flex !important;
     flex-direction: row !important;
-    align-items: flex-start !important;
-    justify-content: space-between !important;
-    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
     gap: 8px !important;
+    text-align: left !important;
   }
 
   .dp-shell-with-floating-nav .card-header > div:first-child {
     min-width: 0;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
+    justify-content: flex-start !important;
+    text-align: left !important;
   }
 
   .dp-shell-with-floating-nav .card-header > div:last-child {
     flex-shrink: 0;
-    margin-left: auto;
+    margin-left: 0 !important;
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start !important;
+  }
+
+  .dp-bank-toolbar,
+  .dp-agenda-head,
+  .dp-ops-header {
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+
+  .dp-bank-toolbar-right {
+    margin-left: 0 !important;
+    justify-content: flex-start !important;
   }
 
   .dp-shell-with-floating-nav .card-title {
