@@ -240,13 +240,14 @@ body {
 
 .stage-area {
   position: relative;
-  padding: 18px;
+  z-index: 2;
+  padding: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .canvas-shell {
@@ -258,8 +259,6 @@ body {
 }
 
 .canvas-container {
-  border-radius: 10px;
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
   overflow: visible;
   touch-action: none;
 }

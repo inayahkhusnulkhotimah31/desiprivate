@@ -1,6 +1,10 @@
-import { Canvas, FabricImage } from "fabric";
+import { Canvas, FabricImage, Rect, Shadow } from "fabric";
 import { ASSETS, CANVAS, EXPORT_CONFIG, PHOTO_LIMITS, SAFE_ZONE } from "./config.js";
 import { createDynamicTexts, updateDynamicTexts } from "./textRenderer.js";
+
+const WORKSPACE_PAD = 110;
+const TOTAL_W = CANVAS.width + WORKSPACE_PAD * 2;
+const TOTAL_H = CANVAS.height + WORKSPACE_PAD * 2;
 
 function loadFabricImage(url) {
   return FabricImage.fromURL(url, { crossOrigin: "anonymous" });
@@ -23,14 +27,15 @@ export class CardEditor {
 
   async init() {
     this.canvas = new Canvas(this.canvasEl, {
-      width: CANVAS.width,
-      height: CANVAS.height,
+      width: TOTAL_W,
+      height: TOTAL_H,
       preserveObjectStacking: true,
       controlsAboveOverlay: true,
       selection: false,
       uniformScaling: true,
       backgroundColor: "transparent"
     });
+    this.canvas.setViewportTransform([1, 0, 0, 1, WORKSPACE_PAD, WORKSPACE_PAD]);
 
     const [bgImage, fgImage] = await Promise.all([
       loadFabricImage(ASSETS.background),
@@ -45,6 +50,12 @@ export class CardEditor {
       originY: "top",
       scaleX: CANVAS.width / bgImage.width,
       scaleY: CANVAS.height / bgImage.height,
+      shadow: new Shadow({
+        color: "rgba(15, 23, 42, 0.16)",
+        blur: 36,
+        offsetX: 0,
+        offsetY: 16
+      }),
       selectable: false,
       evented: false
     });
@@ -168,9 +179,9 @@ export class CardEditor {
       const rect = this.shellEl.getBoundingClientRect();
       const availW = Math.max(240, rect.width);
       const availH = Math.max(300, rect.height);
-      const scale = Math.min(availW / CANVAS.width, availH / CANVAS.height);
-      const cssW = Math.floor(CANVAS.width * scale);
-      const cssH = Math.floor(CANVAS.height * scale);
+      const scale = Math.min(availW / TOTAL_W, availH / TOTAL_H);
+      const cssW = Math.floor(TOTAL_W * scale);
+      const cssH = Math.floor(TOTAL_H * scale);
       this.canvas.setDimensions({ width: `${cssW}px`, height: `${cssH}px` }, { cssOnly: true });
     };
 
@@ -203,10 +214,17 @@ export class CardEditor {
       lockRotation: true,
       hasRotatingPoint: false,
       lockUniScaling: true,
+      clipPath: new Rect({
+        left: 0,
+        top: 0,
+        width: CANVAS.width,
+        height: CANVAS.height,
+        absolutePositioned: true
+      }),
       transparentCorners: false,
       cornerColor: "#004aad",
       cornerStrokeColor: "#ffffff",
-      cornerSize: 18,
+      cornerSize: 20,
       cornerStyle: "circle",
       borderColor: "#004aad",
       borderScaleFactor: 2
@@ -282,6 +300,10 @@ export class CardEditor {
     this.canvas.renderAll();
 
     const dataUrl = this.canvas.toDataURL({
+      left: WORKSPACE_PAD,
+      top: WORKSPACE_PAD,
+      width: CANVAS.width,
+      height: CANVAS.height,
       format,
       multiplier,
       quality
