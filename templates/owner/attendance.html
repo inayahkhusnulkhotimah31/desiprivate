@@ -89,10 +89,22 @@
   </div>
 </div>
 
-<div class="card">
+<div class="card" id="ownerAttendanceCard">
   <div class="card-header">
-    <div class="card-title">Siklus Absensi Siswa</div>
-    <span class="badge badge-info">1 Periode = 8 Pertemuan</span>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div class="card-title">Siklus Absensi Siswa</div>
+      <span class="badge badge-info">1 Periode = 8 Pertemuan</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      {% if students %}
+      <div class="dp-selection-bar" id="ownerAttendanceSelectionBar" hidden>
+        <button type="button" class="dp-sel-action" onclick="runSelectedOwnerAttendanceAction('detail')" title="Lihat Detail Absensi">{{ icon('search') }} Detail</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnToggleOwnerAttendanceEdit" onclick="toggleOwnerAttendanceEditMode()">
+        {{ icon('edit') }} Edit
+      </button>
+      {% endif %}
+    </div>
   </div>
   <div class="card-body">
     <form method="GET" action="{{ url_for('owner.attendance') }}" class="filter-bar">
@@ -107,15 +119,22 @@
       <table class="table-desi">
         <thead>
           <tr>
-            <th style="width: 25%;">Nama Siswa</th>
-            <th style="width: 20%;">Wali Murid &amp; Telepon</th>
-            <th style="width: 35%;">Program Les &amp; Posisi Siklus (Periode &amp; Pertemuan)</th>
-            <th style="width: 20%; text-align: right;">Aksi &amp; Detail</th>
+            <th class="dp-sel-col"></th>
+            <th style="width: 30%;">Nama Siswa</th>
+            <th style="width: 24%;">Wali Murid &amp; Telepon</th>
+            <th style="width: 46%;">Program Les &amp; Posisi Siklus (Periode &amp; Pertemuan)</th>
           </tr>
         </thead>
         <tbody>
           {% for st in students %}
-          <tr>
+          <tr
+            class="dp-selectable-row"
+            onclick="selectOwnerAttendanceRow(this, event)"
+            data-detail-url="{{ url_for('owner.student_attendance_detail', student_id=st.id) }}"
+          >
+            <td class="dp-sel-col">
+              <input type="radio" name="selectedOwnerAttendance" class="dp-row-radio" aria-label="Pilih {{ st.full_name }}" onclick="event.stopPropagation(); selectOwnerAttendanceRow(this.closest('tr'));">
+            </td>
             <td>
               <strong style="color: var(--navy-dark); text-transform: capitalize;">{{ st.full_name }}</strong>
               <div style="font-size: 11.5px; color: var(--navy-muted); margin-top: 2px;">
@@ -126,7 +145,7 @@
               <div style="font-weight: 600; color: var(--navy-dark); text-transform: capitalize;">{{ st.parent_name or '—' }}</div>
               {% if st.parent_phone %}
                 <div style="font-size: 11.5px; color: var(--blue-brand); margin-top: 2px;">
-                  {{ icon('phone') }} <a href="tel:{{ st.parent_phone }}" style="color: inherit; text-decoration: none;">{{ st.parent_phone }}</a>
+                  <a href="{{ wa_direct_url(st.parent_phone, 'Halo Bapak/Ibu ' ~ (st.parent_name or '') ~ ', saya dari DESI PRIVATE ingin berkoordinasi terkait absensi pembelajaran ' ~ (st.full_name or '') ~ '.') }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="dp-tabular" style="color: inherit; text-decoration: none; font-weight: 600;">{{ st.parent_phone|phone_indo }}</a>
                 </div>
               {% endif %}
             </td>
@@ -155,11 +174,6 @@
                 <span style="font-size: 12px; color: var(--gray-400); font-style: italic;">Belum ada program aktif</span>
               {% endif %}
             </td>
-            <td style="text-align: right;">
-              <a href="{{ url_for('owner.student_attendance_detail', student_id=st.id) }}" class="btn btn-secondary btn-sm">
-                Detail
-              </a>
-            </td>
           </tr>
           {% else %}
           <tr>
@@ -173,5 +187,58 @@
     </div>
   </div>
 </div>
+
+<script>
+  let ownerAttendanceEditMode = false;
+  let selectedOwnerAttendanceRow = null;
+
+  function toggleOwnerAttendanceEditMode() {
+    const card = document.getElementById("ownerAttendanceCard");
+    const bar = document.getElementById("ownerAttendanceSelectionBar");
+    const btn = document.getElementById("btnToggleOwnerAttendanceEdit");
+    ownerAttendanceEditMode = !ownerAttendanceEditMode;
+    if (card) card.classList.toggle("is-edit-mode", ownerAttendanceEditMode);
+    if (bar) bar.hidden = !ownerAttendanceEditMode;
+    if (btn) {
+      btn.innerHTML = ownerAttendanceEditMode ? "Selesai" : '{{ icon("edit") }} Edit';
+      btn.classList.toggle("btn-primary", ownerAttendanceEditMode);
+      btn.classList.toggle("btn-secondary", !ownerAttendanceEditMode);
+    }
+    if (ownerAttendanceEditMode) {
+      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
+      if (first && !selectedOwnerAttendanceRow) selectOwnerAttendanceRow(first);
+    } else if (selectedOwnerAttendanceRow) {
+      selectedOwnerAttendanceRow.classList.remove("is-selected");
+      const r = selectedOwnerAttendanceRow.querySelector(".dp-row-radio");
+      if (r) r.checked = false;
+      selectedOwnerAttendanceRow = null;
+    }
+  }
+
+  function selectOwnerAttendanceRow(tr, e) {
+    if (e && e.target.closest("a, button, input:not(.dp-row-radio)")) return;
+    if (!ownerAttendanceEditMode || !tr) return;
+    if (selectedOwnerAttendanceRow) {
+      selectedOwnerAttendanceRow.classList.remove("is-selected");
+      const pr = selectedOwnerAttendanceRow.querySelector(".dp-row-radio");
+      if (pr) pr.checked = false;
+    }
+    selectedOwnerAttendanceRow = tr;
+    tr.classList.add("is-selected");
+    const r = tr.querySelector(".dp-row-radio");
+    if (r) r.checked = true;
+  }
+
+  function runSelectedOwnerAttendanceAction(action) {
+    if (!selectedOwnerAttendanceRow) {
+      alert("Pilih siswa terlebih dahulu.");
+      return;
+    }
+    if (action === "detail") {
+      const url = selectedOwnerAttendanceRow.getAttribute("data-detail-url");
+      if (url) window.location.href = url;
+    }
+  }
+</script>
 
 {% endblock %}
