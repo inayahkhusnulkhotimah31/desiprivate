@@ -192,6 +192,7 @@ document.addEventListener("focusout", function (e) {
       inp.parentNode.insertBefore(wrap, inp);
       wrap.insertAdjacentHTML("beforeend", '<span class="dp-search-input-icon">' + makeSvg("search", "dp-auto-btn-icon") + "</span>");
       wrap.appendChild(inp);
+      inp.style.setProperty("padding-left", "38px", "important");
     });
   }
 

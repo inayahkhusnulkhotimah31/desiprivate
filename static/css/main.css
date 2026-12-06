@@ -12057,8 +12057,10 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   justify-content: center;
 }
 
+.dp-shell-with-floating-nav .dp-search-input-wrap > input.form-control,
+.dp-search-input-wrap > input.form-control,
 .dp-search-input-wrap > input {
-  padding-left: 36px !important;
+  padding-left: 38px !important;
   width: 100% !important;
   max-width: 100% !important;
 }
@@ -12202,8 +12204,10 @@ html.dp-auth-flip-in .dp-nav-login-btn::after {
   justify-content: center;
 }
 
+.dp-shell-with-floating-nav .dp-search-input-wrap > input.form-control,
+.dp-search-input-wrap > input.form-control,
 .dp-search-input-wrap > input {
-  padding-left: 36px !important;
+  padding-left: 38px !important;
   width: 100% !important;
   max-width: 100% !important;
 }
