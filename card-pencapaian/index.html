@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Card Pencapaian — DESI PRIVAT</title>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <h1>Card Pencapaian</h1>
+        <p>DESI PRIVAT</p>
+      </header>
+
+      <div class="panel-group">
+        <label class="field-label" for="photoInput">Foto Siswa</label>
+        <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Unggah foto siswa">
+          <input type="file" id="photoInput" accept="image/*" hidden>
+          <span class="upload-title" id="uploadTitle">Pilih atau tarik foto ke sini</span>
+          <span class="upload-hint">Background dihapus otomatis di browser</span>
+        </div>
+        <div class="progress-wrap" id="progressWrap" hidden>
+          <div class="progress-meta">
+            <span id="progressLabel">Memproses foto...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-group">
+        <div class="field">
+          <label class="field-label" for="contestNameInput">Nama Lomba</label>
+          <input type="text" id="contestNameInput" value="OLIMPIADE MATEMATIKA" placeholder="Contoh: OLIMPIADE MATEMATIKA" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="contestSubInput">Sub-Deskripsi Lomba</label>
+          <input type="text" id="contestSubInput" value="TINGKAT NASIONAL 2026" placeholder="Contoh: TINGKAT NASIONAL 2026" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="studentNameInput">Nama Siswa</label>
+          <input type="text" id="studentNameInput" value="A. KARA MIKHAIL AZ ZAYYAN" placeholder="Contoh: A. KARA MIKHAIL AZ ZAYYAN" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="studentClassInput">Kelas</label>
+          <input type="text" id="studentClassInput" value="Kelas 5" placeholder="Contoh: Kelas 5" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" id="resetPosBtn" disabled>Reset Posisi</button>
+        <button type="button" class="btn btn-primary" id="downloadBtn">Download PNG (2x)</button>
+      </div>
+
+      <p class="status-text" id="statusText" aria-live="polite"></p>
+    </aside>
+
+    <main class="stage-area">
+      <div class="canvas-shell" id="canvasShell">
+        <canvas id="cardCanvas"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

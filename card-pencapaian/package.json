@@ -1,0 +1,21 @@
+{
+  "name": "card-pencapaian",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/league-spartan": "^5.2.5",
+    "@fontsource/montserrat": "^5.2.5",
+    "@fontsource/poppins": "^5.2.5",
+    "@imgly/background-removal": "^1.7.0",
+    "fabric": "^6.6.1"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
