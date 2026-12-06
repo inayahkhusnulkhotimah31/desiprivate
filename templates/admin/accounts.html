@@ -11,6 +11,7 @@
       <div class="dp-selection-bar" id="accountSelectionBar" hidden>
         <button type="button" class="dp-sel-action" onclick="runSelectedAccountAction('reset')" title="Reset sandi">{{ icon('lock') }} Reset Sandi</button>
         <button type="button" class="dp-sel-action" onclick="runSelectedAccountAction('toggle')" title="Ubah status">{{ icon('refresh') }} Status</button>
+        <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedAccountAction('delete')" title="Hapus akun">{{ icon('trash') }} Hapus</button>
       </div>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleAccountEdit" onclick="toggleAccountEditMode()">
         {{ icon('edit') }} Edit
@@ -97,6 +98,9 @@
               {% endif %}
               {% if acc.id != session.user_id %}
                 <form id="toggleAccountForm-{{ acc.id }}" method="POST" action="{{ url_for('admin.toggle_account_status', user_id=acc.id) }}" style="display: none;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                </form>
+                <form id="deleteAccountForm-{{ acc.id }}" method="POST" action="{{ url_for('admin.delete_account', user_id=acc.id) }}" style="display: none;">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 </form>
               {% endif %}
@@ -258,6 +262,12 @@ function openResetPasswordModal(id, username) {
       if (d.isSelf === "1") { alert("Tidak dapat menonaktifkan akun yang sedang dipakai."); return; }
       if (confirm("Ubah status aktif akun " + d.username + "?")) {
         const f = document.getElementById("toggleAccountForm-" + d.id);
+        if (f) f.submit();
+      }
+    } else if (action === "delete") {
+      if (d.isSelf === "1") { alert("Tidak dapat menghapus akun yang sedang dipakai."); return; }
+      if (confirm("Hapus permanen akun " + d.username + "? Tindakan ini tidak dapat dibatalkan.")) {
+        const f = document.getElementById("deleteAccountForm-" + d.id);
         if (f) f.submit();
       }
     }

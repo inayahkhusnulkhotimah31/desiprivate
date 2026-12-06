@@ -40,6 +40,7 @@ def check_owner_access():
         "owner.owner_cancel_payment",
         "owner.create_operational_cash",
         "owner.delete_operational_cash",
+        "owner.delete_account",
     ]
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         if request.endpoint not in allowed_executive_endpoints:
@@ -256,13 +257,64 @@ def parents():
 
 @owner_bp.route("/admins")
 def admins():
-    admins_list = query_db("""
-        SELECT id, username, full_name, email, phone, is_active, created_at
+    role_filter = request.args.get("role", "").strip()
+    search = request.args.get("q", "").strip()
+    conditions = []
+    args = []
+    if role_filter:
+        conditions.append("role = ?")
+        args.append(role_filter)
+    if search:
+        conditions.append("(username LIKE ? OR full_name LIKE ? OR email LIKE ?)")
+        term = f"%{search}%"
+        args.extend([term, term, term])
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    admins_list = query_db(f"""
+        SELECT id, username, role, full_name, email, phone, is_active, created_at
         FROM users
-        WHERE role = 'admin'
-        ORDER BY full_name ASC
-    """)
-    return render_template("owner/admins.html", admins=admins_list)
+        {where_clause}
+        ORDER BY created_at DESC
+    """, args)
+    return render_template("owner/admins.html", admins=admins_list, role_filter=role_filter, search=search)
+
+@owner_bp.route("/accounts/<int:user_id>/delete", methods=["POST"])
+def delete_account(user_id):
+    from routes.admin import _safe_delete_user
+    from services.database_service import get_db
+
+    validate_csrf()
+    if user_id == session["user_id"]:
+        flash("Anda tidak dapat menghapus akun yang sedang Anda gunakan sendiri.", "warning")
+        return redirect(url_for("owner.admins"))
+
+    user = query_db("SELECT id, username, role, full_name, is_active FROM users WHERE id = ?", (user_id,), one=True)
+    if not user:
+        flash("Pengguna tidak ditemukan.", "danger")
+        return redirect(url_for("owner.admins"))
+
+    if user["role"] in ("admin", "owner") and user["is_active"]:
+        remaining = query_db(
+            "SELECT COUNT(*) as c FROM users WHERE role = ? AND is_active = 1 AND id != ?",
+            (user["role"], user_id),
+            one=True
+        )
+        if not remaining or remaining["c"] < 1:
+            flash(f"Tidak dapat menghapus satu-satunya akun {user['role']} yang aktif.", "warning")
+            return redirect(url_for("owner.admins"))
+
+    try:
+        _safe_delete_user(user_id, commit=True, actor_user_id=session["user_id"])
+    except Exception as e:
+        try:
+            get_db().rollback()
+        except Exception:
+            pass
+        flash(f"Gagal menghapus akun {user['username']}: {e}", "danger")
+        return redirect(url_for("owner.admins"))
+
+    log_audit(session["user_id"], session["username"], "HAPUS_AKUN", "users", user_id, f"Owner menghapus akun {user['username']} ({user['role']}).")
+    flash(f"Akun {user['username']} berhasil dihapus.", "success")
+    return redirect(url_for("owner.admins"))
 
 @owner_bp.route("/students")
 def students():

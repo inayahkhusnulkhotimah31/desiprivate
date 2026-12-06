@@ -537,11 +537,16 @@ def _purge_student_records(student_id, commit=True):
     execute_db("DELETE FROM student_availability WHERE student_id = ?", (student_id,), commit=False)
     execute_db("DELETE FROM students WHERE id = ?", (student_id,), commit=commit)
 
-def _safe_delete_user(user_id, commit=True):
+def _safe_delete_user(user_id, commit=True, actor_user_id=None):
 
     if not user_id:
         return
     execute_db("DELETE FROM notifications WHERE user_id = ?", (user_id,), commit=False)
+    execute_db("UPDATE parents SET user_id = NULL WHERE user_id = ?", (user_id,), commit=False)
+    execute_db("UPDATE mentors SET user_id = NULL WHERE user_id = ?", (user_id,), commit=False)
+    execute_db("UPDATE schedules SET created_by = NULL WHERE created_by = ?", (user_id,), commit=False)
+    execute_db("UPDATE schedules SET approved_by = NULL WHERE approved_by = ?", (user_id,), commit=False)
+    execute_db("UPDATE audit_logs SET user_id = NULL WHERE user_id = ?", (user_id,), commit=False)
     execute_db("UPDATE students SET initial_offset_set_by = NULL WHERE initial_offset_set_by = ?", (user_id,), commit=False)
     execute_db("UPDATE students SET payment_validated_by = NULL WHERE payment_validated_by = ?", (user_id,), commit=False)
     execute_db("UPDATE bill_payments SET recorded_by = NULL WHERE recorded_by = ?", (user_id,), commit=False)
@@ -552,7 +557,11 @@ def _safe_delete_user(user_id, commit=True):
         "SELECT 1 FROM mentor_replacements WHERE changed_by = ? LIMIT 1", (user_id,), one=True
     )
     if has_replacement_ref:
-        execute_db("UPDATE users SET is_active = 0 WHERE id = ?", (user_id,), commit=commit)
+        if actor_user_id and actor_user_id != user_id:
+            execute_db("UPDATE mentor_replacements SET changed_by = ? WHERE changed_by = ?", (actor_user_id, user_id), commit=False)
+            execute_db("DELETE FROM users WHERE id = ?", (user_id,), commit=commit)
+        else:
+            execute_db("UPDATE users SET is_active = 0 WHERE id = ?", (user_id,), commit=commit)
     else:
         execute_db("DELETE FROM users WHERE id = ?", (user_id,), commit=commit)
 
@@ -1561,6 +1570,42 @@ def reset_password(user_id):
     execute_db("UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", (generate_password_hash(new_password), user_id))
     log_audit(session["user_id"], session["username"], "RESET_PASSWORD", "users", user_id, f"Reset password akun {user['username']}")
     flash(f"Password untuk akun {user['username']} berhasil direset.", "success")
+    return redirect(url_for("admin.accounts"))
+
+@admin_bp.route("/accounts/<int:user_id>/delete", methods=["POST"])
+def delete_account(user_id):
+    validate_csrf()
+    if user_id == session["user_id"]:
+        flash("Anda tidak dapat menghapus akun yang sedang Anda gunakan sendiri.", "warning")
+        return redirect(url_for("admin.accounts"))
+
+    user = query_db("SELECT id, username, role, full_name, is_active FROM users WHERE id = ?", (user_id,), one=True)
+    if not user:
+        flash("Pengguna tidak ditemukan.", "danger")
+        return redirect(url_for("admin.accounts"))
+
+    if user["role"] in ("admin", "owner") and user["is_active"]:
+        remaining = query_db(
+            "SELECT COUNT(*) as c FROM users WHERE role = ? AND is_active = 1 AND id != ?",
+            (user["role"], user_id),
+            one=True
+        )
+        if not remaining or remaining["c"] < 1:
+            flash(f"Tidak dapat menghapus satu-satunya akun {user['role']} yang aktif.", "warning")
+            return redirect(url_for("admin.accounts"))
+
+    try:
+        _safe_delete_user(user_id, commit=True, actor_user_id=session["user_id"])
+    except Exception as e:
+        try:
+            get_db().rollback()
+        except Exception:
+            pass
+        flash(f"Gagal menghapus akun {user['username']}: {e}", "danger")
+        return redirect(url_for("admin.accounts"))
+
+    log_audit(session["user_id"], session["username"], "HAPUS_AKUN", "users", user_id, f"Menghapus akun {user['username']} ({user['role']}).")
+    flash(f"Akun {user['username']} berhasil dihapus.", "success")
     return redirect(url_for("admin.accounts"))
 
 @admin_bp.route("/schedules")
