@@ -28,14 +28,14 @@
 <div class="dp-bill-kpis">
   <div class="dp-bill-kpi dp-bill-kpi--primary" onclick="filterTableStatus('belum_lunas')" style="cursor: pointer;" title="Filter sisa tunggakan">
     <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Sisa tunggakan</span></div>
-    <div class="dp-bill-kpi-val dp-tabular" style="color: {% if total_remaining > 0 %}#dc2626{% else %}#083A54{% endif %};">
-      Rp {{ "{:,.0f}".format(total_remaining).replace(",", ".") }}
+    <div class="dp-bill-kpi-val dp-tabular">
+      <span style="color: {% if total_remaining > 0 %}#dc2626{% else %}#083A54{% endif %};">Rp</span> {{ "{:,.0f}".format(total_remaining).replace(",", ".") }}
     </div>
   </div>
   <div class="dp-bill-kpi" onclick="filterTableStatus('lunas')" style="cursor: pointer;" title="Filter tagihan lunas">
     <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Dana diterima</span></div>
-    <div class="dp-bill-kpi-val dp-tabular" style="color: #059669;">
-      Rp {{ "{:,.0f}".format(total_paid).replace(",", ".") }}
+    <div class="dp-bill-kpi-val dp-tabular">
+      <span style="color: #059669;">Rp</span> {{ "{:,.0f}".format(total_paid).replace(",", ".") }}
     </div>
   </div>
   <div class="dp-bill-kpi" onclick="filterTableStatus('all')" style="cursor: pointer;" title="Tampilkan semua tagihan">
@@ -308,12 +308,12 @@
             <td class="dp-tabular" style="text-align: right; font-weight: 600; color: var(--navy-dark); white-space: nowrap;">
               Rp {{ "{:,.0f}".format(b.total_amount).replace(",", ".") }}
             </td>
-            <td class="dp-tabular" style="text-align: right; font-weight: 600; color: var(--green-success); white-space: nowrap;">
-              Rp {{ "{:,.0f}".format(b.paid_amount or 0).replace(",", ".") }}
+            <td class="dp-tabular" style="text-align: right; font-weight: 600; color: var(--navy-dark); white-space: nowrap;">
+              <span style="color: var(--green-success);">Rp</span> {{ "{:,.0f}".format(b.paid_amount or 0).replace(",", ".") }}
             </td>
             <td class="dp-tabular" style="text-align: right; white-space: nowrap;">
               {% if b.remaining_amount and b.remaining_amount > 0 %}
-                <span style="font-weight: 700; color: #B91C1C;">Rp {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</span>
+                <span style="font-weight: 700; color: var(--navy-dark);"><span style="color: #B91C1C;">Rp</span> {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</span>
               {% else %}
                 <span style="color: var(--text-muted);">—</span>
               {% endif %}

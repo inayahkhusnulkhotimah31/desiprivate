@@ -9,8 +9,8 @@
     <div class="dp-bill-kpi-top">
       <span class="dp-bill-kpi-lbl">Sisa tunggakan</span>
     </div>
-    <div class="dp-bill-kpi-val dp-tabular" style="color: {% if overview.total_outstanding > 0 %}#dc2626{% else %}#083A54{% endif %};">
-      Rp {{ "{:,.0f}".format(overview.total_outstanding).replace(",", ".") }}
+    <div class="dp-bill-kpi-val dp-tabular">
+      <span style="color: {% if overview.total_outstanding > 0 %}#dc2626{% else %}#083A54{% endif %};">Rp</span> {{ "{:,.0f}".format(overview.total_outstanding).replace(",", ".") }}
     </div>
   </div>
 
@@ -18,8 +18,8 @@
     <div class="dp-bill-kpi-top">
       <span class="dp-bill-kpi-lbl">Dana diterima</span>
     </div>
-    <div class="dp-bill-kpi-val dp-tabular" style="color: #059669;">
-      Rp {{ "{:,.0f}".format(overview.total_collected).replace(",", ".") }}
+    <div class="dp-bill-kpi-val dp-tabular">
+      <span style="color: #059669;">Rp</span> {{ "{:,.0f}".format(overview.total_collected).replace(",", ".") }}
     </div>
   </div>
 
@@ -170,8 +170,8 @@
               {{ b.parent_name or '—' }}
             </td>
             <td class="dp-num">Rp {{ "{:,.0f}".format(b.total_amount).replace(",", ".") }}</td>
-            <td class="dp-num" style="color: var(--green-success); font-weight: 600;">Rp {{ "{:,.0f}".format(b.paid_amount).replace(",", ".") }}</td>
-            <td class="dp-num" style="color: {% if b.remaining_amount > 0 %}var(--danger-color){% else %}var(--text-muted){% endif %}; font-weight: 600;">Rp {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</td>
+            <td class="dp-num" style="font-weight: 600;"><span style="color: var(--green-success);">Rp</span> {{ "{:,.0f}".format(b.paid_amount).replace(",", ".") }}</td>
+            <td class="dp-num" style="font-weight: 600;"><span style="color: {% if b.remaining_amount > 0 %}var(--danger-color){% else %}var(--text-muted){% endif %};">Rp</span> {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</td>
             <td>
               {% if b.status == 'lunas' %}
                 <span class="badge badge-success">Lunas</span>

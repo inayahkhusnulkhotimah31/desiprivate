@@ -47,8 +47,8 @@
       <div style="font-size: 12px; font-weight: 700; color: #92400e; text-transform: uppercase; letter-spacing: 0.5px;">
         Total Sisa Tunggakan Belajar Ananda
       </div>
-      <div style="font-size: 22px; font-weight: 800; color: #b91c1c; margin-top: 2px;">
-        Rp {{ "{:,.0f}".format(total_unpaid).replace(",", ".") }}
+      <div style="font-size: 22px; font-weight: 800; color: var(--navy-dark); margin-top: 2px;">
+        <span style="color: #b91c1c;">Rp</span> {{ "{:,.0f}".format(total_unpaid).replace(",", ".") }}
       </div>
       <p style="margin: 3px 0 0 0; font-size: 12px; color: #b45309;">
         Harap menyelesaikan sisa tunggakan cicilan ini sebelum siklus pertemuan berikutnya selesai.
@@ -88,8 +88,8 @@
             </td>
             <td>{{ b.title }}</td>
             <td>Rp {{ "{:,.0f}".format(b.total_amount).replace(",", ".") }}</td>
-            <td style="color: var(--green-success); font-weight: 600;">Rp {{ "{:,.0f}".format(b.paid_amount).replace(",", ".") }}</td>
-            <td style="color: var(--danger-color); font-weight: 600;">Rp {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</td>
+            <td style="font-weight: 600;"><span style="color: var(--green-success);">Rp</span> {{ "{:,.0f}".format(b.paid_amount).replace(",", ".") }}</td>
+            <td style="font-weight: 600;"><span style="color: var(--danger-color);">Rp</span> {{ "{:,.0f}".format(b.remaining_amount).replace(",", ".") }}</td>
             <td>
               {% if b.status == 'lunas' %}
                 <span class="badge badge-success">Lunas</span>
@@ -137,7 +137,7 @@
             <td>{{ p.payment_date|date_indo }}</td>
             <td>{{ p.program_name or '-' }}</td>
             <td>{{ p.payment_method or 'Transfer Bank' }}</td>
-            <td style="font-weight: 700; color: var(--green-success);">Rp {{ "{:,.0f}".format(p.amount).replace(",", ".") }}</td>
+            <td style="font-weight: 700; color: var(--navy-dark);"><span style="color: var(--green-success);">Rp</span> {{ "{:,.0f}".format(p.amount).replace(",", ".") }}</td>
             <td>{{ p.notes or '-' }}</td>
           </tr>
           {% else %}

@@ -130,9 +130,9 @@
             </td>
             <td style="text-align: right; white-space: nowrap;" class="dp-tabular">
               {% if t.type == 'masuk' %}
-                <strong style="color: #15803d; font-size: 13px;">+ Rp {{ "{:,.0f}".format(t.amount).replace(",", ".") }}</strong>
+                <strong style="color: var(--navy-dark); font-size: 13px;"><span style="color: #15803d;">+ Rp</span> {{ "{:,.0f}".format(t.amount).replace(",", ".") }}</strong>
               {% else %}
-                <strong style="color: #b91c1c; font-size: 13px;">- Rp {{ "{:,.0f}".format(t.amount).replace(",", ".") }}</strong>
+                <strong style="color: var(--navy-dark); font-size: 13px;"><span style="color: #b91c1c;">- Rp</span> {{ "{:,.0f}".format(t.amount).replace(",", ".") }}</strong>
               {% endif %}
               {% if t.is_operational %}
                 <form id="ownerDelCashForm-{{ t.raw_id }}" method="POST" action="{{ url_for('owner.delete_operational_cash', tx_id=t.raw_id) }}" style="display: none;">
