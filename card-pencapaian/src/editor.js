@@ -15,6 +15,7 @@ export class CardEditor {
     this.bgImage = null;
     this.fgImage = null;
     this.photoImage = null;
+    this.photoCropMeta = null;
     this.textObjects = {};
     this.pinchState = null;
     this.resizeObserver = null;
@@ -178,12 +179,13 @@ export class CardEditor {
     window.addEventListener("resize", fit);
   }
 
-  async setStudentPhoto(dataUrl, preserveTransform = false) {
+  async setStudentPhoto(dataUrl, preserveTransform = false, cropMeta = null) {
     const prev = preserveTransform && this.photoImage
       ? {
           left: this.photoImage.left,
           top: this.photoImage.top,
-          heightPx: this.photoImage.height * this.photoImage.scaleY
+          scale: this.photoImage.scaleX,
+          meta: this.photoCropMeta
         }
       : null;
 
@@ -222,16 +224,26 @@ export class CardEditor {
     });
 
     this.photoImage = img;
+    this.photoCropMeta = cropMeta;
     this.canvas.add(img);
     this.enforceLayerOrder();
 
-    if (prev && img.height > 0) {
-      const nextScale = prev.heightPx / img.height;
+    if (prev && prev.scale > 0) {
+      let nextLeft = prev.left;
+      let nextTop = prev.top;
+      if (prev.meta && cropMeta) {
+        const oldCx = prev.meta.minX + prev.meta.width / 2;
+        const oldCy = prev.meta.minY + prev.meta.height / 2;
+        const newCx = cropMeta.minX + cropMeta.width / 2;
+        const newCy = cropMeta.minY + cropMeta.height / 2;
+        nextLeft = prev.left + (newCx - oldCx) * prev.scale;
+        nextTop = prev.top + (newCy - oldCy) * prev.scale;
+      }
       img.set({
-        scaleX: nextScale,
-        scaleY: nextScale,
-        left: prev.left,
-        top: prev.top
+        scaleX: prev.scale,
+        scaleY: prev.scale,
+        left: nextLeft,
+        top: nextTop
       });
       this.normalizePhotoScale(img);
     } else {

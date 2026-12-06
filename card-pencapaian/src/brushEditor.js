@@ -7,9 +7,10 @@ export class BrushEditor {
     this.el = elements;
     this.onApply = onApply;
     this.mode = "erase";
-    this.brushSize = 36;
+    this.brushSize = 40;
     this.originalCanvas = null;
     this.workingCanvas = null;
+    this.maskCanvas = document.createElement("canvas");
     this.snapshotBeforeOpen = null;
     this.undoStack = [];
     this.drawing = false;
@@ -22,6 +23,8 @@ export class BrushEditor {
     if (!originalCanvas || !workingCanvas) return;
     this.originalCanvas = originalCanvas;
     this.workingCanvas = workingCanvas;
+    this.maskCanvas.width = workingCanvas.width;
+    this.maskCanvas.height = workingCanvas.height;
 
     const workCtx = workingCanvas.getContext("2d", { willReadFrequently: true });
     this.snapshotBeforeOpen = workCtx.getImageData(0, 0, workingCanvas.width, workingCanvas.height);
@@ -41,6 +44,7 @@ export class BrushEditor {
   close() {
     this.el.overlay.hidden = true;
     this.el.cursor.hidden = true;
+    this.el.cursor.classList.remove("is-painting");
     this.drawing = false;
     this.lastPoint = null;
   }
@@ -66,6 +70,9 @@ export class BrushEditor {
     this.mode = mode === "restore" ? "restore" : "erase";
     this.el.eraseBtn.classList.toggle("is-active", this.mode === "erase");
     this.el.restoreBtn.classList.toggle("is-active", this.mode === "restore");
+    this.el.cursor.classList.toggle("is-erase", this.mode === "erase");
+    this.el.cursor.classList.toggle("is-restore", this.mode === "restore");
+    this.redrawPreview();
   }
 
   updateDisplayScale() {
@@ -103,6 +110,12 @@ export class BrushEditor {
     if (!this.workingCanvas) return;
     const ctx = this.el.canvas.getContext("2d");
     ctx.clearRect(0, 0, this.el.canvas.width, this.el.canvas.height);
+    if (this.mode === "restore" && this.originalCanvas) {
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      ctx.drawImage(this.originalCanvas, 0, 0);
+      ctx.restore();
+    }
     ctx.drawImage(this.workingCanvas, 0, 0);
   }
 
@@ -123,7 +136,7 @@ export class BrushEditor {
     }
     const stageRect = this.el.stage.getBoundingClientRect();
     this.updateDisplayScale();
-    const diameter = Math.max(8, this.brushSize * this.displayScale);
+    const diameter = Math.max(10, this.brushSize * this.displayScale);
     this.el.cursor.style.width = `${diameter}px`;
     this.el.cursor.style.height = `${diameter}px`;
     this.el.cursor.style.left = `${e.clientX - stageRect.left}px`;
@@ -134,21 +147,45 @@ export class BrushEditor {
   paintDab(x, y) {
     const ctx = this.workingCanvas.getContext("2d", { willReadFrequently: true });
     const radius = this.brushSize / 2;
+    const inner = radius * 0.68;
 
     if (this.mode === "erase") {
+      const grad = ctx.createRadialGradient(x, y, inner, x, y, radius);
+      grad.addColorStop(0, "rgba(0,0,0,1)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
       ctx.save();
       ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     } else {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(this.originalCanvas, 0, 0);
-      ctx.restore();
+      const mCtx = this.maskCanvas.getContext("2d");
+      mCtx.clearRect(x - radius - 2, y - radius - 2, radius * 2 + 4, radius * 2 + 4);
+      const grad = mCtx.createRadialGradient(x, y, inner, x, y, radius);
+      grad.addColorStop(0, "rgba(0,0,0,1)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      mCtx.save();
+      mCtx.globalCompositeOperation = "source-over";
+      mCtx.fillStyle = grad;
+      mCtx.beginPath();
+      mCtx.arc(x, y, radius, 0, Math.PI * 2);
+      mCtx.fill();
+      mCtx.globalCompositeOperation = "source-in";
+      mCtx.drawImage(this.originalCanvas, 0, 0);
+      mCtx.restore();
+      ctx.drawImage(
+        this.maskCanvas,
+        Math.max(0, Math.floor(x - radius - 1)),
+        Math.max(0, Math.floor(y - radius - 1)),
+        Math.ceil(radius * 2 + 2),
+        Math.ceil(radius * 2 + 2),
+        Math.max(0, Math.floor(x - radius - 1)),
+        Math.max(0, Math.floor(y - radius - 1)),
+        Math.ceil(radius * 2 + 2),
+        Math.ceil(radius * 2 + 2)
+      );
     }
   }
 
@@ -156,7 +193,7 @@ export class BrushEditor {
     const dx = p2.x - p1.x;
     const dy = p2.y - p1.y;
     const dist = Math.hypot(dx, dy);
-    const step = Math.max(1, this.brushSize * 0.22);
+    const step = Math.max(1, this.brushSize * 0.16);
     const steps = Math.max(1, Math.ceil(dist / step));
     for (let i = 0; i <= steps; i += 1) {
       const t = i / steps;
@@ -173,7 +210,7 @@ export class BrushEditor {
     this.el.applyBtn.addEventListener("click", () => this.apply());
 
     this.el.sizeRange.addEventListener("input", () => {
-      this.brushSize = Number(this.el.sizeRange.value) || 36;
+      this.brushSize = Number(this.el.sizeRange.value) || 40;
       this.el.sizeValue.textContent = `${this.brushSize}px`;
     });
 
@@ -183,6 +220,7 @@ export class BrushEditor {
       this.el.canvas.setPointerCapture(e.pointerId);
       this.pushUndoSnapshot();
       this.drawing = true;
+      this.el.cursor.classList.add("is-painting");
       const pt = this.getCanvasPoint(e);
       this.lastPoint = pt;
       this.paintSegment(pt, pt);
@@ -201,6 +239,7 @@ export class BrushEditor {
     const stopDrawing = () => {
       this.drawing = false;
       this.lastPoint = null;
+      this.el.cursor.classList.remove("is-painting");
     };
 
     this.el.canvas.addEventListener("pointerup", stopDrawing);

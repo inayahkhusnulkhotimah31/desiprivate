@@ -80,7 +80,12 @@ async function bootstrap() {
   let currentWorkingCanvas = null;
 
   const brushEditor = new BrushEditor(brushEls, async (trimmed) => {
-    await editor.setStudentPhoto(trimmed.dataUrl, true);
+    await editor.setStudentPhoto(trimmed.dataUrl, true, {
+      minX: trimmed.minX,
+      minY: trimmed.minY,
+      width: trimmed.width,
+      height: trimmed.height
+    });
     setStatus("Hasil sunting kuas diterapkan.");
   });
 
@@ -112,7 +117,12 @@ async function bootstrap() {
       });
       currentOriginalCanvas = result.originalCanvas;
       currentWorkingCanvas = result.workingCanvas;
-      await editor.setStudentPhoto(result.dataUrl, false);
+      await editor.setStudentPhoto(result.dataUrl, false, {
+        minX: result.minX,
+        minY: result.minY,
+        width: result.width,
+        height: result.height
+      });
       brushEditBtn.disabled = false;
       resetPosBtn.disabled = false;
       setStatus("Foto terpasang. Tekan Sunting untuk rapikan manual dengan kuas.");

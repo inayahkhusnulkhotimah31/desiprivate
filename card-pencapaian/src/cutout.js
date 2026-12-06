@@ -1,17 +1,17 @@
 import { preload, removeBackground } from "@imgly/background-removal";
 
-const MAX_INPUT_DIMENSION = 1024;
+const MAX_INPUT_DIMENSION = 1440;
 let preloadPromise = null;
 
 function getRemovalOptions(onProgress) {
   const opts = {
-    model: "isnet_quint8",
+    model: "isnet_fp16",
     device: typeof navigator !== "undefined" && navigator.gpu ? "gpu" : "cpu",
     rescale: true,
     proxyToWorker: true,
     output: {
       format: "image/png",
-      quality: 0.9
+      quality: 1
     }
   };
   if (typeof onProgress === "function") {
@@ -63,15 +63,36 @@ async function prepareInputCanvasAndBlob(file) {
   const blob = await new Promise((resolve, reject) => {
     originalCanvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error("Gagal menyiapkan gambar"))),
-      "image/jpeg",
-      0.92
+      "image/png"
     );
   });
 
   return { originalCanvas, blob, width, height };
 }
 
-export function trimCanvasToDataUrl(srcCanvas, alphaThreshold = 10) {
+function cleanCutoutAlphaMatte(canvas) {
+  const { width, height } = canvas;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const d = imgData.data;
+  const low = 24;
+  const high = 236;
+  const span = high - low;
+
+  for (let i = 3; i < d.length; i += 4) {
+    const a = d[i];
+    if (a <= low) {
+      d[i] = 0;
+    } else if (a >= high) {
+      d[i] = 255;
+    } else {
+      d[i] = Math.round(((a - low) / span) * 255);
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+export function trimCanvasToDataUrl(srcCanvas, alphaThreshold = 12) {
   const { width, height } = srcCanvas;
   const srcCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
   const { data } = srcCtx.getImageData(0, 0, width, height);
@@ -98,7 +119,11 @@ export function trimCanvasToDataUrl(srcCanvas, alphaThreshold = 10) {
     return {
       dataUrl: srcCanvas.toDataURL("image/png"),
       width,
-      height
+      height,
+      minX: 0,
+      minY: 0,
+      srcWidth: width,
+      srcHeight: height
     };
   }
 
@@ -113,7 +138,11 @@ export function trimCanvasToDataUrl(srcCanvas, alphaThreshold = 10) {
   return {
     dataUrl: outCanvas.toDataURL("image/png"),
     width: cropW,
-    height: cropH
+    height: cropH,
+    minX,
+    minY,
+    srcWidth: width,
+    srcHeight: height
   };
 }
 
@@ -125,16 +154,16 @@ export async function removeAndTrimBackground(file, onProgress) {
     }
   };
 
-  report("Mengoptimalkan foto...", 0.08);
+  report("Menyiapkan foto...", 0.08);
   const { originalCanvas, blob, width, height } = await prepareInputCanvasAndBlob(file);
 
-  report("Menghapus background...", 0.18);
+  report("Menghapus background...", 0.16);
   const progressHandler = (key, current, total) => {
     const fraction = total > 0 ? current / total : 0;
     if (key && key.includes("fetch")) {
-      report("Memuat model cepat...", 0.18 + fraction * 0.37);
+      report("Memuat model AI...", 0.16 + fraction * 0.36);
     } else {
-      report("Menghapus background...", 0.55 + fraction * 0.35);
+      report("Menghapus background...", 0.52 + fraction * 0.38);
     }
   };
 
@@ -146,13 +175,14 @@ export async function removeAndTrimBackground(file, onProgress) {
     cutoutBlob = await removeBackground(blob, cpuOpts);
   }
 
-  report("Merapikan tepi transparan...", 0.94);
+  report("Merapikan tepi...", 0.93);
   const cutoutImg = await loadImageFromBlob(cutoutBlob);
   const workingCanvas = document.createElement("canvas");
   workingCanvas.width = width;
   workingCanvas.height = height;
   const workCtx = workingCanvas.getContext("2d", { willReadFrequently: true });
   workCtx.drawImage(cutoutImg, 0, 0, width, height);
+  cleanCutoutAlphaMatte(workingCanvas);
 
   const trimmed = trimCanvasToDataUrl(workingCanvas);
   report("Selesai", 1);

@@ -358,16 +358,51 @@ body {
   height: auto;
   display: block;
   touch-action: none;
-  cursor: crosshair;
+  cursor: none;
 }
 
 .brush-cursor {
   position: absolute;
   pointer-events: none;
-  border: 1.5px solid #004aad;
-  background: rgba(0, 74, 173, 0.12);
+  border: 2px solid #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
   border-radius: 999px;
   transform: translate(-50%, -50%);
+  transition: transform 80ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.brush-cursor::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+
+.brush-cursor.is-erase {
+  border-color: #ef4444;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.brush-cursor.is-restore {
+  border-color: #004aad;
+  color: #004aad;
+  background: rgba(0, 74, 173, 0.16);
+}
+
+.brush-cursor.is-painting {
+  transform: translate(-50%, -50%) scale(0.95);
+  background: rgba(239, 68, 68, 0.28);
+}
+
+.brush-cursor.is-restore.is-painting {
+  background: rgba(0, 74, 173, 0.28);
 }
 
 @media (max-width: 900px) {
