@@ -179,7 +179,38 @@ async function bootstrap() {
   });
 
   const isEmbedded = window.self !== window.top;
-  downloadBtn.textContent = isEmbedded ? "Gunakan Foto Card" : "Download PNG (2x)";
+  const modeSwitch = document.getElementById("modeSwitch");
+  const modeFileBtn = document.getElementById("modeFileBtn");
+  const achDescField = document.getElementById("achDescField");
+  const achMetaFields = document.getElementById("achMetaFields");
+  const achDescInput = document.getElementById("achDescInput");
+  const achBadgeInput = document.getElementById("achBadgeInput");
+  const achYearInput = document.getElementById("achYearInput");
+
+  if (isEmbedded) {
+    if (modeSwitch) modeSwitch.hidden = false;
+    if (achDescField) achDescField.hidden = false;
+    if (achMetaFields) achMetaFields.hidden = false;
+    downloadBtn.textContent = "Simpan";
+  } else {
+    downloadBtn.textContent = "Download PNG (2x)";
+  }
+
+  if (modeFileBtn) {
+    modeFileBtn.addEventListener("click", () => {
+      window.parent.postMessage(
+        {
+          type: "DP_SWITCH_TAB",
+          tab: "file",
+          studentName: studentNameInput.value.trim(),
+          desc: achDescInput ? achDescInput.value.trim() : "",
+          badge: achBadgeInput ? achBadgeInput.value.trim() : "",
+          year: achYearInput ? achYearInput.value.trim() : ""
+        },
+        window.location.origin
+      );
+    });
+  }
 
   window.addEventListener("message", (event) => {
     if (event.origin !== window.location.origin) return;
@@ -187,6 +218,9 @@ async function bootstrap() {
     if (!msg || msg.type !== "DP_CARD_INIT") return;
     if (msg.studentName) studentNameInput.value = msg.studentName;
     if (msg.contestName) contestNameInput.value = msg.contestName;
+    if (typeof msg.desc === "string" && achDescInput) achDescInput.value = msg.desc;
+    if (typeof msg.badge === "string" && achBadgeInput && msg.badge) achBadgeInput.value = msg.badge;
+    if (typeof msg.year === "string" && achYearInput && msg.year) achYearInput.value = msg.year;
     editor.updateTexts(readFormValues());
   });
 
@@ -195,16 +229,19 @@ async function bootstrap() {
       const dataUrl = editor.renderCleanDataUrl(0.6, "jpeg", 0.84);
       window.parent.postMessage(
         {
-          type: "DP_CARD_READY",
+          type: "DP_CARD_SAVE",
           dataUrl,
           studentName: studentNameInput.value.trim(),
+          desc: achDescInput ? achDescInput.value.trim() : "",
+          badge: achBadgeInput ? achBadgeInput.value.trim() : "",
+          year: achYearInput ? achYearInput.value.trim() : "",
           contestName: contestNameInput.value.trim(),
           contestSub: contestSubInput.value.trim(),
           studentClass: studentClassInput.value.trim()
         },
         window.location.origin
       );
-      setStatus("Foto card diterapkan ke form pencapaian.");
+      setStatus("Menyimpan pencapaian...");
     } else {
       editor.exportPng(studentNameInput.value);
       setStatus("PNG 2x berhasil diunduh.");

@@ -8,6 +8,11 @@
 <body>
   <div class="app">
     <aside class="sidebar">
+      <div class="mode-switch" id="modeSwitch" hidden>
+        <button type="button" class="mode-switch-btn" id="modeFileBtn">Pilih File</button>
+        <button type="button" class="mode-switch-btn is-active" id="modeAutoBtn">Edit Card Otomatis</button>
+      </div>
+
       <div class="panel-group">
         <label class="field-label" for="photoInput">Foto Siswa <span class="req-star" aria-hidden="true">*</span></label>
         <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Unggah foto siswa">
@@ -55,10 +60,26 @@
           <label class="field-label" for="studentClassInput">Kelas <span class="req-star" aria-hidden="true">*</span></label>
           <input type="text" id="studentClassInput" value="LOREM IPSUM" placeholder="Contoh: LOREM IPSUM" autocomplete="off" required>
         </div>
+
+        <div class="field" id="achDescField" hidden>
+          <label class="field-label" for="achDescInput">Deskripsi Singkat <span class="req-star" aria-hidden="true">*</span></label>
+          <textarea id="achDescInput" rows="2" placeholder="Contoh: Juara 1 Olimpiade Matematika Tingkat Kota Makassar."></textarea>
+        </div>
+
+        <div class="field-row-2" id="achMetaFields" hidden>
+          <div class="field">
+            <label class="field-label" for="achBadgeInput">Kategori / Medali <span class="req-star" aria-hidden="true">*</span></label>
+            <input type="text" id="achBadgeInput" value="Gold Medal" placeholder="Gold Medal" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="field-label" for="achYearInput">Tahun <span class="req-star" aria-hidden="true">*</span></label>
+            <input type="text" id="achYearInput" value="2026" maxlength="10" autocomplete="off">
+          </div>
+        </div>
       </div>
 
       <div class="actions-single">
-        <button type="button" class="btn btn-primary" id="downloadBtn">Gunakan Foto Card</button>
+        <button type="button" class="btn btn-primary" id="downloadBtn">Simpan</button>
       </div>
     </aside>
 
