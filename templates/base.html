@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=134">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=135">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -135,10 +135,6 @@
       </nav>
 
       <div class="navbar-actions">
-        <button type="button" class="dp-cmd-trigger" id="dpCmdTrigger" aria-label="Cari dan Aksi Cepat" title="Cari &amp; Aksi Cepat">
-          <span class="search-icon">{{ icon('search') }}</span>
-          <span class="dp-cmd-placeholder">Cari...</span>
-        </button>
         <div class="dp-notif-wrap" id="dpNotifWrap">
           <button type="button" class="notif-bell-btn dp-fc-bell" id="dpNotifToggleBtn" title="Notifikasi" aria-label="Notifikasi" aria-expanded="false" aria-controls="dpNotifDropdown">
             {{ icon('bell') }}
@@ -1110,20 +1106,11 @@
           if (settingsDropup && settingsDropup.open && !settingsDropup.contains(e.target)) {
             settingsDropup.open = false;
           }
-          document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-wrap").forEach((wrap) => {
-            if (!wrap.contains(e.target)) {
-              const btn = wrap.querySelector(".dp-bottom-dropup-btn");
-              const menu = wrap.querySelector(".dp-bottom-dropup-menu");
-              if (menu) menu.hidden = true;
-              if (btn) btn.setAttribute("aria-expanded", "false");
-            }
-          });
-        });
-
-        document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-btn").forEach((btn) => {
-          btn.addEventListener("click", (e) => {
+          const dropBtn = e.target && e.target.closest ? e.target.closest("#dpMobileBottomNav .dp-bottom-dropup-btn") : null;
+          if (dropBtn) {
+            e.preventDefault();
             e.stopPropagation();
-            const wrap = btn.closest(".dp-bottom-dropup-wrap");
+            const wrap = dropBtn.closest(".dp-bottom-dropup-wrap");
             const menu = wrap ? wrap.querySelector(".dp-bottom-dropup-menu") : null;
             if (!menu) return;
             const willOpen = menu.hidden;
@@ -1134,16 +1121,43 @@
               if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
             });
             menu.hidden = !willOpen;
-            btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+            dropBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+            return;
+          }
+          const dropLink = e.target && e.target.closest ? e.target.closest("#dpMobileBottomNav .dp-bottom-dropup-menu a") : null;
+          if (dropLink) {
+            document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-menu").forEach((m) => { m.hidden = true; });
+            document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-btn").forEach((b) => { b.setAttribute("aria-expanded", "false"); });
+            return;
+          }
+          document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-wrap").forEach((wrap) => {
+            if (!wrap.contains(e.target)) {
+              const btn = wrap.querySelector(".dp-bottom-dropup-btn");
+              const menu = wrap.querySelector(".dp-bottom-dropup-menu");
+              if (menu) menu.hidden = true;
+              if (btn) btn.setAttribute("aria-expanded", "false");
+            }
           });
         });
 
-        document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-menu a").forEach((link) => {
-          link.addEventListener("click", () => {
-            document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-menu").forEach((m) => { m.hidden = true; });
-            document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-btn").forEach((b) => { b.setAttribute("aria-expanded", "false"); });
+        function applyMobileTableLabels() {
+          document.querySelectorAll("table.table-desi").forEach((tbl) => {
+            const headers = Array.from(tbl.querySelectorAll("thead th")).map((th) => (th.textContent || "").trim());
+            if (!headers.length) return;
+            tbl.querySelectorAll("tbody tr").forEach((tr) => {
+              const cells = Array.from(tr.children);
+              if (cells.length <= 1 && cells[0] && cells[0].hasAttribute("colspan")) return;
+              cells.forEach((td, idx) => {
+                if (td.classList.contains("dp-sel-col")) return;
+                const lbl = headers[idx] || "";
+                if (lbl) td.setAttribute("data-label", lbl);
+              });
+            });
           });
-        });
+        }
+
+        applyMobileTableLabels();
+        document.addEventListener("dp:navigated", applyMobileTableLabels);
 
         document.querySelectorAll(".dp-shell-floating-nav a.dp-dash-pill-link:not(.is-active), .dp-shell-floating-nav a.dp-brand-home-link").forEach((link) => {
           link.addEventListener("click", () => {

@@ -8478,6 +8478,11 @@ html.dp-scroll-lock body {
 
   .mobile-bottom-nav {
     display: flex !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1050;
     align-items: center;
     justify-content: space-around;
     height: calc(64px + env(safe-area-inset-bottom, 0px));
@@ -8486,6 +8491,12 @@ html.dp-scroll-lock body {
     border-top: 1px solid #E2E8F0;
     box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
     overflow: visible !important;
+  }
+
+  .dp-bottom-dropup-btn {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 2;
   }
 
   .mobile-bottom-nav .mobile-bottom-item {
@@ -10475,24 +10486,109 @@ html.dp-instant-hash body {
 .dp-shell-with-floating-nav .nav-group-summary,
 .dp-shell-with-floating-nav .card-title,
 .dp-shell-with-floating-nav .btn,
-.dp-shell-with-floating-nav .badge,
+.dp-shell-with-floating-nav .badge {
+  white-space: nowrap;
+}
+
+.dp-shell-with-floating-nav .table-desi {
+  width: 100%;
+  table-layout: auto;
+}
+
 .dp-shell-with-floating-nav .table-desi th,
 .dp-shell-with-floating-nav .table-desi td {
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  padding: 9px 10px !important;
 }
 
 .dp-shell-with-floating-nav .table-desi td > div,
 .dp-shell-with-floating-nav .table-desi td > a,
 .dp-shell-with-floating-nav .table-desi td > span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 260px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .dp-shell-with-floating-nav .table-desi td > div:has(.btn) {
   max-width: none;
   overflow: visible;
+}
+
+@media (max-width: 768px) {
+  .dp-shell-with-floating-nav .table-responsive {
+    overflow-x: visible !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .dp-shell-with-floating-nav .table-desi,
+  .dp-shell-with-floating-nav .table-desi tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .dp-shell-with-floating-nav .table-desi thead {
+    display: none !important;
+  }
+
+  .dp-shell-with-floating-nav .table-desi tbody tr {
+    display: block;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  .dp-shell-with-floating-nav .table-desi tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .dp-shell-with-floating-nav .table-desi tbody td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 6px 0 !important;
+    border-bottom: 1px dashed #F1F5F9 !important;
+    text-align: right;
+  }
+
+  .dp-shell-with-floating-nav .table-desi tbody td:last-child {
+    border-bottom: none !important;
+    padding-bottom: 2px !important;
+  }
+
+  .dp-shell-with-floating-nav .table-desi tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748B;
+    text-align: left;
+    flex-shrink: 0;
+    max-width: 42%;
+  }
+
+  .dp-shell-with-floating-nav .table-desi tbody td[colspan] {
+    display: block;
+    text-align: center;
+    border-bottom: none !important;
+    padding: 16px 8px !important;
+  }
+
+  .dp-shell-with-floating-nav .table-desi tbody td.dp-sel-col {
+    display: none;
+    justify-content: flex-start;
+    border-bottom: none !important;
+    padding: 2px 0 4px !important;
+  }
+
+  .card.is-edit-mode .table-desi tbody td.dp-sel-col {
+    display: flex !important;
+  }
 }
 
 .dp-row-action-select {
