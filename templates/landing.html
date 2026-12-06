@@ -507,7 +507,7 @@
   </div>
 
   {% if current_user and current_user.role in ('admin', 'owner') %}
-  <div class="modal-overlay" id="dpAddAchievementModal" role="dialog" aria-modal="true" aria-labelledby="dpAddAchTitle">
+  <div class="modal-overlay" id="dpAddAchievementModal" role="dialog" aria-modal="true" aria-labelledby="dpAddAchTitle" style="gap: 18px; flex-wrap: wrap;">
     <div class="modal-dialog" id="dpAddAchievementDialog" style="max-width: 460px; transition: max-width 180ms ease;">
       <div class="modal-header">
         <div class="modal-title" id="dpAddAchTitle">Tambah Pencapaian</div>
@@ -546,9 +546,6 @@
                 <span id="dpAchFileName" style="font-size: 0.8rem; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Belum ada file dipilih</span>
               </div>
             </div>
-            <div id="dpAchPreviewWrap" style="margin-top: 10px; display: none; justify-content: center;">
-              <img id="dpAchPreviewImg" src="" alt="Preview Foto Poster" style="width: 112px; height: 140px; object-fit: cover; border-radius: 10px; border: 1px solid #CBD5E1; display: block;">
-            </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -560,6 +557,9 @@
       <div id="dpAchCardEditorPane" style="display: none; flex-direction: column; height: min(78dvh, 720px);">
         <iframe id="dpAchCardFrame" title="Editor Card Pencapaian" data-src="{{ url_for('static', filename='card-pencapaian/index.html') }}?v=135" style="width: 100%; flex: 1; min-height: 0; border: 0; display: block;"></iframe>
       </div>
+    </div>
+    <div id="dpAchPreviewWrap" style="display: none; flex-shrink: 0;">
+      <img id="dpAchPreviewImg" src="" alt="Preview Foto Poster" style="width: 240px; max-height: 76dvh; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; box-shadow: 0 20px 44px rgba(15, 23, 42, 0.36); display: block;">
     </div>
   </div>
 
@@ -1156,7 +1156,7 @@
           achPreviewImg.onclick = isAuto ? function () { window.setAchCardMode(true); } : null;
         }
         if (achPreviewWrap) {
-          achPreviewWrap.style.display = activePreview ? "flex" : "none";
+          achPreviewWrap.style.display = (activePreview && !achCardEditorOpen) ? "block" : "none";
         }
       }
 
@@ -1215,6 +1215,7 @@
         achForm.style.display = achCardEditorOpen ? "none" : "";
         achCardPane.style.display = achCardEditorOpen ? "flex" : "none";
         achDialog.style.maxWidth = achCardEditorOpen ? "min(94vw, 1020px)" : "460px";
+        updateAchPhotoTabUI();
         achDialog.style.width = achCardEditorOpen ? "min(94vw, 1020px)" : "";
         if (achHeaderBtn) {
           achHeaderBtn.innerHTML = achCardEditorOpen ? achBackIconSvg : achCloseIconSvg;
