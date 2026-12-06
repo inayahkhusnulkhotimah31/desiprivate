@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=133">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=134">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -117,18 +117,13 @@
     {% set role_nav_map = {'admin': ('Admin', url_for('admin.dashboard')), 'owner': ('Owner', url_for('owner.dashboard')), 'mentor': ('Mentor', url_for('mentor.dashboard')), 'parent': ('Orang Tua', url_for('parent.dashboard'))} %}
     {% set role_pair = role_nav_map.get(current_user.role) %}
     <header class="dp-shell-floating-nav">
-      <div class="dp-shell-nav-left">
-        <button type="button" class="dp-mobile-sidebar-btn" id="mobileToggleBtn" aria-label="Buka sidebar" title="Buka Sidebar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-        </button>
-        <button type="button" class="dp-brand" id="dpSidebarCollapseBtn" aria-label="Buka atau lipat sidebar" title="Buka / Lipat Sidebar" style="background: none; border: none; padding: 0; cursor: pointer;">
-          <img src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}" class="dp-brand-logo-photo" width="38" height="38" draggable="false" decoding="async" alt="Logo DESI PRIVATE">
-          <div class="dp-brand-name">
-            <span class="dp-brand-title"><span class="dp-brand-desi">DESI</span> <span class="dp-brand-privat">PRIVATE</span></span>
-            <span class="dp-brand-version" aria-label="Versi {{ site_settings.app_version }}">{{ site_settings.app_version }}</span>
-          </div>
-        </button>
-      </div>
+      <button type="button" class="dp-brand" id="dpSidebarCollapseBtn" aria-label="Buka atau lipat sidebar" title="Buka / Lipat Sidebar" style="background: none; border: none; padding: 0; cursor: pointer;">
+        <img src="{{ url_for('static', filename='images/client/logo_desi_privat.webp') }}" class="dp-brand-logo-photo" width="38" height="38" draggable="false" decoding="async" alt="Logo DESI PRIVATE">
+        <div class="dp-brand-name">
+          <span class="dp-brand-title"><span class="dp-brand-desi">DESI</span> <span class="dp-brand-privat">PRIVATE</span></span>
+          <span class="dp-brand-version" aria-label="Versi {{ site_settings.app_version }}">{{ site_settings.app_version }}</span>
+        </div>
+      </button>
 
       <nav class="dp-dash-pill-nav" aria-label="Navigasi Utama">
         <a href="/#hero" class="dp-dash-pill-link">Beranda</a>
@@ -420,57 +415,159 @@
       <div class="dp-mobile-menu-sheet-body" id="dpMobileMenuBody"></div>
     </div>
 
-    <nav class="mobile-bottom-nav">
+    <nav class="mobile-bottom-nav" id="dpMobileBottomNav" aria-label="Navigasi Bawah">
       {% if current_user.role == 'admin' %}
-        <a href="{{ url_for('admin.dashboard') }}" class="mobile-bottom-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+        {% set ep = request.endpoint or '' %}
+        {% set is_data_active = ('admin.student' in ep) or ('admin.parents' in ep) or ('admin.mentors' in ep) or ('admin.programs' in ep) or ('admin.bills' in ep) or ('admin.payments' in ep) %}
+        {% set is_settings_active = ('admin.accounts' in ep) or ('admin.audit_logs' in ep) or ('admin.backups' in ep) or (ep == 'auth.site_settings_page') %}
+        <a href="{{ url_for('admin.dashboard') }}" class="mobile-bottom-item {% if ep == 'admin.dashboard' %}active{% endif %}">
           <span class="bottom-icon">{{ icon('dashboard') }}</span>
-          <span>Dashboard</span>
+          <span>Ringkasan</span>
         </a>
-        <a href="{{ url_for('admin.schedules') }}" class="mobile-bottom-item {% if request.endpoint and 'admin.schedules' in request.endpoint %}active{% endif %}">
-          <span class="bottom-icon">{{ icon('calendar') }}</span>
+        <a href="{{ url_for('admin.schedules') }}" class="mobile-bottom-item {% if 'admin.schedules' in ep %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('calendar-check') }}</span>
           <span>Jadwal</span>
         </a>
-        <a href="{{ url_for('admin.students') }}" class="mobile-bottom-item {% if request.endpoint and 'admin.student' in request.endpoint %}active{% endif %}">
-          <span class="bottom-icon">{{ icon('student') }}</span>
-          <span>Siswa</span>
-        </a>
-      {% elif current_user.role == 'owner' %}
-        <a href="{{ url_for('owner.dashboard') }}" class="mobile-bottom-item {% if request.endpoint == 'owner.dashboard' %}active{% endif %}">
+        <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--center">
+          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if is_data_active %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+            <span class="dp-bottom-center-outer">
+              <span class="dp-bottom-center-inner">{{ icon('users') }}</span>
+            </span>
+            <span class="dp-bottom-center-lbl">Data</span>
+          </button>
+          <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--center" hidden>
+            <a href="{{ url_for('admin.students') }}" class="dp-bottom-dropup-item {% if 'admin.student' in ep %}is-active{% endif %}">{{ icon('graduation-cap') }}<span>Siswa</span></a>
+            <a href="{{ url_for('admin.parents') }}" class="dp-bottom-dropup-item {% if 'admin.parents' in ep %}is-active{% endif %}">{{ icon('family') }}<span>Wali</span></a>
+            <a href="{{ url_for('admin.mentors') }}" class="dp-bottom-dropup-item {% if 'admin.mentors' in ep %}is-active{% endif %}">{{ icon('user-check') }}<span>Mentor</span></a>
+            <a href="{{ url_for('admin.programs') }}" class="dp-bottom-dropup-item {% if 'admin.programs' in ep %}is-active{% endif %}">{{ icon('book') }}<span>Program</span></a>
+            <a href="{{ url_for('admin.bills') }}" class="dp-bottom-dropup-item {% if 'admin.bills' in ep or 'admin.payments' in ep %}is-active{% endif %}">{{ icon('receipt') }}<span>Tagihan</span></a>
+          </div>
+        </div>
+        <a href="{{ url_for('admin.reports') }}" class="mobile-bottom-item {% if 'admin.reports' in ep %}active{% endif %}">
           <span class="bottom-icon">{{ icon('trending-up') }}</span>
-          <span>Supervisi</span>
+          <span>Laporan</span>
         </a>
-        <a href="{{ url_for('owner.attendance') }}" class="mobile-bottom-item {% if request.endpoint and 'owner.attendance' in request.endpoint %}active{% endif %}">
-          <span class="bottom-icon">{{ icon('clipboard') }}</span>
+        <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--right">
+          <button type="button" class="mobile-bottom-item dp-bottom-dropup-btn {% if is_settings_active %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+            <span class="bottom-icon">{{ icon('settings') }}</span>
+            <span>Pengaturan</span>
+          </button>
+          <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--right" hidden>
+            <a href="{{ url_for('auth.site_settings_page') }}" class="dp-bottom-dropup-item {% if ep == 'auth.site_settings_page' %}is-active{% endif %}">{{ icon('settings') }}<span>Website</span></a>
+            <a href="{{ url_for('admin.accounts') }}" class="dp-bottom-dropup-item {% if 'admin.accounts' in ep %}is-active{% endif %}">{{ icon('key') }}<span>Akun</span></a>
+            <a href="{{ url_for('admin.audit_logs') }}" class="dp-bottom-dropup-item {% if 'admin.audit_logs' in ep %}is-active{% endif %}">{{ icon('history') }}<span>Aktivitas</span></a>
+            <a href="{{ url_for('admin.backups') }}" class="dp-bottom-dropup-item {% if 'admin.backups' in ep %}is-active{% endif %}">{{ icon('backup') }}<span>Cadangan</span></a>
+          </div>
+        </div>
+      {% elif current_user.role == 'owner' %}
+        {% set ep = request.endpoint or '' %}
+        {% set is_dir_active = ep in ('owner.students', 'owner.mentors', 'owner.parents', 'owner.admins', 'owner.schedules') %}
+        {% set is_fin_active = ('owner.bills' in ep) or ('owner.payments' in ep) or ('owner.honor' in ep) or ('owner.finance' in ep) %}
+        {% set is_owner_settings_active = (ep == 'auth.site_settings_page') or (ep == 'owner.audit_logs') %}
+        <a href="{{ url_for('owner.dashboard') }}" class="mobile-bottom-item {% if ep == 'owner.dashboard' %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('dashboard') }}</span>
+          <span>Ringkasan</span>
+        </a>
+        <a href="{{ url_for('owner.attendance') }}" class="mobile-bottom-item {% if 'owner.attendance' in ep %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('calendar-check') }}</span>
           <span>Absensi</span>
         </a>
-        <a href="{{ url_for('owner.honor') }}" class="mobile-bottom-item {% if request.endpoint and 'owner.honor' in request.endpoint %}active{% endif %}">
-          <span class="bottom-icon">{{ icon('credit-card') }}</span>
-          <span>Honor</span>
-        </a>
+        <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--center">
+          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if is_dir_active %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+            <span class="dp-bottom-center-outer">
+              <span class="dp-bottom-center-inner">{{ icon('users') }}</span>
+            </span>
+            <span class="dp-bottom-center-lbl">Data</span>
+          </button>
+          <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--center" hidden>
+            <a href="{{ url_for('owner.students') }}" class="dp-bottom-dropup-item {% if ep == 'owner.students' %}is-active{% endif %}">{{ icon('graduation-cap') }}<span>Siswa</span></a>
+            <a href="{{ url_for('owner.mentors') }}" class="dp-bottom-dropup-item {% if ep == 'owner.mentors' %}is-active{% endif %}">{{ icon('user-check') }}<span>Mentor</span></a>
+            <a href="{{ url_for('owner.parents') }}" class="dp-bottom-dropup-item {% if ep == 'owner.parents' %}is-active{% endif %}">{{ icon('family') }}<span>Wali</span></a>
+            <a href="{{ url_for('owner.admins') }}" class="dp-bottom-dropup-item {% if ep == 'owner.admins' %}is-active{% endif %}">{{ icon('key') }}<span>Admin</span></a>
+            <a href="{{ url_for('owner.schedules') }}" class="dp-bottom-dropup-item {% if ep == 'owner.schedules' %}is-active{% endif %}">{{ icon('calendar') }}<span>Jadwal</span></a>
+          </div>
+        </div>
+        <div class="dp-bottom-dropup-wrap">
+          <button type="button" class="mobile-bottom-item dp-bottom-dropup-btn {% if is_fin_active %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+            <span class="bottom-icon">{{ icon('trending-up') }}</span>
+            <span>Keuangan</span>
+          </button>
+          <div class="dp-bottom-dropup-menu" hidden>
+            <a href="{{ url_for('owner.bills') }}" class="dp-bottom-dropup-item {% if 'owner.bills' in ep or 'owner.payments' in ep %}is-active{% endif %}">{{ icon('receipt') }}<span>Tagihan</span></a>
+            <a href="{{ url_for('owner.honor') }}" class="dp-bottom-dropup-item {% if 'owner.honor' in ep %}is-active{% endif %}">{{ icon('credit-card') }}<span>Honor</span></a>
+            <a href="{{ url_for('owner.finance_report') }}" class="dp-bottom-dropup-item {% if 'owner.finance' in ep %}is-active{% endif %}">{{ icon('trending-up') }}<span>Kas</span></a>
+          </div>
+        </div>
+        <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--right">
+          <button type="button" class="mobile-bottom-item dp-bottom-dropup-btn {% if is_owner_settings_active %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+            <span class="bottom-icon">{{ icon('settings') }}</span>
+            <span>Pengaturan</span>
+          </button>
+          <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--right" hidden>
+            <a href="{{ url_for('auth.site_settings_page') }}" class="dp-bottom-dropup-item {% if ep == 'auth.site_settings_page' %}is-active{% endif %}">{{ icon('settings') }}<span>Website</span></a>
+            <a href="{{ url_for('owner.audit_logs') }}" class="dp-bottom-dropup-item {% if ep == 'owner.audit_logs' %}is-active{% endif %}">{{ icon('history') }}<span>Aktivitas</span></a>
+          </div>
+        </div>
       {% elif current_user.role == 'mentor' %}
-        <a href="{{ url_for('mentor.dashboard') }}" class="mobile-bottom-item {% if request.endpoint == 'mentor.dashboard' %}active{% endif %}">
-          <span class="bottom-icon">{{ icon('home') }}</span>
-          <span>Beranda</span>
+        {% set ep = request.endpoint or '' %}
+        {% set is_mentor_data = ep in ('mentor.students', 'mentor.availability', 'mentor.progress') %}
+        <a href="{{ url_for('mentor.dashboard') }}" class="mobile-bottom-item {% if ep == 'mentor.dashboard' %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('dashboard') }}</span>
+          <span>Ringkasan</span>
         </a>
-        <a href="{{ url_for('mentor.attendance') }}" class="mobile-bottom-item {% if request.endpoint == 'mentor.attendance' %}active{% endif %}">
+        <a href="{{ url_for('mentor.schedules') }}" class="mobile-bottom-item {% if ep == 'mentor.schedules' %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('calendar-check') }}</span>
+          <span>Jadwal</span>
+        </a>
+        <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--center">
+          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if is_mentor_data %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+            <span class="dp-bottom-center-outer">
+              <span class="dp-bottom-center-inner">{{ icon('graduation-cap') }}</span>
+            </span>
+            <span class="dp-bottom-center-lbl">Siswa</span>
+          </button>
+          <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--center" hidden>
+            <a href="{{ url_for('mentor.students') }}" class="dp-bottom-dropup-item {% if ep == 'mentor.students' %}is-active{% endif %}">{{ icon('graduation-cap') }}<span>Daftar Siswa</span></a>
+            <a href="{{ url_for('mentor.availability') }}" class="dp-bottom-dropup-item {% if ep == 'mentor.availability' %}is-active{% endif %}">{{ icon('clock') }}<span>Ketersediaan</span></a>
+            <a href="{{ url_for('mentor.progress') }}" class="dp-bottom-dropup-item {% if ep == 'mentor.progress' %}is-active{% endif %}">{{ icon('pencil') }}<span>Perkembangan</span></a>
+          </div>
+        </div>
+        <a href="{{ url_for('mentor.attendance') }}" class="mobile-bottom-item {% if ep == 'mentor.attendance' %}active{% endif %}">
           <span class="bottom-icon">{{ icon('check-circle') }}</span>
           <span>Absensi</span>
         </a>
-        <a href="{{ url_for('mentor.schedules') }}" class="mobile-bottom-item {% if request.endpoint == 'mentor.schedules' %}active{% endif %}">
-          <span class="bottom-icon">{{ icon('calendar') }}</span>
-          <span>Jadwal</span>
+        <a href="{{ url_for('mentor.progress') }}" class="mobile-bottom-item {% if ep == 'mentor.progress' %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('pencil') }}</span>
+          <span>Laporan</span>
         </a>
       {% elif current_user.role == 'parent' %}
-        <a href="{{ url_for('parent.dashboard') }}" class="mobile-bottom-item {% if request.endpoint == 'parent.dashboard' %}active{% endif %}">
-          <span class="bottom-icon">{{ icon('home') }}</span>
-          <span>Beranda</span>
+        {% set ep = request.endpoint or '' %}
+        <a href="{{ url_for('parent.dashboard') }}" class="mobile-bottom-item {% if ep == 'parent.dashboard' %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('dashboard') }}</span>
+          <span>Ringkasan</span>
         </a>
-        <a href="{{ url_for('parent.schedules') }}" class="mobile-bottom-item {% if request.endpoint == 'parent.schedules' %}active{% endif %}">
-          <span class="bottom-icon">{{ icon('calendar') }}</span>
+        <a href="{{ url_for('parent.schedules') }}" class="mobile-bottom-item {% if ep == 'parent.schedules' %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('calendar-check') }}</span>
           <span>Jadwal</span>
         </a>
-        <a href="{{ url_for('parent.bills') }}" class="mobile-bottom-item {% if request.endpoint == 'parent.bills' %}active{% endif %}">
-          <span class="bottom-icon">{{ icon('credit-card') }}</span>
+        <div class="dp-bottom-dropup-wrap dp-bottom-dropup-wrap--center">
+          <button type="button" class="mobile-bottom-item dp-bottom-center-btn dp-bottom-dropup-btn {% if ep in ('parent.attendance', 'parent.progress') %}active{% endif %}" aria-expanded="false" aria-haspopup="true">
+            <span class="dp-bottom-center-outer">
+              <span class="dp-bottom-center-inner">{{ icon('trending-up') }}</span>
+            </span>
+            <span class="dp-bottom-center-lbl">Ananda</span>
+          </button>
+          <div class="dp-bottom-dropup-menu dp-bottom-dropup-menu--center" hidden>
+            <a href="{{ url_for('parent.attendance') }}" class="dp-bottom-dropup-item {% if ep == 'parent.attendance' %}is-active{% endif %}">{{ icon('check-circle') }}<span>Kehadiran</span></a>
+            <a href="{{ url_for('parent.progress') }}" class="dp-bottom-dropup-item {% if ep == 'parent.progress' %}is-active{% endif %}">{{ icon('trending-up') }}<span>Perkembangan</span></a>
+          </div>
+        </div>
+        <a href="{{ url_for('parent.attendance') }}" class="mobile-bottom-item {% if ep == 'parent.attendance' %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('check-circle') }}</span>
+          <span>Kehadiran</span>
+        </a>
+        <a href="{{ url_for('parent.bills') }}" class="mobile-bottom-item {% if ep == 'parent.bills' %}active{% endif %}">
+          <span class="bottom-icon">{{ icon('receipt') }}</span>
           <span>Tagihan</span>
         </a>
       {% endif %}
@@ -1013,6 +1110,39 @@
           if (settingsDropup && settingsDropup.open && !settingsDropup.contains(e.target)) {
             settingsDropup.open = false;
           }
+          document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-wrap").forEach((wrap) => {
+            if (!wrap.contains(e.target)) {
+              const btn = wrap.querySelector(".dp-bottom-dropup-btn");
+              const menu = wrap.querySelector(".dp-bottom-dropup-menu");
+              if (menu) menu.hidden = true;
+              if (btn) btn.setAttribute("aria-expanded", "false");
+            }
+          });
+        });
+
+        document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const wrap = btn.closest(".dp-bottom-dropup-wrap");
+            const menu = wrap ? wrap.querySelector(".dp-bottom-dropup-menu") : null;
+            if (!menu) return;
+            const willOpen = menu.hidden;
+            document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-wrap").forEach((other) => {
+              const otherBtn = other.querySelector(".dp-bottom-dropup-btn");
+              const otherMenu = other.querySelector(".dp-bottom-dropup-menu");
+              if (otherMenu) otherMenu.hidden = true;
+              if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+            });
+            menu.hidden = !willOpen;
+            btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+          });
+        });
+
+        document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-menu a").forEach((link) => {
+          link.addEventListener("click", () => {
+            document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-menu").forEach((m) => { m.hidden = true; });
+            document.querySelectorAll("#dpMobileBottomNav .dp-bottom-dropup-btn").forEach((b) => { b.setAttribute("aria-expanded", "false"); });
+          });
         });
 
         document.querySelectorAll(".dp-shell-floating-nav a.dp-dash-pill-link:not(.is-active), .dp-shell-floating-nav a.dp-brand-home-link").forEach((link) => {
