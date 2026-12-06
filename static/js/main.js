@@ -263,6 +263,22 @@ document.addEventListener("focusout", function (e) {
       wrap.appendChild(inp);
       inp.style.setProperty("padding-left", "38px", "important");
     });
+
+    const keepUpper = /^(INV|KW|BRI|BCA|BNI|BSI|BTN|CIMB|OVO|QRIS|SD|SMP|SMA|SMK|SNBT|UTBK|IPA|IPS|MTK|WITA|WIB|WIT|ID|WA|HP|PR|PTN|KGB|TK|PAUD|DESI|PRIVATE)$/;
+    const nameEls = scope.querySelectorAll(".table-desi td strong, .table-desi td a, .dp-agenda-item strong, .dp-sublist-top strong");
+    nameEls.forEach(function (el) {
+      if (el.dataset.dpNameTinted || el.children.length > 0) return;
+      if (el.closest(".badge, code, .dp-bank-number") || el.classList.contains("dp-tabular")) return;
+      const raw = (el.textContent || "").trim();
+      if (!raw || raw.length < 3 || /\d/.test(raw) || raw.indexOf("@") !== -1) return;
+      if (raw !== raw.toUpperCase()) return;
+      const words = raw.split(/\s+/);
+      if (words.every(function (w) { return keepUpper.test(w.replace(/[^A-Z]/g, "")); })) return;
+      el.dataset.dpNameTinted = "1";
+      el.textContent = raw.toLowerCase().replace(/(^|[\s.-])([a-z])/g, function (_, sep, ch) {
+        return sep + ch.toUpperCase();
+      });
+    });
   }
 
   let timer = null;

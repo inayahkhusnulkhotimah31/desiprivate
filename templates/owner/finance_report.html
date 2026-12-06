@@ -31,21 +31,18 @@
   }
 </style>
 
-<div class="dp-bill-kpis" style="margin-bottom: 12px;">
+<div class="dp-bill-kpis">
   <div class="dp-bill-kpi" onclick="filterFinanceType('masuk')" style="cursor: pointer;" title="Filter uang masuk">
-    <div class="dp-bill-kpi-label">Total Uang Masuk</div>
-    <div class="dp-bill-kpi-val dp-tabular" style="color: #15803d;">Rp {{ "{:,.0f}".format(report.total_income).replace(",", ".") }}</div>
-    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">{{ report.income_records|length }} transaksi wali murid</div>
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total uang masuk</span><span class="dp-bill-kpi-sub">{{ report.income_records|length }} transaksi</span></div>
+    <div class="dp-bill-kpi-val dp-tabular">Rp {{ "{:,.0f}".format(report.total_income).replace(",", ".") }}</div>
   </div>
   <div class="dp-bill-kpi" onclick="filterFinanceType('keluar')" style="cursor: pointer;" title="Filter uang keluar">
-    <div class="dp-bill-kpi-label">Total Uang Keluar</div>
-    <div class="dp-bill-kpi-val dp-tabular" style="color: #b91c1c;">Rp {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }}</div>
-    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">{{ report.expense_records|length }} pencairan honor &amp; kas</div>
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total uang keluar</span><span class="dp-bill-kpi-sub">{{ report.expense_records|length }} transaksi</span></div>
+    <div class="dp-bill-kpi-val dp-tabular">Rp {{ "{:,.0f}".format(report.total_expense).replace(",", ".") }}</div>
   </div>
   <div class="dp-bill-kpi" onclick="filterFinanceType('all')" style="cursor: pointer;" title="Lihat semua mutasi">
-    <div class="dp-bill-kpi-label">Saldo Kas Bersih</div>
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Saldo kas bersih</span><span class="dp-bill-kpi-sub">{{ report.transactions|length }} mutasi</span></div>
     <div class="dp-bill-kpi-val dp-tabular">Rp {{ "{:,.0f}".format(report.net_balance).replace(",", ".") }}</div>
-    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">{{ report.transactions|length }} total mutasi</div>
   </div>
 </div>
 

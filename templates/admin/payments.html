@@ -5,18 +5,18 @@
 
 {% block content %}
 {% set total_paid_filtered = payments|sum(attribute='amount') if payments else 0 %}
-<div class="dp-bill-kpis" style="margin-bottom: 12px;">
+<div class="dp-bill-kpis">
   <div class="dp-bill-kpi">
-    <div class="dp-bill-kpi-label">Total Transaksi</div>
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total transaksi</span></div>
     <div class="dp-bill-kpi-val dp-tabular">{{ payments|length }}</div>
   </div>
   <div class="dp-bill-kpi">
-    <div class="dp-bill-kpi-label">Total Nominal Tercatat</div>
-    <div class="dp-bill-kpi-val dp-tabular" style="color: #15803D;">Rp {{ "{:,.0f}".format(total_paid_filtered).replace(",", ".") }}</div>
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Total terkumpul</span></div>
+    <div class="dp-bill-kpi-val dp-tabular">Rp {{ "{:,.0f}".format(total_paid_filtered).replace(",", ".") }}</div>
   </div>
   <div class="dp-bill-kpi">
-    <div class="dp-bill-kpi-label">Cakupan Data</div>
-    <div class="dp-bill-kpi-val" style="font-size: 1rem;">{{ 'Terfilter' if (start_date or end_date or student_id or bill_id) else 'Semua Transaksi' }}</div>
+    <div class="dp-bill-kpi-top"><span class="dp-bill-kpi-lbl">Cakupan data</span></div>
+    <div class="dp-bill-kpi-val">{{ 'Terfilter' if (start_date or end_date or student_id or bill_id) else 'Semua' }}</div>
   </div>
 </div>
 

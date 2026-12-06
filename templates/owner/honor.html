@@ -96,7 +96,7 @@
               <strong style="color: var(--navy-dark); font-size: 14px;">{{ h.mentor_name }}</strong>
               {% if h.mentor_phone %}
                 <div style="font-size: 11.5px; color: var(--blue-brand); margin-top: 2px;">
-                  {{ icon('phone') }} <a href="{{ wa_direct_url(h.mentor_phone, site_settings.wa_tpl_mentor) }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="dp-tabular" style="color: inherit; text-decoration: none; font-weight: 600;">{{ h.mentor_phone|phone_indo }}</a>
+                  <a href="{{ wa_direct_url(h.mentor_phone, site_settings.wa_tpl_mentor) }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="dp-tabular" style="color: inherit; text-decoration: none; font-weight: 600;">{{ h.mentor_phone|phone_indo }}</a>
                 </div>
               {% endif %}
             </td>
