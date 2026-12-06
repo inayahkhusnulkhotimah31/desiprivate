@@ -1097,7 +1097,7 @@
           name: item.name || "",
           desc: item.desc || "",
           badge: item.badge || "Prestasi",
-          year: item.year || "2026",
+          year: item.year || String(new Date().getFullYear()),
           img: item.img || fallbackImg
         });
 
@@ -1415,7 +1415,7 @@
           const name = (document.getElementById("dpAchName").value || "").trim();
           const desc = (document.getElementById("dpAchDesc").value || "").trim();
           const badge = (document.getElementById("dpAchBadge").value || "").trim() || "Prestasi";
-          const year = (document.getElementById("dpAchYear").value || "").trim() || "2026";
+          const year = (document.getElementById("dpAchYear").value || "").trim() || String(new Date().getFullYear());
           const fileInput = document.getElementById("dpAchPhoto");
           const file = fileInput && fileInput.files && fileInput.files[0];
           if (!name || !desc) return;
