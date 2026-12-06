@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=139">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=140">
   <script type="speculationrules">
     {
       "prefetch": [{
@@ -1179,6 +1179,14 @@
               if (btn) btn.setAttribute("aria-expanded", "false");
             }
           });
+        });
+
+        document.addEventListener("change", (e) => {
+          if (window.innerWidth > 768) return;
+          const ctrl = e.target && e.target.closest ? e.target.closest(".filter-bar select, .filter-bar input[type='date'], .filter-bar input[type='month']") : null;
+          if (!ctrl) return;
+          const form = ctrl.closest("form.filter-bar");
+          if (form) form.submit();
         });
 
         document.querySelectorAll(".dp-shell-floating-nav a.dp-dash-pill-link:not(.is-active), .dp-shell-floating-nav a.dp-brand-home-link").forEach((link) => {
