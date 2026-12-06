@@ -1197,8 +1197,11 @@
         document.addEventListener("dp:navigated", syncSelectToggleIcons);
         document.addEventListener("click", (e) => {
           const tBtn = e.target && e.target.closest ? e.target.closest('button[id^="btnToggle"][id$="Edit"], #dpBankEditModeBtn') : null;
-          if (tBtn) window.setTimeout(syncSelectToggleIcons, 0);
-        });
+          if (tBtn) {
+            window.setTimeout(syncSelectToggleIcons, 0);
+            window.requestAnimationFrame(syncSelectToggleIcons);
+          }
+        }, true);
 
         document.addEventListener("change", (e) => {
           if (window.innerWidth > 768) return;
