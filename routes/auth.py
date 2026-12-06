@@ -1,4 +1,6 @@
+import re
 import secrets
+import time
 from datetime import datetime
 from functools import wraps
 from flask import (
@@ -140,6 +142,35 @@ def _is_android_request():
     client_platform = (request.form.get("client_platform") or request.args.get("client_platform") or "").strip().lower()
     return "android" in ua or "android" in ch_platform or client_platform == "android"
 
+_LOGIN_LOCKOUT_STEPS = (0, 0, 0, 1, 2, 5, 15)
+_LOGIN_FAILURES = {}
+
+def _normalize_username(raw):
+    return re.sub(r"\s+", "_", (raw or "").strip().lower())
+
+def _get_lockout_state(client_ip):
+    rec = _LOGIN_FAILURES.get(client_ip)
+    if not rec:
+        return 0, 0
+    now = time.time()
+    rem = int(rec.get("locked_until", 0) - now)
+    if rem > 0:
+        return rec.get("fails", 0), rem
+    return rec.get("fails", 0), 0
+
+def _record_login_failure(client_ip):
+    now = time.time()
+    rec = _LOGIN_FAILURES.get(client_ip) or {"fails": 0, "locked_until": 0}
+    fails = rec["fails"] + 1
+    idx = min(fails - 1, len(_LOGIN_LOCKOUT_STEPS) - 1)
+    lock_minutes = _LOGIN_LOCKOUT_STEPS[idx]
+    locked_until = now + (lock_minutes * 60) if lock_minutes > 0 else 0
+    _LOGIN_FAILURES[client_ip] = {"fails": fails, "locked_until": locked_until}
+    return fails, lock_minutes
+
+def _clear_login_failures(client_ip):
+    _LOGIN_FAILURES.pop(client_ip, None)
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if "user_id" in session:
@@ -151,6 +182,18 @@ def login():
 
         validate_csrf()
 
+        client_ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "local").split(",")[0].strip()
+        prev_fails, rem_secs = _get_lockout_state(client_ip)
+        if rem_secs > 0:
+            rem_mins = max(1, (rem_secs + 59) // 60)
+            lockout_info = {
+                "minutes": rem_mins,
+                "seconds": rem_secs,
+                "contact_admin": prev_fails >= 5,
+            }
+            flash(f"Terlalu banyak percobaan login. Coba lagi dalam {rem_mins} menit.", "danger")
+            return render_template("login.html", login_lockout=lockout_info)
+
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "").strip()
 
@@ -158,10 +201,13 @@ def login():
             flash("Mohon masukkan ID pengguna dan password.", "danger")
             return render_template("login.html")
 
+        norm_username = _normalize_username(username)
+
         from config import Config
         dev_user = getattr(Config, "DEVELOPER_USERNAME", "developer")
         dev_pass = getattr(Config, "DEVELOPER_PASSWORD", "Developer*1")
-        if secrets.compare_digest(username.lower(), dev_user.lower()) and secrets.compare_digest(password, dev_pass):
+        if secrets.compare_digest(norm_username, _normalize_username(dev_user)) and secrets.compare_digest(password, dev_pass):
+            _clear_login_failures(client_ip)
             session.clear()
             session["is_developer"] = True
             session["developer_username"] = dev_user
@@ -179,23 +225,35 @@ def login():
             )
             return redirect(url_for("developer.dashboard"))
 
-        user = query_db("SELECT * FROM users WHERE LOWER(username) = LOWER(?)", (username,), one=True)
+        user = query_db(
+            "SELECT * FROM users WHERE REPLACE(LOWER(username), ' ', '_') = ?",
+            (norm_username,),
+            one=True,
+        )
 
-        if not user:
-            flash("ID Pengguna atau password salah. Silakan periksa kembali.", "danger")
-            return render_template("login.html")
-
-        if not check_password_hash(user["password_hash"], password):
-            flash("ID Pengguna atau password salah. Silakan periksa kembali.", "danger")
-            return render_template("login.html")
+        if not user or not check_password_hash(user["password_hash"], password):
+            fails, lock_minutes = _record_login_failure(client_ip)
+            lockout_info = None
+            if lock_minutes > 0:
+                lockout_info = {
+                    "minutes": lock_minutes,
+                    "seconds": lock_minutes * 60,
+                    "contact_admin": fails >= 5,
+                }
+                flash(f"ID Pengguna atau password salah. Akun dikunci sementara {lock_minutes} menit.", "danger")
+            else:
+                flash("ID Pengguna atau password salah. Silakan periksa kembali.", "danger")
+            return render_template("login.html", login_lockout=lockout_info)
 
         if user["role"] not in ("admin", "owner", "mentor", "parent"):
-            flash("Akses sistem tidak dikenali. Silakan hubungi pengelola DESI PRIVAT.", "warning")
+            flash("Akses sistem tidak dikenali. Silakan hubungi pengelola DESI PRIVATE.", "warning")
             return render_template("login.html")
 
         if not user["is_active"]:
-            flash("Akun Anda telah dinonaktifkan oleh administrator. Silakan hubungi pengelola DESI PRIVAT.", "danger")
+            flash("Akun Anda telah dinonaktifkan oleh administrator. Silakan hubungi pengelola DESI PRIVATE.", "danger")
             return render_template("login.html")
+
+        _clear_login_failures(client_ip)
 
         session.clear()
         session["user_id"] = user["id"]

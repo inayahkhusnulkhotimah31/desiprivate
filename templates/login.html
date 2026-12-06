@@ -195,6 +195,25 @@
       } catch (_) {}
     })();
   </script>
-  <script src="{{ url_for('static', filename='js/main.js') }}?v=44" defer></script>
+  {% if login_lockout and login_lockout.contact_admin %}
+  <div class="modal-overlay active" id="dpLoginLockoutModal" role="dialog" aria-modal="true" style="display: flex;">
+    <div class="modal-dialog" style="max-width: 400px;">
+      <div class="modal-header">
+        <div class="modal-title">Batas Percobaan Login</div>
+        <button type="button" class="modal-close-btn" onclick="document.getElementById('dpLoginLockoutModal').style.display='none'" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0; font-size: 0.88rem; color: #334155; line-height: 1.55;">
+          Terlalu banyak percobaan login yang gagal. Akses login dikunci sementara selama <strong>{{ login_lockout.minutes }} menit</strong>. Jika Anda lupa kata sandi atau butuh bantuan, silakan hubungi Admin.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('dpLoginLockoutModal').style.display='none'">Tutup</button>
+        <a href="{{ site_settings.whatsapp_url }}?text=Halo%20Admin%20DESI%20PRIVATE,%20saya%20mengalami%20kendala%20login%20akun." target="_blank" rel="noopener noreferrer" class="btn btn-primary">Hubungi Admin</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=48" defer></script>
 </body>
 </html>

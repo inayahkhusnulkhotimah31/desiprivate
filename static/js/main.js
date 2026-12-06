@@ -57,6 +57,38 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
+document.addEventListener("input", function (e) {
+  const el = e.target;
+  if (!el || el.tagName !== "INPUT") return;
+  const nameAttr = (el.getAttribute("name") || "").toLowerCase();
+  const idAttr = (el.id || "").toLowerCase();
+
+  if (nameAttr === "username") {
+    const isLoginForm = Boolean(el.closest("form[action*='/login'], #loginForm") || window.location.pathname.indexOf("/login") === 0);
+    const pos = el.selectionStart || 0;
+    let nextVal = el.value.toLowerCase();
+    if (!isLoginForm) {
+      nextVal = nextVal.replace(/\s+/g, "_");
+    }
+    if (nextVal !== el.value) {
+      el.value = nextVal;
+      el.setSelectionRange(pos, pos);
+    }
+    return;
+  }
+
+  if (nameAttr === "full_name" || nameAttr === "account_name" || nameAttr === "parent_name" || nameAttr === "student_name" || idAttr === "dpachname") {
+    const pos = el.selectionStart || 0;
+    const nextVal = el.value.toLowerCase().replace(/(^|[\s.-])([a-z])/g, function (_, sep, ch) {
+      return sep + ch.toUpperCase();
+    });
+    if (nextVal !== el.value) {
+      el.value = nextVal;
+      el.setSelectionRange(pos, pos);
+    }
+  }
+});
+
 document.addEventListener("focusout", function (e) {
   const ta = e.target;
   if (!ta || (ta.id !== "dpProgDesc" && ta.id !== "dpProgFocus")) return;
