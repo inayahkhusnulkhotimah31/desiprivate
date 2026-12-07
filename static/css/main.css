@@ -13418,3 +13418,132 @@ html,
 body {
   overflow-x: clip;
 }
+
+.dp-parent-picker {
+  position: relative;
+}
+
+.dp-parent-search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dp-parent-search-row .dp-search-input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  color: #64748b;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.modal-body .dp-parent-search-input,
+.dp-parent-search-input {
+  padding-left: 38px !important;
+  padding-right: 34px !important;
+}
+
+.dp-parent-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dp-parent-clear-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.dp-parent-results {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 60;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  max-height: 256px;
+  overflow-y: auto;
+}
+
+.dp-parent-option {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  background: #ffffff !important;
+  padding: 9px 12px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.dp-parent-option:last-child {
+  border-bottom: none;
+}
+
+.dp-parent-option:hover,
+.dp-parent-option.is-active {
+  background: #f0f9ff;
+}
+
+.dp-parent-option-name {
+  font-weight: 600;
+  color: #083A54;
+}
+
+.dp-parent-option-phone {
+  font-size: 12px;
+  color: #0369A1;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.dp-parent-results-meta,
+.dp-parent-results-empty {
+  padding: 8px 12px;
+  font-size: 11.5px;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+.dp-parent-picked {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.dp-parent-picker [hidden] {
+  display: none !important;
+}

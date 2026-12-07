@@ -164,12 +164,23 @@
           </div>
 
           <div id="existingParentDiv">
-            <select class="form-select" id="stParentSelect" name="parent_id">
-              <option value="">Pilih orang tua / wali</option>
-              {% for pr in parents %}
-                <option value="{{ pr.id }}" {% if loop.first and parents|length == 1 %}selected{% endif %}>{{ pr.full_name }} ({{ pr.phone }})</option>
-              {% endfor %}
-            </select>
+            <div class="dp-parent-picker" id="stParentPicker">
+              <input type="hidden" id="stParentSelect" name="parent_id" value="{{ parents[0].id if parents|length == 1 else '' }}">
+              <div class="dp-parent-search-row">
+                <span class="dp-search-input-icon" aria-hidden="true">{{ icon('search') }}</span>
+                <input
+                  type="text"
+                  class="form-control dp-parent-search-input"
+                  id="stParentSearchInput"
+                  placeholder="Ketik nama wali atau no. HP untuk mencari..."
+                  autocomplete="off"
+                >
+                <button type="button" class="dp-parent-clear-btn" id="stParentClearBtn" data-no-auto-icon="1" title="Hapus pilihan" aria-label="Hapus pilihan" hidden>&times;</button>
+              </div>
+              <div class="dp-parent-picked" id="stParentPickedBadge" hidden></div>
+              <div class="dp-parent-results" id="stParentResults" hidden></div>
+            </div>
+            <script type="application/json" id="stParentsJson">[{% for pr in parents %}{"id":{{ pr.id|tojson }},"name":{{ (pr.full_name or '')|tojson }},"phone":{{ (pr.phone or '')|tojson }}}{% if not loop.last %},{% endif %}{% endfor %}]</script>
             <small style="font-size: 11px; color: var(--text-muted);">Satu wali murid dapat terhubung dengan beberapa siswa (kakak-beradik).</small>
           </div>
 
@@ -304,7 +315,8 @@ let isNewParent = false;
       existingDiv.style.display = "none";
       newDiv.style.display = "block";
       btn.innerHTML = {{ (icon('clipboard') + ' Pilih Wali Terdaftar')|tojson }};
-      if (parentSelect) parentSelect.value = "";
+      if (window.clearParentSearchPicker) window.clearParentSearchPicker("stParentPicker");
+      else if (parentSelect) parentSelect.value = "";
       if (newName) newName.setAttribute("required", "required");
       if (newPhone) newPhone.setAttribute("required", "required");
     } else {
@@ -475,6 +487,28 @@ let isNewParent = false;
       clearTimeout(dupTimeout);
       dupTimeout = setTimeout(performDuplicateCheck, 200);
     });
+  }
+  if (parentSelect) {
+    parentSelect.addEventListener("change", performDuplicateCheck);
+  }
+  function bootAdminParentPicker() {
+    if (typeof window.initParentSearchPicker === "function") {
+      window.initParentSearchPicker({
+        pickerId: "stParentPicker",
+        hiddenInputId: "stParentSelect",
+        searchInputId: "stParentSearchInput",
+        clearBtnId: "stParentClearBtn",
+        pickedBadgeId: "stParentPickedBadge",
+        resultsBoxId: "stParentResults",
+        dataElId: "stParentsJson",
+        newParentDivId: "newParentDiv"
+      });
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootAdminParentPicker);
+  } else {
+    bootAdminParentPicker();
   }
 
   let selectedStudentRow = null;

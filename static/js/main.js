@@ -1123,3 +1123,213 @@ if (document.readyState === "loading") {
 } else {
   initMain();
 }
+
+(function () {
+  if (typeof window.initParentSearchPicker === "function") return;
+  const pickers = {};
+
+  function normalizeDigits(v) {
+    return String(v || "").replace(/\D+/g, "");
+  }
+
+  window.clearParentSearchPicker = function (pickerId) {
+    const state = pickers[pickerId];
+    if (!state) return;
+    state.hiddenInput.value = "";
+    state.searchInput.value = "";
+    state.searchInput.setCustomValidity("");
+    state.clearBtn.hidden = true;
+    state.pickedBadge.hidden = true;
+    state.resultsBox.hidden = true;
+    state.resultsBox.replaceChildren();
+    state.activeIndex = -1;
+    state.hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+
+  window.initParentSearchPicker = function (cfg) {
+    const picker = document.getElementById(cfg.pickerId);
+    const hiddenInput = document.getElementById(cfg.hiddenInputId);
+    const searchInput = document.getElementById(cfg.searchInputId);
+    const clearBtn = document.getElementById(cfg.clearBtnId);
+    const pickedBadge = document.getElementById(cfg.pickedBadgeId);
+    const resultsBox = document.getElementById(cfg.resultsBoxId);
+    const dataEl = document.getElementById(cfg.dataElId);
+    if (!picker || !hiddenInput || !searchInput || !clearBtn || !pickedBadge || !resultsBox || !dataEl) return;
+    if (picker.dataset.dpPickerReady === "1") return;
+    picker.dataset.dpPickerReady = "1";
+
+    let items = [];
+    try {
+      items = JSON.parse(dataEl.textContent || "[]");
+    } catch (_) {
+      items = [];
+    }
+
+    const MAX_RESULTS = 8;
+    const state = {
+      picker,
+      hiddenInput,
+      searchInput,
+      clearBtn,
+      pickedBadge,
+      resultsBox,
+      items,
+      matches: [],
+      activeIndex: -1,
+    };
+    pickers[cfg.pickerId] = state;
+
+    function selectItem(item) {
+      hiddenInput.value = String(item.id);
+      searchInput.value = item.phone ? `${item.name} (${item.phone})` : item.name;
+      searchInput.setCustomValidity("");
+      clearBtn.hidden = false;
+      pickedBadge.textContent = item.phone ? `Terpilih: ${item.name} · ${item.phone}` : `Terpilih: ${item.name}`;
+      pickedBadge.hidden = false;
+      resultsBox.hidden = true;
+      resultsBox.replaceChildren();
+      state.activeIndex = -1;
+      hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    function renderResults(rawQuery) {
+      const q = (rawQuery || "").trim().toLowerCase();
+      const qDigits = normalizeDigits(rawQuery);
+      resultsBox.replaceChildren();
+      state.activeIndex = -1;
+
+      if (!q) {
+        state.matches = [];
+        resultsBox.hidden = true;
+        return;
+      }
+
+      const scored = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const nameLower = (it.name || "").toLowerCase();
+        const phoneLower = (it.phone || "").toLowerCase();
+        const phoneDigits = normalizeDigits(it.phone);
+        let rank = -1;
+        if (nameLower.startsWith(q)) rank = 0;
+        else if (nameLower.includes(" " + q)) rank = 1;
+        else if (nameLower.includes(q)) rank = 2;
+        else if (qDigits && phoneDigits.includes(qDigits)) rank = 3;
+        else if (phoneLower.includes(q)) rank = 4;
+        if (rank !== -1) scored.push({ item: it, rank });
+      }
+      scored.sort(function (a, b) {
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        return (a.item.name || "").localeCompare(b.item.name || "", "id");
+      });
+
+      const shown = scored.slice(0, MAX_RESULTS).map(function (s) { return s.item; });
+      state.matches = shown;
+
+      if (shown.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "dp-parent-results-empty";
+        empty.textContent = "Wali tidak ditemukan. Gunakan tombol + Wali Baru jika wali belum terdaftar.";
+        resultsBox.appendChild(empty);
+        resultsBox.hidden = false;
+        return;
+      }
+
+      shown.forEach(function (item, idx) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dp-parent-option";
+        btn.setAttribute("data-no-auto-icon", "1");
+        btn.dataset.idx = String(idx);
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "dp-parent-option-name";
+        nameSpan.textContent = item.name || "-";
+
+        const phoneSpan = document.createElement("span");
+        phoneSpan.className = "dp-parent-option-phone";
+        phoneSpan.textContent = item.phone || "";
+
+        btn.appendChild(nameSpan);
+        btn.appendChild(phoneSpan);
+        btn.addEventListener("mousedown", function (ev) {
+          ev.preventDefault();
+          selectItem(item);
+        });
+        resultsBox.appendChild(btn);
+      });
+
+      if (scored.length > MAX_RESULTS) {
+        const meta = document.createElement("div");
+        meta.className = "dp-parent-results-meta";
+        meta.textContent = `Menampilkan ${MAX_RESULTS} dari ${scored.length} hasil — ketik lebih spesifik`;
+        resultsBox.appendChild(meta);
+      }
+      resultsBox.hidden = false;
+    }
+
+    if (hiddenInput.value) {
+      const initial = items.find(function (it) { return String(it.id) === String(hiddenInput.value); });
+      if (initial) selectItem(initial);
+    }
+
+    searchInput.addEventListener("input", function () {
+      hiddenInput.value = "";
+      searchInput.setCustomValidity("");
+      pickedBadge.hidden = true;
+      clearBtn.hidden = searchInput.value.length === 0;
+      renderResults(searchInput.value);
+    });
+
+    searchInput.addEventListener("keydown", function (ev) {
+      if (resultsBox.hidden || state.matches.length === 0) return;
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        state.activeIndex = (state.activeIndex + 1) % state.matches.length;
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        state.activeIndex = state.activeIndex <= 0 ? state.matches.length - 1 : state.activeIndex - 1;
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        const idx = state.activeIndex >= 0 ? state.activeIndex : 0;
+        if (state.matches[idx]) selectItem(state.matches[idx]);
+        return;
+      } else if (ev.key === "Escape") {
+        resultsBox.hidden = true;
+        return;
+      } else {
+        return;
+      }
+      const optEls = resultsBox.querySelectorAll(".dp-parent-option");
+      optEls.forEach(function (el, i) {
+        el.classList.toggle("is-active", i === state.activeIndex);
+      });
+    });
+
+    clearBtn.addEventListener("click", function () {
+      window.clearParentSearchPicker(cfg.pickerId);
+      searchInput.focus();
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (!picker.contains(ev.target)) {
+        resultsBox.hidden = true;
+      }
+    });
+
+    const form = picker.closest("form");
+    if (form) {
+      form.addEventListener("submit", function (ev) {
+        const newDiv = cfg.newParentDivId ? document.getElementById(cfg.newParentDivId) : null;
+        const isCreatingNew = newDiv && newDiv.style.display !== "none";
+        if (!isCreatingNew && !hiddenInput.value) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          searchInput.setCustomValidity("Pilih orang tua / wali murid dari hasil pencarian, atau klik + Wali Baru.");
+          searchInput.reportValidity();
+          searchInput.focus();
+        }
+      }, true);
+    }
+  };
+})();

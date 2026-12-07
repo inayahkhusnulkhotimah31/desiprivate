@@ -135,12 +135,23 @@
             </button>
           </div>
           <div id="ownerExistingParentDiv">
-            <select class="form-select" id="ownerStParentSelect" name="parent_id">
-              <option value="">Pilih orang tua / wali</option>
-              {% for pr in parents %}
-                <option value="{{ pr.id }}" {% if loop.first and parents|length == 1 %}selected{% endif %}>{{ pr.full_name }} ({{ pr.phone }})</option>
-              {% endfor %}
-            </select>
+            <div class="dp-parent-picker" id="ownerStParentPicker">
+              <input type="hidden" id="ownerStParentSelect" name="parent_id" value="{{ parents[0].id if parents|length == 1 else '' }}">
+              <div class="dp-parent-search-row">
+                <span class="dp-search-input-icon" aria-hidden="true">{{ icon('search') }}</span>
+                <input
+                  type="text"
+                  class="form-control dp-parent-search-input"
+                  id="ownerStParentSearchInput"
+                  placeholder="Ketik nama wali atau no. HP untuk mencari..."
+                  autocomplete="off"
+                >
+                <button type="button" class="dp-parent-clear-btn" id="ownerStParentClearBtn" data-no-auto-icon="1" title="Hapus pilihan" aria-label="Hapus pilihan" hidden>&times;</button>
+              </div>
+              <div class="dp-parent-picked" id="ownerStParentPickedBadge" hidden></div>
+              <div class="dp-parent-results" id="ownerStParentResults" hidden></div>
+            </div>
+            <script type="application/json" id="ownerStParentsJson">[{% for pr in parents %}{"id":{{ pr.id|tojson }},"name":{{ (pr.full_name or '')|tojson }},"phone":{{ (pr.phone or '')|tojson }}}{% if not loop.last %},{% endif %}{% endfor %}]</script>
           </div>
           <div id="ownerNewParentDiv" style="display: none; background: rgba(238, 246, 255, 0.7); border: 1px dashed var(--blue-brand); border-radius: var(--radius-md); padding: 12px; margin-top: 6px;">
             <div class="grid-form-2" style="gap: 10px;">
@@ -204,8 +215,30 @@
     const showNew = nw && nw.style.display === "none";
     if (nw) nw.style.display = showNew ? "block" : "none";
     if (ex) ex.style.display = showNew ? "none" : "block";
-    if (sel && showNew) sel.value = "";
+    if (showNew) {
+      if (window.clearParentSearchPicker) window.clearParentSearchPicker("ownerStParentPicker");
+      else if (sel) sel.value = "";
+    }
     if (btn) btn.textContent = showNew ? "Pilih Wali Ada" : "+ Wali Baru";
+  }
+  function bootOwnerParentPicker() {
+    if (typeof window.initParentSearchPicker === "function") {
+      window.initParentSearchPicker({
+        pickerId: "ownerStParentPicker",
+        hiddenInputId: "ownerStParentSelect",
+        searchInputId: "ownerStParentSearchInput",
+        clearBtnId: "ownerStParentClearBtn",
+        pickedBadgeId: "ownerStParentPickedBadge",
+        resultsBoxId: "ownerStParentResults",
+        dataElId: "ownerStParentsJson",
+        newParentDivId: "ownerNewParentDiv"
+      });
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootOwnerParentPicker);
+  } else {
+    bootOwnerParentPicker();
   }
 </script>
 <script>
