@@ -10610,6 +10610,13 @@ html.dp-instant-hash body {
 
 .dp-sel-action--danger {
   color: #dc2626;
+  font-size: 0 !important;
+  gap: 0 !important;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  justify-content: center;
 }
 
 .dp-sel-action--danger:hover {
@@ -11921,6 +11928,23 @@ button[id^="btnToggle"][id$="Edit"] svg,
   grid-template-columns: minmax(0, 1fr) 340px !important;
   gap: 12px !important;
   align-items: start !important;
+}
+
+.dp-shell-with-floating-nav .grid-profile-layout .card-title,
+.dp-shell-with-floating-nav .grid-profile-layout .dp-dash-accordion-summary {
+  font-size: 0.84rem !important;
+}
+
+.dp-shell-with-floating-nav .grid-profile-layout .form-label {
+  font-size: 0.74rem !important;
+  margin-bottom: 4px !important;
+}
+
+.dp-shell-with-floating-nav .grid-profile-layout .form-control,
+.dp-shell-with-floating-nav .grid-profile-layout .form-select {
+  font-size: 0.8rem !important;
+  padding: 6px 10px !important;
+  min-height: 34px !important;
 }
 
 @media (max-width: 1100px) {

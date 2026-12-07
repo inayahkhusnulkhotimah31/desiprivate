@@ -19,30 +19,30 @@
 <div class="card">
   <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
     <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-      <div style="width: 42px; height: 42px; border-radius: 10px; background: #083A54; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex-shrink: 0;">
+      <div style="width: 38px; height: 38px; border-radius: 10px; background: #083A54; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0;">
         {{ student.full_name[:1].upper() if student.full_name else 'S' }}
       </div>
       <div style="min-width: 0;">
-        <h2 style="font-size: 1.15rem; font-weight: 800; color: #083A54; margin: 0; text-transform: capitalize;">{{ student.full_name }}</h2>
-        <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
+        <h2 style="font-size: 1rem; font-weight: 800; color: #083A54; margin: 0; text-transform: capitalize;">{{ student.full_name }}</h2>
+        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
           {{ student.school or 'Sekolah belum diisi' }}{% if student.grade %} · {{ student.grade }}{% endif %} · Wali: <strong style="text-transform: capitalize; color: #334155;">{{ student.parent_name }}</strong>
         </div>
       </div>
     </div>
     <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
       <div style="text-align: right;">
-        <div style="font-size: 11px; color: var(--text-muted);">Program aktif</div>
-        <strong class="dp-tabular" style="font-size: 14.5px; color: #083A54;">{{ programs|length }}</strong>
+        <div style="font-size: 10.5px; color: var(--text-muted);">Program aktif</div>
+        <strong class="dp-tabular" style="font-size: 13px; color: #083A54;">{{ programs|length }}</strong>
       </div>
       <div style="width: 1px; height: 26px; background: rgba(15, 23, 42, 0.1);"></div>
       <div style="text-align: right;">
-        <div style="font-size: 11px; color: var(--text-muted);">Sesi selesai</div>
-        <strong class="dp-tabular" style="font-size: 14.5px; color: #083A54;">{{ meeting_stats.total_completed }}</strong>
+        <div style="font-size: 10.5px; color: var(--text-muted);">Sesi selesai</div>
+        <strong class="dp-tabular" style="font-size: 13px; color: #083A54;">{{ meeting_stats.total_completed }}</strong>
       </div>
       <div style="width: 1px; height: 26px; background: rgba(15, 23, 42, 0.1);"></div>
       <div style="text-align: right;">
-        <div style="font-size: 11px; color: var(--text-muted);">Sesi berikutnya</div>
-        <strong class="dp-tabular" style="font-size: 13.5px; color: #0369A1;">{{ meeting_stats.next_meeting_str }}</strong>
+        <div style="font-size: 10.5px; color: var(--text-muted);">Sesi berikutnya</div>
+        <strong class="dp-tabular" style="font-size: 12.5px; color: #0369A1;">{{ meeting_stats.next_meeting_str }}</strong>
       </div>
       <button type="button" class="btn btn-secondary btn-sm" onclick="openInitialMeetingModal()">
         Baseline
@@ -218,8 +218,8 @@
         <div class="progress-card">
           <div class="progress-header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
             <div>
-              <strong style="color: #083A54; font-size: 14px;">{{ prog.program_name }}</strong>
-              <div style="font-size: 12px; color: var(--text-muted);">Mentor: {{ prog.mentor_name }} · {{ prog.session_date|date_indo }}</div>
+              <strong style="color: #083A54; font-size: 12.5px;">{{ prog.program_name }}</strong>
+              <div style="font-size: 11.5px; color: var(--text-muted);">Mentor: {{ prog.mentor_name }} · {{ prog.session_date|date_indo }}</div>
             </div>
             {% if prog.documentation_photo %}
               <a href="{{ url_for('serve_session_photo', filename=prog.documentation_photo) }}" target="_blank" class="btn btn-sm btn-outline-primary">
@@ -408,8 +408,8 @@
         <div class="card-title">Orang Tua / Wali</div>
       </div>
       <div class="card-body">
-        <div style="font-weight: 700; font-size: 14px; color: #083A54; text-transform: capitalize;">{{ student.parent_name }}</div>
-        <div style="font-size: 12.5px; color: var(--text-body); margin-top: 6px;">
+        <div style="font-weight: 700; font-size: 12.5px; color: #083A54; text-transform: capitalize;">{{ student.parent_name }}</div>
+        <div style="font-size: 11.5px; color: var(--text-body); margin-top: 6px;">
           <a href="tel:{{ student.parent_phone }}" style="color: #0369A1; font-weight: 600;">{{ student.parent_phone or '—' }}</a>
         </div>
         {% if student.parent_email %}
