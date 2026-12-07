@@ -11,6 +11,9 @@
       <span style="font-size: 12px; color: var(--text-muted);">{{ students|length }} Siswa</span>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('ownerAddStudentModal')">
+        {{ icon('plus') }} Siswa
+      </button>
       {% if students %}
       <div class="dp-selection-bar" id="ownerStudentSelectionBar" hidden>
         <button type="button" class="dp-sel-action" onclick="runSelectedOwnerStudentAction('history')" title="Riwayat Absensi">{{ icon('clipboard') }} Riwayat</button>
@@ -107,13 +110,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="6" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="openModal('ownerAddStudentModal')">
-                {{ icon('plus') }} Siswa
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

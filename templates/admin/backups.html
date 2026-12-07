@@ -11,6 +11,9 @@
       <div class="dp-selection-bar" id="backupSelectionBar" hidden>
         <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedBackupAction('restore')" title="Pulihkan database">{{ icon('refresh') }} Pulihkan</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('createBackupForm').submit()">
+        {{ icon('plus') }} Cadangkan Database
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleBackupEdit" onclick="toggleBackupEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -68,13 +71,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="8" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="document.getElementById('createBackupForm').submit()">
-                {{ icon('plus') }} Cadangkan Database
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

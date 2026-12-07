@@ -13,6 +13,9 @@
         <button type="button" class="dp-sel-action" onclick="runSelectedMentorAction('toggle')" title="Ubah status">{{ icon('refresh') }} Status</button>
         <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedMentorAction('delete')" title="Hapus mentor">{{ icon('trash') }} Hapus</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addMentorModal')">
+        {{ icon('plus') }} Mentor
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleMentorEdit" onclick="toggleMentorEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -105,13 +108,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="8" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="openModal('addMentorModal')">
-                {{ icon('plus') }} Mentor
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

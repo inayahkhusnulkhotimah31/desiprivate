@@ -12,6 +12,9 @@
         <button type="button" class="dp-sel-action" onclick="runSelectedProgramAction('edit')" title="Ubah program">{{ icon('edit') }} Ubah</button>
         <button type="button" class="dp-sel-action" onclick="runSelectedProgramAction('archive')" title="Arsip atau aktifkan">{{ icon('refresh') }} Status</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addProgramModal')">
+        {{ icon('plus') }} Program
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleProgramEdit" onclick="toggleProgramEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -70,13 +73,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="9" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="openModal('addProgramModal')">
-                {{ icon('plus') }} Program
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

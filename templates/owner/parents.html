@@ -11,6 +11,9 @@
       <span style="font-size: 12px; color: var(--text-muted);">{{ parents|length }} Orang</span>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('ownerAddParentModal')">
+        {{ icon('plus') }} Wali
+      </button>
       {% if parents %}
       <div class="dp-selection-bar" id="ownerParentSelectionBar" hidden>
         <button type="button" class="dp-sel-action" id="ownerParentSelWaBtn" onclick="runSelectedOwnerParentAction('wa')" title="Hubungi via WhatsApp">{{ icon('phone') }} WhatsApp</button>
@@ -101,13 +104,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="7" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="openModal('ownerAddParentModal')">
-                {{ icon('plus') }} Wali
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

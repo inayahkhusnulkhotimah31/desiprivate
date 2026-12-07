@@ -11,6 +11,9 @@
       <span style="font-size: 12px; color: var(--text-muted);">{{ mentors|length }} Orang</span>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('ownerAddMentorModal')">
+        {{ icon('plus') }} Mentor
+      </button>
       {% if mentors %}
       <div class="dp-selection-bar" id="ownerMentorSelectionBar" hidden>
         <button type="button" class="dp-sel-action" onclick="runSelectedOwnerMentorAction('honor')" title="Detail Honor">{{ icon('wallet') }} Detail Honor</button>
@@ -89,13 +92,6 @@
           {% else %}
           <tr><td colspan="6" style="text-align:center; padding:32px; color:var(--gray-500);">Tidak ada data mentor yang sesuai.</td></tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="6" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="openModal('ownerAddMentorModal')">
-                {{ icon('plus') }} Mentor
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

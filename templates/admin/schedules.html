@@ -15,6 +15,9 @@
         <button type="button" class="dp-sel-action" onclick="runSelectedRoutineAction('edit')" title="Edit jadwal">{{ icon('edit') }} Edit</button>
         <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedRoutineAction('delete')" title="Hapus slot">{{ icon('trash') }} Hapus</button>
       </div>
+      <button type="button" id="btnOpenAddRoutine" class="btn btn-primary btn-sm" onclick="openModal('addRoutineModal')">
+        {{ icon('plus') }} Jadwal
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleRoutineEdit" onclick="toggleRoutineEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -117,13 +120,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="6" style="text-align: center; padding: 6px !important;">
-              <button type="button" id="btnOpenAddRoutine" class="dp-table-add-btn" onclick="openModal('addRoutineModal')">
-                {{ icon('plus') }} Jadwal
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

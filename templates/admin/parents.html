@@ -13,6 +13,9 @@
         <button type="button" class="dp-sel-action" onclick="runSelectedParentAction('toggle')" title="Ubah status">{{ icon('refresh') }} Status</button>
         <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedParentAction('delete')" title="Hapus wali">{{ icon('trash') }} Hapus</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addParentModal')">
+        {{ icon('plus') }} Wali
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleParentEdit" onclick="toggleParentEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -115,13 +118,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="8" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="openModal('addParentModal')">
-                {{ icon('plus') }} Wali
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

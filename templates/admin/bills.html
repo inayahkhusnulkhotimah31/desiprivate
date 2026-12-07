@@ -89,6 +89,9 @@
         <button type="button" class="dp-sel-action" id="billSelPayBtn" onclick="runSelectedBillAction('pay')" title="Catat bayar">{{ icon('plus') }} Bayar</button>
         <button type="button" class="dp-sel-action" id="billSelWaBtn" onclick="runSelectedBillAction('wa')" title="Tagih via WA">{{ icon('phone') }} WA</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addBillModal')">
+        {{ icon('plus') }} Tagihan
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleBillEdit" onclick="toggleBillEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -189,13 +192,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="8" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="openModal('addBillModal')">
-                {{ icon('plus') }} Tagihan
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

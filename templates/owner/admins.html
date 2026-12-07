@@ -11,6 +11,9 @@
       <div class="dp-selection-bar" id="ownerAccountSelectionBar" hidden>
         <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runOwnerSelectedAccountDelete()" title="Hapus akun">{{ icon('trash') }} Hapus</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('ownerAddAccountModal')">
+        {{ icon('plus') }} Akun
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleOwnerAccountEdit" onclick="toggleOwnerAccountEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -107,13 +110,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="7" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="openModal('ownerAddAccountModal')">
-                {{ icon('plus') }} Akun
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>

@@ -13,6 +13,9 @@
         <button type="button" class="dp-sel-action" onclick="runSelectedAccountAction('toggle')" title="Ubah status">{{ icon('refresh') }} Status</button>
         <button type="button" class="dp-sel-action dp-sel-action--danger" onclick="runSelectedAccountAction('delete')" title="Hapus akun">{{ icon('trash') }} Hapus</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addAccountModal')">
+        {{ icon('plus') }} Akun
+      </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btnToggleAccountEdit" onclick="toggleAccountEditMode()">
         {{ icon('edit') }} Edit
       </button>
@@ -113,13 +116,6 @@
             </td>
           </tr>
           {% endfor %}
-          <tr class="dp-add-row">
-            <td colspan="7" style="text-align: center; padding: 6px !important;">
-              <button type="button" class="dp-table-add-btn" onclick="openModal('addAccountModal')">
-                {{ icon('plus') }} Akun
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     </div>
