@@ -13547,3 +13547,43 @@ body {
 .dp-parent-picker [hidden] {
   display: none !important;
 }
+
+.dp-parent-picker--compact .dp-parent-results {
+  min-width: 240px;
+}
+
+.filter-bar .dp-parent-picker {
+  flex: 0 1 auto;
+  min-width: 190px;
+  max-width: 230px;
+}
+
+.filter-bar .dp-parent-picker .dp-parent-search-input {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding-left: 34px !important;
+  padding-right: 28px !important;
+  font-size: 0.82rem !important;
+  border-radius: 8px !important;
+}
+
+.filter-bar .dp-parent-picker .dp-search-input-icon {
+  left: 10px;
+}
+
+.dp-mentor-picker-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dp-picker-flash .dp-parent-search-input {
+  border-color: #10b981 !important;
+  background-color: #ecfdf5 !important;
+}
+
+.card:has(.dp-parent-results:not([hidden])),
+.dp-dash-accordion:has(.dp-parent-results:not([hidden])) {
+  overflow: visible !important;
+  position: relative;
+  z-index: 30;
+}

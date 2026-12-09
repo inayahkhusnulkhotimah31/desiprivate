@@ -31,13 +31,13 @@
           <option value="{{ idx }}" {% if day_filter == idx|string %}selected{% endif %}>{{ dname }}</option>
         {% endfor %}
       </select>
-      <select name="student_id" class="form-select" style="max-width: 180px;">
+      <select name="student_id" class="form-select dp-search-select" data-search-compact="1" data-search-placeholder="Cari siswa..." data-search-empty="Siswa tidak ditemukan." style="max-width: 195px;">
         <option value="">Semua siswa</option>
         {% for st in students %}
           <option value="{{ st.id }}" {% if student_filter == st.id|string %}selected{% endif %}>{{ st.full_name }}</option>
         {% endfor %}
       </select>
-      <select name="mentor_id" class="form-select" style="max-width: 180px;">
+      <select name="mentor_id" class="form-select dp-search-select" data-search-compact="1" data-search-placeholder="Cari mentor..." data-search-empty="Mentor tidak ditemukan." style="max-width: 195px;">
         <option value="">Semua mentor</option>
         {% for m in mentors %}
           <option value="{{ m.id }}" {% if mentor_filter == m.id|string %}selected{% endif %}>{{ m.full_name }}</option>
@@ -134,13 +134,13 @@
   <div class="card-body">
     <form method="GET" action="{{ url_for('admin.schedules') }}" class="filter-bar">
       <input type="date" name="date" value="{{ date_filter or '' }}" class="form-control" style="max-width: 160px;">
-      <select name="student_id" class="form-select" style="max-width: 180px;">
+      <select name="student_id" class="form-select dp-search-select" data-search-compact="1" data-search-placeholder="Cari siswa..." data-search-empty="Siswa tidak ditemukan." style="max-width: 195px;">
         <option value="">Semua siswa</option>
         {% for st in students %}
           <option value="{{ st.id }}" {% if student_filter == st.id|string %}selected{% endif %}>{{ st.full_name }}</option>
         {% endfor %}
       </select>
-      <select name="mentor_id" class="form-select" style="max-width: 180px;">
+      <select name="mentor_id" class="form-select dp-search-select" data-search-compact="1" data-search-placeholder="Cari mentor..." data-search-empty="Mentor tidak ditemukan." style="max-width: 195px;">
         <option value="">Semua mentor</option>
         {% for m in mentors %}
           <option value="{{ m.id }}" {% if mentor_filter == m.id|string %}selected{% endif %}>{{ m.full_name }}</option>
@@ -308,7 +308,7 @@
         <div class="grid-form-2">
           <div class="form-group">
             <label class="form-label">Siswa <span style="color: var(--danger);">*</span></label>
-            <select class="form-select" name="student_id" id="routineStudentSelect" required onchange="onRoutineStudentChange()">
+            <select class="form-select dp-search-select" name="student_id" id="routineStudentSelect" data-search-placeholder="Ketik nama siswa..." data-search-empty="Siswa tidak ditemukan." data-search-required-msg="Silakan cari dan pilih siswa terlebih dahulu." required onchange="onRoutineStudentChange()">
               <option value="">Pilih siswa</option>
               {% for st in students %}
                 <option value="{{ st.id }}">{{ st.full_name }}</option>
@@ -331,7 +331,7 @@
             </div>
             <div id="mentorSelectsContainer" style="display: flex; flex-direction: column; gap: 6px;">
               <div class="mentor-select-row" style="display: flex; gap: 6px; align-items: center;">
-                <select class="form-select routine-mentor-select" name="mentor_ids[]" id="routineMentorSelect" required style="flex: 1;">
+                <select class="form-select routine-mentor-select dp-search-select" name="mentor_ids[]" id="routineMentorSelect" data-search-placeholder="Ketik nama mentor..." data-search-empty="Mentor tidak ditemukan." data-search-required-msg="Silakan cari dan pilih mentor terlebih dahulu." required style="flex: 1;">
                   <option value="">Pilih mentor</option>
                   {% for m in mentors %}
                     <option value="{{ m.id }}">{{ m.full_name }}</option>
@@ -455,7 +455,7 @@
 
         <div class="form-group">
           <label class="form-label">Mentor Pengampu <span style="color: var(--danger);">*</span></label>
-          <select class="form-select" name="mentor_id" id="editRoutineMentor" required>
+          <select class="form-select dp-search-select" name="mentor_id" id="editRoutineMentor" data-search-placeholder="Ketik nama mentor..." data-search-empty="Mentor tidak ditemukan." data-search-required-msg="Silakan cari dan pilih mentor pengampu." required>
             {% for m in mentors %}
               <option value="{{ m.id }}">{{ m.full_name }}</option>
             {% endfor %}
@@ -495,7 +495,7 @@
         </p>
         <div class="form-group">
           <label class="form-label">Pilih Mentor Pengganti</label>
-          <select class="form-select" name="replacement_mentor_id" required>
+          <select class="form-select dp-search-select" name="replacement_mentor_id" data-search-placeholder="Ketik nama mentor pengganti..." data-search-empty="Mentor tidak ditemukan." data-search-required-msg="Silakan cari dan pilih mentor pengganti." required>
             <option value="">-- Pilih Mentor Pengganti --</option>
             {% for m in mentors %}
               <option value="{{ m.id }}">{{ m.full_name }}</option>
@@ -592,7 +592,7 @@
         </div>
         <div class="form-group" style="margin-bottom: 12px;">
           <label class="form-label">Pilih Mentor Pengganti <span style="color: red;">*</span></label>
-          <select class="form-select" name="replacement_mentor_id" required>
+          <select class="form-select dp-search-select" name="replacement_mentor_id" data-search-placeholder="Ketik nama mentor pengganti..." data-search-empty="Mentor tidak ditemukan." data-search-required-msg="Silakan cari dan pilih mentor pengganti." required>
             <option value="">-- Pilih Mentor Pengganti --</option>
             {% for m in mentors %}
               <option value="{{ m.id }}">{{ m.full_name }}</option>
@@ -681,9 +681,13 @@ if (typeof window.openModal !== "function") {
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindAddRoutineBtn);
+    document.addEventListener("DOMContentLoaded", function() {
+      bindAddRoutineBtn();
+      if (typeof window.initAllSearchableSelects === "function") window.initAllSearchableSelects();
+    });
   } else {
     bindAddRoutineBtn();
+    if (typeof window.initAllSearchableSelects === "function") window.initAllSearchableSelects();
   }
 
   function openCompleteDocModal(attId, studentName, dateIndo, reason) {
@@ -699,7 +703,11 @@ if (typeof window.openModal !== "function") {
     document.getElementById("editRoutineDay").value = day;
     document.getElementById("editRoutineStart").value = start;
     document.getElementById("editRoutineEnd").value = end;
-    document.getElementById("editRoutineMentor").value = mentorId;
+    const editMentorEl = document.getElementById("editRoutineMentor");
+    if (editMentorEl) {
+      editMentorEl.value = mentorId;
+      if (window.syncSearchableSelect) window.syncSearchableSelect(editMentorEl);
+    }
     document.getElementById("editRoutineSubject").value = subject || "";
     document.getElementById("editRoutineNotes").value = notes || "";
     openModal("editRoutineModal");
@@ -763,11 +771,11 @@ if (typeof window.openModal !== "function") {
     }
     if (target) {
       target.value = mentorId;
-      target.style.borderColor = "#10b981";
-      target.style.backgroundColor = "#ecfdf5";
+      if (window.syncSearchableSelect) window.syncSearchableSelect(target);
+      const flashEl = target._dpPickerEl || target;
+      flashEl.classList.add("dp-picker-flash");
       setTimeout(function() {
-        target.style.borderColor = "";
-        target.style.backgroundColor = "";
+        flashEl.classList.remove("dp-picker-flash");
       }, 1500);
     }
   }
@@ -888,6 +896,7 @@ if (typeof window.openModal !== "function") {
             }
             if (mentorSelect && programs[0].mentor_id && !mentorSelect.value) {
               mentorSelect.value = programs[0].mentor_id;
+              if (window.syncSearchableSelect) window.syncSearchableSelect(mentorSelect);
             }
           }
         }
@@ -973,14 +982,35 @@ if (typeof window.openModal !== "function") {
   function addAdditionalMentorSelect() {
     const container = document.getElementById("mentorSelectsContainer");
     if (!container) return;
-    const firstRow = container.querySelector(".mentor-select-row");
-    const newRow = firstRow.cloneNode(true);
-    const select = newRow.querySelector("select");
+    const baseSelect = document.getElementById("routineMentorSelect") || container.querySelector("select.routine-mentor-select");
+    if (!baseSelect) return;
+
+    const newRow = document.createElement("div");
+    newRow.className = "mentor-select-row";
+    newRow.style.cssText = "display: flex; gap: 6px; align-items: center;";
+
+    const select = baseSelect.cloneNode(true);
     select.id = "";
     select.value = "";
-    const removeBtn = newRow.querySelector(".btn-remove-mentor");
-    if (removeBtn) removeBtn.style.display = "inline-flex";
+    select.hidden = false;
+    select.style.display = "";
+    delete select.dataset.dpSearchEnhanced;
+    if (baseSelect.dataset.dpRequired === "1") {
+      select.required = true;
+      delete select.dataset.dpRequired;
+    }
+
+    const firstRemove = container.querySelector(".btn-remove-mentor");
+    const removeBtn = firstRemove ? firstRemove.cloneNode(true) : document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn btn-danger btn-sm btn-remove-mentor";
+    removeBtn.setAttribute("onclick", "removeAdditionalMentorSelect(this)");
+    removeBtn.style.display = "inline-flex";
+
+    newRow.appendChild(select);
+    newRow.appendChild(removeBtn);
     container.appendChild(newRow);
+    if (window.enhanceSearchableSelect) window.enhanceSearchableSelect(select);
     updateMentorRemoveButtons();
   }
 

@@ -1127,69 +1127,85 @@ if (document.readyState === "loading") {
 (function () {
   if (typeof window.initParentSearchPicker === "function") return;
   const pickers = {};
+  const SEARCH_ICON_SVG = '<svg class="dp-auto-btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 
   function normalizeDigits(v) {
     return String(v || "").replace(/\D+/g, "");
   }
 
-  window.clearParentSearchPicker = function (pickerId) {
-    const state = pickers[pickerId];
-    if (!state) return;
-    state.hiddenInput.value = "";
+  function clearState(state, dispatchChange) {
+    state.setValue("", dispatchChange !== false);
     state.searchInput.value = "";
     state.searchInput.setCustomValidity("");
     state.clearBtn.hidden = true;
-    state.pickedBadge.hidden = true;
+    if (state.pickedBadge) state.pickedBadge.hidden = true;
     state.resultsBox.hidden = true;
     state.resultsBox.replaceChildren();
     state.activeIndex = -1;
-    state.hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  window.clearParentSearchPicker = function (pickerId) {
+    const state = pickers[pickerId];
+    if (state) clearState(state, true);
   };
 
-  window.initParentSearchPicker = function (cfg) {
-    const picker = document.getElementById(cfg.pickerId);
-    const hiddenInput = document.getElementById(cfg.hiddenInputId);
-    const searchInput = document.getElementById(cfg.searchInputId);
-    const clearBtn = document.getElementById(cfg.clearBtnId);
-    const pickedBadge = document.getElementById(cfg.pickedBadgeId);
-    const resultsBox = document.getElementById(cfg.resultsBoxId);
-    const dataEl = document.getElementById(cfg.dataElId);
-    if (!picker || !hiddenInput || !searchInput || !clearBtn || !pickedBadge || !resultsBox || !dataEl) return;
-    if (picker.dataset.dpPickerReady === "1") return;
-    picker.dataset.dpPickerReady = "1";
-
-    let items = [];
-    try {
-      items = JSON.parse(dataEl.textContent || "[]");
-    } catch (_) {
-      items = [];
-    }
-
-    const MAX_RESULTS = 8;
-    const state = {
+  function mountSearchDropdown(cfg) {
+    const {
       picker,
-      hiddenInput,
       searchInput,
       clearBtn,
       pickedBadge,
       resultsBox,
       items,
+      getValue,
+      setValue,
+      isRequired,
+      requiredMessage,
+      emptyText,
+      compact,
+      newParentDivId,
+    } = cfg;
+
+    const MAX_RESULTS = 8;
+    const state = {
+      picker,
+      searchInput,
+      clearBtn,
+      pickedBadge,
+      resultsBox,
+      items,
+      setValue,
       matches: [],
       activeIndex: -1,
     };
-    pickers[cfg.pickerId] = state;
+    if (cfg.pickerId) pickers[cfg.pickerId] = state;
 
-    function selectItem(item) {
-      hiddenInput.value = String(item.id);
-      searchInput.value = item.phone ? `${item.name} (${item.phone})` : item.name;
+    function formatDisplay(item) {
+      return item.sub ? `${item.name} (${item.sub})` : item.name;
+    }
+
+    function applyVisualSelection(item) {
+      if (!item) {
+        searchInput.value = "";
+        clearBtn.hidden = true;
+        if (pickedBadge) pickedBadge.hidden = true;
+        return;
+      }
+      searchInput.value = formatDisplay(item);
       searchInput.setCustomValidity("");
       clearBtn.hidden = false;
-      pickedBadge.textContent = item.phone ? `Terpilih: ${item.name} · ${item.phone}` : `Terpilih: ${item.name}`;
-      pickedBadge.hidden = false;
+      if (pickedBadge && !compact) {
+        pickedBadge.textContent = item.sub ? `Terpilih: ${item.name} · ${item.sub}` : `Terpilih: ${item.name}`;
+        pickedBadge.hidden = false;
+      }
+    }
+
+    function selectItem(item) {
+      setValue(String(item.id), true);
+      applyVisualSelection(item);
       resultsBox.hidden = true;
       resultsBox.replaceChildren();
       state.activeIndex = -1;
-      hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
     function renderResults(rawQuery) {
@@ -1208,14 +1224,14 @@ if (document.readyState === "loading") {
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         const nameLower = (it.name || "").toLowerCase();
-        const phoneLower = (it.phone || "").toLowerCase();
-        const phoneDigits = normalizeDigits(it.phone);
+        const subLower = (it.sub || "").toLowerCase();
+        const subDigits = normalizeDigits(it.sub);
         let rank = -1;
         if (nameLower.startsWith(q)) rank = 0;
         else if (nameLower.includes(" " + q)) rank = 1;
         else if (nameLower.includes(q)) rank = 2;
-        else if (qDigits && phoneDigits.includes(qDigits)) rank = 3;
-        else if (phoneLower.includes(q)) rank = 4;
+        else if (qDigits && subDigits.includes(qDigits)) rank = 3;
+        else if (subLower.includes(q)) rank = 4;
         if (rank !== -1) scored.push({ item: it, rank });
       }
       scored.sort(function (a, b) {
@@ -1229,7 +1245,7 @@ if (document.readyState === "loading") {
       if (shown.length === 0) {
         const empty = document.createElement("div");
         empty.className = "dp-parent-results-empty";
-        empty.textContent = "Wali tidak ditemukan. Gunakan tombol + Wali Baru jika wali belum terdaftar.";
+        empty.textContent = emptyText || "Data tidak ditemukan.";
         resultsBox.appendChild(empty);
         resultsBox.hidden = false;
         return;
@@ -1246,12 +1262,14 @@ if (document.readyState === "loading") {
         nameSpan.className = "dp-parent-option-name";
         nameSpan.textContent = item.name || "-";
 
-        const phoneSpan = document.createElement("span");
-        phoneSpan.className = "dp-parent-option-phone";
-        phoneSpan.textContent = item.phone || "";
-
         btn.appendChild(nameSpan);
-        btn.appendChild(phoneSpan);
+        if (item.sub) {
+          const subSpan = document.createElement("span");
+          subSpan.className = "dp-parent-option-phone";
+          subSpan.textContent = item.sub;
+          btn.appendChild(subSpan);
+        }
+
         btn.addEventListener("mousedown", function (ev) {
           ev.preventDefault();
           selectItem(item);
@@ -1268,15 +1286,20 @@ if (document.readyState === "loading") {
       resultsBox.hidden = false;
     }
 
-    if (hiddenInput.value) {
-      const initial = items.find(function (it) { return String(it.id) === String(hiddenInput.value); });
-      if (initial) selectItem(initial);
+    function syncFromCurrentValue() {
+      const cur = String(getValue() || "");
+      const found = cur ? items.find(function (it) { return String(it.id) === cur; }) : null;
+      applyVisualSelection(found || null);
     }
 
+    syncFromCurrentValue();
+
     searchInput.addEventListener("input", function () {
-      hiddenInput.value = "";
+      const hadVal = Boolean(getValue());
+      setValue("", false);
+      if (hadVal) setValue("", false);
       searchInput.setCustomValidity("");
-      pickedBadge.hidden = true;
+      if (pickedBadge) pickedBadge.hidden = true;
       clearBtn.hidden = searchInput.value.length === 0;
       renderResults(searchInput.value);
     });
@@ -1300,14 +1323,13 @@ if (document.readyState === "loading") {
       } else {
         return;
       }
-      const optEls = resultsBox.querySelectorAll(".dp-parent-option");
-      optEls.forEach(function (el, i) {
+      resultsBox.querySelectorAll(".dp-parent-option").forEach(function (el, i) {
         el.classList.toggle("is-active", i === state.activeIndex);
       });
     });
 
     clearBtn.addEventListener("click", function () {
-      window.clearParentSearchPicker(cfg.pickerId);
+      clearState(state, true);
       searchInput.focus();
     });
 
@@ -1318,18 +1340,159 @@ if (document.readyState === "loading") {
     });
 
     const form = picker.closest("form");
-    if (form) {
+    if (form && isRequired) {
       form.addEventListener("submit", function (ev) {
-        const newDiv = cfg.newParentDivId ? document.getElementById(cfg.newParentDivId) : null;
+        const newDiv = newParentDivId ? document.getElementById(newParentDivId) : null;
         const isCreatingNew = newDiv && newDiv.style.display !== "none";
-        if (!isCreatingNew && !hiddenInput.value) {
+        if (!isCreatingNew && !getValue()) {
           ev.preventDefault();
           ev.stopImmediatePropagation();
-          searchInput.setCustomValidity("Pilih orang tua / wali murid dari hasil pencarian, atau klik + Wali Baru.");
+          searchInput.setCustomValidity(requiredMessage || "Pilih salah satu opsi dari hasil pencarian.");
           searchInput.reportValidity();
           searchInput.focus();
         }
       }, true);
     }
+
+    return { syncFromCurrentValue };
+  }
+
+  window.initParentSearchPicker = function (cfg) {
+    const picker = document.getElementById(cfg.pickerId);
+    const hiddenInput = document.getElementById(cfg.hiddenInputId);
+    const searchInput = document.getElementById(cfg.searchInputId);
+    const clearBtn = document.getElementById(cfg.clearBtnId);
+    const pickedBadge = document.getElementById(cfg.pickedBadgeId);
+    const resultsBox = document.getElementById(cfg.resultsBoxId);
+    const dataEl = document.getElementById(cfg.dataElId);
+    if (!picker || !hiddenInput || !searchInput || !clearBtn || !pickedBadge || !resultsBox || !dataEl) return;
+    if (picker.dataset.dpPickerReady === "1") return;
+    picker.dataset.dpPickerReady = "1";
+
+    let rawItems = [];
+    try {
+      rawItems = JSON.parse(dataEl.textContent || "[]");
+    } catch (_) {
+      rawItems = [];
+    }
+    const items = rawItems.map(function (it) {
+      return { id: it.id, name: it.name || "", sub: it.phone || it.sub || "" };
+    });
+
+    mountSearchDropdown({
+      pickerId: cfg.pickerId,
+      picker,
+      searchInput,
+      clearBtn,
+      pickedBadge,
+      resultsBox,
+      items,
+      getValue: function () { return hiddenInput.value; },
+      setValue: function (val, fire) {
+        hiddenInput.value = val;
+        if (fire) hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+      },
+      isRequired: true,
+      requiredMessage: "Pilih orang tua / wali murid dari hasil pencarian, atau klik + Wali Baru.",
+      emptyText: "Wali tidak ditemukan. Gunakan tombol + Wali Baru jika wali belum terdaftar.",
+      compact: false,
+      newParentDivId: cfg.newParentDivId,
+    });
   };
+
+  window.enhanceSearchableSelect = function (selectEl, opts) {
+    if (!selectEl || selectEl.dataset.dpSearchEnhanced === "1") return;
+    selectEl.dataset.dpSearchEnhanced = "1";
+
+    const options = opts || {};
+    const compact = Boolean(options.compact || selectEl.dataset.searchCompact === "1" || selectEl.closest(".filter-bar"));
+    const wasRequired = Boolean(selectEl.required || selectEl.dataset.dpRequired === "1");
+    if (selectEl.required) {
+      selectEl.required = false;
+      selectEl.dataset.dpRequired = "1";
+    }
+
+    const items = [];
+    Array.from(selectEl.options || []).forEach(function (opt) {
+      if (!opt.value) return;
+      items.push({ id: opt.value, name: (opt.textContent || "").trim(), sub: opt.dataset.sub || "" });
+    });
+
+    const picker = document.createElement("div");
+    picker.className = "dp-parent-picker" + (compact ? " dp-parent-picker--compact" : "");
+    if (selectEl.closest(".mentor-select-row")) picker.classList.add("dp-mentor-picker-wrap");
+
+    const row = document.createElement("div");
+    row.className = "dp-parent-search-row";
+    row.innerHTML = '<span class="dp-search-input-icon" aria-hidden="true">' + SEARCH_ICON_SVG + '</span>';
+
+    const searchInput = document.createElement("input");
+    searchInput.type = "text";
+    searchInput.className = "form-control dp-parent-search-input";
+    searchInput.autocomplete = "off";
+    searchInput.placeholder = options.placeholder || selectEl.dataset.searchPlaceholder || "Ketik untuk mencari...";
+
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "dp-parent-clear-btn";
+    clearBtn.setAttribute("data-no-auto-icon", "1");
+    clearBtn.title = "Hapus pilihan";
+    clearBtn.setAttribute("aria-label", "Hapus pilihan");
+    clearBtn.hidden = true;
+    clearBtn.innerHTML = "&times;";
+
+    const resultsBox = document.createElement("div");
+    resultsBox.className = "dp-parent-results";
+    resultsBox.hidden = true;
+
+    row.appendChild(searchInput);
+    row.appendChild(clearBtn);
+    picker.appendChild(row);
+    picker.appendChild(resultsBox);
+
+    selectEl.hidden = true;
+    selectEl.style.display = "none";
+    selectEl.parentNode.insertBefore(picker, selectEl);
+    picker.appendChild(selectEl);
+
+    const api = mountSearchDropdown({
+      picker,
+      searchInput,
+      clearBtn,
+      pickedBadge: null,
+      resultsBox,
+      items,
+      getValue: function () { return selectEl.value; },
+      setValue: function (val, fire) {
+        selectEl.value = val;
+        if (fire) selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+      },
+      isRequired: wasRequired,
+      requiredMessage: selectEl.dataset.searchRequiredMsg || "Ketik dan pilih salah satu opsi terlebih dahulu.",
+      emptyText: selectEl.dataset.searchEmpty || "Tidak ada data yang cocok.",
+      compact: true,
+    });
+
+    selectEl._dpSyncPicker = api.syncFromCurrentValue;
+    selectEl._dpPickerEl = picker;
+  };
+
+  window.syncSearchableSelect = function (selectEl) {
+    if (selectEl && typeof selectEl._dpSyncPicker === "function") {
+      selectEl._dpSyncPicker();
+    }
+  };
+
+  window.initAllSearchableSelects = function (root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll("select.dp-search-select, select[data-search-picker]").forEach(function (sel) {
+      window.enhanceSearchableSelect(sel);
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { window.initAllSearchableSelects(document); });
+  } else {
+    window.initAllSearchableSelects(document);
+  }
 })();
