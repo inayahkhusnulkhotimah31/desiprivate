@@ -11,13 +11,29 @@ def calculate_end_time(start_time_str, duration_minutes):
     end_dt = dt + timedelta(minutes=int(duration_minutes))
     return end_dt.strftime("%H:%M")
 
-def check_schedule_conflict(mentor_id, student_id, schedule_date, start_time, end_time, exclude_schedule_id=None):
+def are_sibling_students(student_id_a, student_id_b, db_path=None):
+    """Mengembalikan True jika kedua siswa berbeda namun berada di bawah orang tua/wali yang sama (parent_id sama)."""
+    if not student_id_a or not student_id_b:
+        return False
+    if str(student_id_a) == str(student_id_b):
+        return False
+    rows = query_db(
+        "SELECT id, parent_id FROM students WHERE id IN (?, ?)",
+        (student_id_a, student_id_b),
+        db_path=db_path,
+    )
+    if not rows or len(rows) < 2:
+        return False
+    parent_ids = {r["parent_id"] for r in rows if r["parent_id"] is not None}
+    return len(parent_ids) == 1 and all(r["parent_id"] is not None for r in rows)
+
+def check_schedule_conflict(mentor_id, student_id, schedule_date, start_time, end_time, exclude_schedule_id=None, db_path=None):
 
     mentor_conflict = None
     student_conflict = None
 
     mentor_query = """
-        SELECT s.id, s.title, s.schedule_date, s.start_time, s.end_time, s.status,
+        SELECT s.id, s.student_id, s.title, s.schedule_date, s.start_time, s.end_time, s.status,
                m.full_name as mentor_name, st.full_name as student_name
         FROM schedules s
         JOIN mentors m ON s.mentor_id = m.id
@@ -32,9 +48,12 @@ def check_schedule_conflict(mentor_id, student_id, schedule_date, start_time, en
         mentor_query += " AND s.id != ?"
         mentor_params.append(exclude_schedule_id)
 
-    m_row = query_db(mentor_query, mentor_params, one=True)
-    if m_row:
+    m_rows = query_db(mentor_query, mentor_params, db_path=db_path) or []
+    for m_row in m_rows:
+        if are_sibling_students(student_id, m_row["student_id"], db_path=db_path):
+            continue
         mentor_conflict = dict(m_row)
+        break
 
     student_query = """
         SELECT s.id, s.title, s.schedule_date, s.start_time, s.end_time, s.status,
@@ -52,7 +71,7 @@ def check_schedule_conflict(mentor_id, student_id, schedule_date, start_time, en
         student_query += " AND s.id != ?"
         student_params.append(exclude_schedule_id)
 
-    s_row = query_db(student_query, student_params, one=True)
+    s_row = query_db(student_query, student_params, one=True, db_path=db_path)
     if s_row:
         student_conflict = dict(s_row)
 
@@ -453,7 +472,7 @@ def check_routine_schedule_conflict(mentor_id, day_of_week, start_time, end_time
         return {"has_conflict": False, "message": ""}
 
     query_m = """
-        SELECT rs.id, rs.start_time, rs.end_time, rs.day_of_week,
+        SELECT rs.id, rs.student_id, rs.start_time, rs.end_time, rs.day_of_week,
                st.full_name as student_name, m.full_name as mentor_name,
                pr.name as program_name
         FROM routine_schedules rs
@@ -471,6 +490,8 @@ def check_routine_schedule_conflict(mentor_id, day_of_week, start_time, end_time
     for ex in existing_m:
 
         if max(ex["start_time"], start_time) < min(ex["end_time"], end_time):
+            if student_id and are_sibling_students(student_id, ex["student_id"], db_path=db_path):
+                continue
             day_name = DAY_NAMES[dow] if 0 <= dow < 7 else f"Hari {dow}"
             return {
                 "has_conflict": True,

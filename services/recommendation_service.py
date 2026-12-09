@@ -94,21 +94,29 @@ def evaluate_expertise_match(mentor_expertise, program_name, program_desc=""):
         "matched_keyword": None
     }
 
-def evaluate_mentor_availability(mentor_id, day_of_week, start_time, end_time, schedule_date=None, db_path=None):
+def evaluate_mentor_availability(mentor_id, day_of_week, start_time, end_time, schedule_date=None, db_path=None, student_id=None):
+    from services.schedule_service import are_sibling_students
 
-    conflict_routine = query_db("""
+    routine_overlaps = query_db("""
         SELECT rs.id, rs.student_id, rs.start_time, rs.end_time, st.full_name as student_name
         FROM routine_schedules rs
         JOIN students st ON rs.student_id = st.id
         WHERE rs.mentor_id = ?
           AND rs.day_of_week = ?
+          AND rs.status = 'aktif'
           AND (rs.start_time < ? AND rs.end_time > ?)
-        LIMIT 1
-    """, (mentor_id, day_of_week, end_time, start_time), one=True, db_path=db_path)
+    """, (mentor_id, day_of_week, end_time, start_time), db_path=db_path) or []
+
+    conflict_routine = None
+    for rr in routine_overlaps:
+        if student_id and are_sibling_students(student_id, rr["student_id"], db_path=db_path):
+            continue
+        conflict_routine = rr
+        break
 
     conflict_session = None
     if schedule_date:
-        conflict_session = query_db("""
+        session_overlaps = query_db("""
             SELECT s.id, s.student_id, s.start_time, s.end_time, st.full_name as student_name
             FROM schedules s
             JOIN students st ON s.student_id = st.id
@@ -116,8 +124,12 @@ def evaluate_mentor_availability(mentor_id, day_of_week, start_time, end_time, s
               AND s.schedule_date = ?
               AND s.status NOT IN ('ditolak', 'dibatalkan')
               AND (s.start_time < ? AND s.end_time > ?)
-            LIMIT 1
-        """, (mentor_id, schedule_date, end_time, start_time), one=True, db_path=db_path)
+        """, (mentor_id, schedule_date, end_time, start_time), db_path=db_path) or []
+        for sr in session_overlaps:
+            if student_id and are_sibling_students(student_id, sr["student_id"], db_path=db_path):
+                continue
+            conflict_session = sr
+            break
 
     active_conflict = conflict_routine or conflict_session
 
@@ -233,7 +245,8 @@ def get_mentor_recommendations(student_id, program_id, day_of_week, start_time, 
             start_time=start_time,
             end_time=end_time,
             schedule_date=schedule_date,
-            db_path=db_path
+            db_path=db_path,
+            student_id=student_id
         )
 
         exp = evaluate_expertise_match(
