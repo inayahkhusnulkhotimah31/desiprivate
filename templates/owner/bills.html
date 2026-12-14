@@ -552,8 +552,8 @@ function openPaymentModal(billId, billCode, studentName, progName, totalAmount, 
     }
   }
 
-  let ownerBillEditMode = false;
-  let selectedOwnerBillRow = null;
+  var ownerBillEditMode = false;
+  var selectedOwnerBillRow = null;
 
   function toggleOwnerBillEditMode() {
     const card = document.getElementById("ownerBillsCard");
@@ -568,8 +568,10 @@ function openPaymentModal(billId, billCode, studentName, progName, totalAmount, 
       btn.classList.toggle("btn-secondary", !ownerBillEditMode);
     }
     if (ownerBillEditMode) {
-      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
-      if (first && !selectedOwnerBillRow) selectOwnerBillRow(first);
+      const first = card ? Array.from(card.querySelectorAll("tbody tr.dp-selectable-row")).find(function (r) { return r.style.display !== "none"; }) : null;
+      if (first && (!selectedOwnerBillRow || !document.body.contains(selectedOwnerBillRow) || selectedOwnerBillRow.style.display === "none")) {
+        selectOwnerBillRow(first);
+      }
     } else if (selectedOwnerBillRow) {
       selectedOwnerBillRow.classList.remove("is-selected");
       const r = selectedOwnerBillRow.querySelector(".dp-row-radio");

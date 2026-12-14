@@ -219,8 +219,8 @@
     return "Rp " + Number(num).toLocaleString("id-ID");
   }
 
-  const isOwner = {{ 'true' if (is_owner_view or session.role == 'owner') else 'false' }};
-  const basePaymentUrl = isOwner ? "/owner/payments/" : "/admin/payments/";
+  var isOwner = {{ 'true' if (is_owner_view or session.role == 'owner') else 'false' }};
+  var basePaymentUrl = isOwner ? "/owner/payments/" : "/admin/payments/";
 
   function openCorrectPaymentModal(paymentId, receiptNum, currentAmount, studentName) {
     document.getElementById("correctStudentAndReceipt").innerText = studentName + " (" + receiptNum + ")";
@@ -230,8 +230,8 @@
     openModal("correctPaymentModal");
   }
 
-  let paymentEditMode = false;
-  let selectedPaymentRow = null;
+  var paymentEditMode = false;
+  var selectedPaymentRow = null;
 
   function togglePaymentEditMode() {
     const card = document.getElementById("paymentsCard");
@@ -246,8 +246,10 @@
       btn.classList.toggle("btn-secondary", !paymentEditMode);
     }
     if (paymentEditMode) {
-      const first = card ? card.querySelector("tbody tr.dp-selectable-row") : null;
-      if (first && !selectedPaymentRow) selectPaymentRow(first);
+      const first = card ? Array.from(card.querySelectorAll("tbody tr.dp-selectable-row")).find(function (r) { return r.style.display !== "none"; }) : null;
+      if (first && (!selectedPaymentRow || !document.body.contains(selectedPaymentRow) || selectedPaymentRow.style.display === "none")) {
+        selectPaymentRow(first);
+      }
     } else if (selectedPaymentRow) {
       selectedPaymentRow.classList.remove("is-selected");
       const r = selectedPaymentRow.querySelector(".dp-row-radio");

@@ -98,6 +98,9 @@ def create_app(config_class=None):
                     sync_to_cloud()
                 except Exception as e:
                     app.logger.debug(f"Cloud sync push skipped: {e}")
+        if not request.path.startswith("/uploads/") and "text/html" in (response.content_type or ""):
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            response.headers["Pragma"] = "no-cache"
         return response
 
     for bp in (auth_bp, admin_bp, owner_bp, mentor_bp, parent_bp):
