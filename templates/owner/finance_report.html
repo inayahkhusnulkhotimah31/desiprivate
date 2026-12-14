@@ -103,6 +103,9 @@
             data-year="{{ (t.date|string)[:4] if t.date else '' }}"
             data-amount="{{ t.amount or 0 }}"
             data-is-op="{{ '1' if t.is_operational else '0' }}"
+            data-source="{{ t.source }}"
+            data-party="{{ t.party|escape }}"
+            data-desc="{{ t.description|escape }}"
             data-raw-id="{{ t.raw_id }}"
           >
             <td class="dp-sel-col">
@@ -241,8 +244,37 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="cancelCashBillModal" role="dialog" aria-modal="true" aria-labelledby="cancelCashBillTitle">
+  <div class="modal-dialog" style="max-width: 460px;">
+    <div class="modal-header">
+      <div class="modal-title" id="cancelCashBillTitle">Batalkan Pembayaran Siswa</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('cancelCashBillModal')" aria-label="Tutup"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <form method="POST" id="cancelCashBillForm" action="">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-body">
+        <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: #B91C1C;">
+          Transaksi pembayaran akan dihapus dari Buku Kas &amp; Riwayat Pembayaran, serta saldo tagihan siswa kembali belum terbayar.
+        </div>
+        <div class="form-group">
+          <label class="form-label">Transaksi Siswa</label>
+          <div style="font-weight: 600; color: var(--navy-dark); font-size: 13px;" id="cancelCashBillInfo">-</div>
+        </div>
+        <div class="form-group" style="margin-bottom: 0 !important;">
+          <label class="form-label" for="cancelCashBillReason">Alasan Pembatalan <span style="color: #DC2626;">*</span></label>
+          <input type="text" class="form-control" id="cancelCashBillReason" name="reason" required placeholder="Contoh: Salah input nominal">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('cancelCashBillModal')">Batal</button>
+        <button type="submit" class="btn btn-danger">Batalkan Pembayaran</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
-const opExpenseCategories = [
+var opExpenseCategories = [
     "Operasional / ATK",
     "Cetak Modul & Materi",
     "Sewa / Listrik / Internet",
@@ -252,7 +284,7 @@ const opExpenseCategories = [
     "Pengeluaran Lain-lain"
   ];
 
-  const opIncomeCategories = [
+  var opIncomeCategories = [
     "Pendaftaran Murid Baru (Manual)",
     "Penjualan Buku / Modul Tambahan",
     "Uang Pangkal / Administrasi",
@@ -385,8 +417,8 @@ const opExpenseCategories = [
     }
   })();
 
-  let ownerFinanceEditMode = false;
-  let selectedOwnerFinanceRow = null;
+  var ownerFinanceEditMode = false;
+  var selectedOwnerFinanceRow = null;
 
   function toggleOwnerFinanceEditMode() {
     const card = document.getElementById("ownerFinanceCard");
@@ -401,8 +433,11 @@ const opExpenseCategories = [
       btn.classList.toggle("btn-secondary", !ownerFinanceEditMode);
     }
     if (ownerFinanceEditMode) {
-      const first = card ? card.querySelector("tbody tr.dp-selectable-row[data-is-op='1']") || card.querySelector("tbody tr.dp-selectable-row") : null;
-      if (first && !selectedOwnerFinanceRow) selectOwnerFinanceRow(first);
+      const visibleRows = card ? Array.from(card.querySelectorAll("tbody tr.dp-selectable-row")).filter(function (r) { return r.style.display !== "none"; }) : [];
+      const first = visibleRows.find(function (r) { return r.getAttribute("data-is-op") === "1" || r.getAttribute("data-source") === "siswa"; }) || visibleRows[0] || null;
+      if (first && (!selectedOwnerFinanceRow || !document.body.contains(selectedOwnerFinanceRow) || selectedOwnerFinanceRow.style.display === "none")) {
+        selectOwnerFinanceRow(first);
+      }
     } else if (selectedOwnerFinanceRow) {
       selectedOwnerFinanceRow.classList.remove("is-selected");
       const r = selectedOwnerFinanceRow.querySelector(".dp-row-radio");
@@ -424,20 +459,35 @@ const opExpenseCategories = [
     const r = tr.querySelector(".dp-row-radio");
     if (r) r.checked = true;
     const delBtn = document.getElementById("ownerFinanceDelBtn");
-    if (delBtn) delBtn.hidden = tr.getAttribute("data-is-op") !== "1";
+    const canDelete = tr.getAttribute("data-is-op") === "1" || tr.getAttribute("data-source") === "siswa";
+    if (delBtn) delBtn.hidden = !canDelete;
   }
 
   function runSelectedOwnerFinanceAction(action) {
     if (!selectedOwnerFinanceRow || action !== "delete") return;
-    if (selectedOwnerFinanceRow.getAttribute("data-is-op") !== "1") {
-      alert("Hanya catatan kas operasional yang dapat dihapus.");
+    const isOp = selectedOwnerFinanceRow.getAttribute("data-is-op") === "1";
+    const source = selectedOwnerFinanceRow.getAttribute("data-source");
+    const rawId = selectedOwnerFinanceRow.getAttribute("data-raw-id");
+    if (isOp) {
+      if (confirm("Hapus catatan kas operasional ini?")) {
+        const f = document.getElementById("ownerDelCashForm-" + rawId);
+        if (f) f.submit();
+      }
       return;
     }
-    const rawId = selectedOwnerFinanceRow.getAttribute("data-raw-id");
-    if (confirm("Hapus catatan kas operasional ini?")) {
-      const f = document.getElementById("ownerDelCashForm-" + rawId);
-      if (f) f.submit();
+    if (source === "siswa") {
+      const party = selectedOwnerFinanceRow.getAttribute("data-party") || "Siswa";
+      const desc = selectedOwnerFinanceRow.getAttribute("data-desc") || "";
+      const infoEl = document.getElementById("cancelCashBillInfo");
+      if (infoEl) infoEl.textContent = party + (desc ? " — " + desc : "");
+      const formEl = document.getElementById("cancelCashBillForm");
+      if (formEl) formEl.action = "/owner/payments/" + rawId + "/cancel";
+      const reasonInput = document.getElementById("cancelCashBillReason");
+      if (reasonInput) reasonInput.value = "";
+      if (typeof window.openModal === "function") window.openModal("cancelCashBillModal");
+      return;
     }
+    alert("Transaksi transfer honor mentor hanya dapat dikelola melalui menu Honor.");
   }
 </script>
 
