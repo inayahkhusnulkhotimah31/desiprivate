@@ -6,7 +6,7 @@ from flask import Flask, Response, abort, redirect, render_template, request, se
 from markupsafe import escape
 from werkzeug.utils import secure_filename
 from config import Config, config_by_name
-from services.cloud_sync_service import download_session_photo, sync_from_cloud, sync_to_cloud
+from services.cloud_sync_service import download_session_photo, is_db_dirty, sync_from_cloud, sync_to_cloud
 from services.database_service import close_db, init_db, is_postgres, query_db, seed_initial_data
 from services.icon_service import render_icon
 from services.notification_service import get_unread_count, invalidate_unread_cache
@@ -93,7 +93,8 @@ def create_app(config_class=None):
         if request.method != "GET":
             invalidate_dashboard_cache()
             invalidate_unread_cache()
-            if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
+        if getattr(Config, "IS_VERCEL", False) and not getattr(Config, "TESTING", False) and not is_postgres():
+            if request.method != "GET" or is_db_dirty():
                 try:
                     sync_to_cloud()
                 except Exception as e:

@@ -15,8 +15,21 @@ FILE_NAME = "desi_privat.db"
 _last_synced_etag = None
 _last_check_time = 0
 _db_dirty = False
-_SYNC_INTERVAL_SECONDS = 15.0
+_SYNC_INTERVAL_SECONDS = 5.0
 _http_session = requests.Session()
+
+
+def _norm_etag(val):
+    if not val:
+        return None
+    s = str(val).strip()
+    if s.startswith("W/"):
+        s = s[2:].strip()
+    return s.strip('"') or None
+
+
+def is_db_dirty():
+    return _db_dirty
 
 def _enabled():
     return not getattr(Config, "TESTING", False) and bool(SUPABASE_URL and SUPABASE_KEY)
@@ -73,13 +86,30 @@ def sync_from_cloud(force=False):
         return False
     _last_check_time = now
 
+    no_cache_headers = {
+        **get_headers(),
+        "Cache-Control": "no-cache, no-store, max-age=0",
+        "Pragma": "no-cache",
+    }
+
     try:
-        r = _http_session.get(_storage_url(FILE_NAME, info=True), headers=get_headers(), timeout=1.5)
+        r = _http_session.get(
+            _storage_url(FILE_NAME, info=True),
+            params={"t": f"{now:.3f}"},
+            headers=no_cache_headers,
+            timeout=3,
+        )
         if r.status_code == 200:
-            remote_etag = r.json().get("etag")
+            remote_etag = _norm_etag(r.json().get("etag"))
             if remote_etag and (remote_etag != _last_synced_etag or not target_path.exists()):
-                res = _http_session.get(_storage_url(FILE_NAME), headers=get_headers(), timeout=4)
+                res = _http_session.get(
+                    _storage_url(FILE_NAME),
+                    params={"v": remote_etag},
+                    headers=no_cache_headers,
+                    timeout=8,
+                )
                 if res.status_code == 200 and len(res.content) > 1000:
+                    resp_etag = _norm_etag(res.headers.get("ETag") or res.headers.get("etag"))
                     os.makedirs(target_path.parent, exist_ok=True)
                     tmp_path = target_path.with_suffix(".db.tmp")
                     tmp_path.write_bytes(res.content)
@@ -89,7 +119,7 @@ def sync_from_cloud(force=False):
                         pass
                     _cleanup_wal_files(target_path)
                     os.replace(tmp_path, target_path)
-                    _last_synced_etag = remote_etag
+                    _last_synced_etag = resp_etag or remote_etag
                     return True
         return False
     except Exception as e:
@@ -112,9 +142,9 @@ def sync_to_cloud():
         if res.status_code in (200, 201):
             _db_dirty = False
             _last_check_time = time.time()
-            etag = res.headers.get("ETag") or res.headers.get("etag")
+            etag = _norm_etag(res.headers.get("ETag") or res.headers.get("etag"))
             if etag:
-                _last_synced_etag = etag.strip('"')
+                _last_synced_etag = etag
             return True
         return False
     except Exception as e:
